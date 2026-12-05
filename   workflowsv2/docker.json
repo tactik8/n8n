@@ -1,0 +1,497 @@
+{
+    "id": "yYITOj8y5DVoA9jU",
+    "name": "docker",
+    "active": false,
+    "activeVersionId": null,
+    "createdAt": "2026-12-04T15:10:27.907Z",
+    "updatedAt": "2026-12-04T16:37:47.276Z",
+    "isArchived": false,
+    "versionId": "9cf1088c-663a-432f-8f43-5e77fef50b68",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "inputSource": "passthrough"
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.3,
+            "position": [
+                0,
+                176
+            ],
+            "id": "b9b62d4b-335d-47bd-b401-c72fd01c9734",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "fileSelector": "/nas1/dockers/_backup/**",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.readWriteFile",
+            "typeVersion": 1.1,
+            "position": [
+                0,
+                400
+            ],
+            "id": "43693eff-379c-44f1-85f8-ccd8fbd64d53",
+            "name": "Read/Write Files from Disk"
+        },
+        {
+            "parameters": {
+                "command": "ls  /nas1/dockers\n"
+            },
+            "type": "n8n-nodes-base.executeCommand",
+            "typeVersion": 1,
+            "position": [
+                224,
+                176
+            ],
+            "id": "866b1852-1b74-4577-9c52-0a11d8748d55",
+            "name": "Execute Command"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "82b79cd0-ba76-42a9-921d-113b7d525b3a",
+                            "name": "dirs",
+                            "value": "={{ $json.stdout.split('\\n') }}",
+                            "type": "array"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                448,
+                176
+            ],
+            "id": "8e3ff903-f30e-41b4-9573-23bd5bd0aaaa",
+            "name": "Edit Fields"
+        },
+        {
+            "parameters": {
+                "fieldToSplitOut": "dirs",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.splitOut",
+            "typeVersion": 1.1,
+            "position": [
+                672,
+                176
+            ],
+            "id": "4d90e363-4900-4e38-98b7-e486f5470355",
+            "name": "Split Out"
+        },
+        {
+            "parameters": {
+                "fileSelector": "=/nas1/dockers/{{ $json.dirs }}/docker-stack.yml",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.readWriteFile",
+            "typeVersion": 1.1,
+            "position": [
+                0,
+                -272
+            ],
+            "id": "a15e7812-d2ae-4c05-ac7f-96cd794146fb",
+            "name": "Read/Write Files from Disk1",
+            "onError": "continueRegularOutput"
+        },
+        {
+            "parameters": {
+                "executeOnce": false,
+                "command": "=cat /nas1/dockers/{{ $json.dirs }}/docker-stack.yml"
+            },
+            "type": "n8n-nodes-base.executeCommand",
+            "typeVersion": 1,
+            "position": [
+                896,
+                176
+            ],
+            "id": "48408b10-628a-4973-a41a-5533b459404c",
+            "name": "Execute Command1",
+            "onError": "continueRegularOutput"
+        },
+        {
+            "parameters": {
+                "jsCode": "function parseSimpleYaml(yamlStr) {\n  const lines = yamlStr.split(/\\r?\\n/);\n  const root = {};\n  const stack = [{ indent: -1, obj: root }];\n\n  for (let line of lines) {\n    if (!line.trim() || line.trim().startsWith('#')) continue;\n    const indent = line.search(/\\S/);\n    const trimmed = line.trim();\n\n    while (stack.length > 1 && indent <= stack[stack.length - 1].indent) {\n      stack.pop();\n    }\n    const parent = stack[stack.length - 1].obj;\n\n    if (trimmed.startsWith('- ')) {\n      const val = trimmed.slice(2).trim();\n      if (!Array.isArray(parent)) continue;\n      parent.push(parseScalar(val));\n    } else if (trimmed.includes(':')) {\n      const idx = trimmed.indexOf(':');\n      const key = trimmed.slice(0, idx).trim();\n      const rawVal = trimmed.slice(idx + 1).trim();\n\n      if (rawVal === '') {\n        // Peek ahead to see if next non-empty line is a list item\n        const nextLine = lines.slice(lines.indexOf(line) + 1).find(l => l.trim() && !l.trim().startsWith('#'));\n        const isArray = nextLine && nextLine.trim().startsWith('- ');\n        parent[key] = isArray ? [] : {};\n        stack.push({ indent, obj: parent[key] });\n      } else {\n        parent[key] = parseScalar(rawVal);\n      }\n    }\n  }\n  return root;\n}\n\nfunction parseScalar(val) {\n  if ((val.startsWith('\"') && val.endsWith('\"')) || (val.startsWith(\"'\") && val.endsWith(\"'\"))) {\n    return val.slice(1, -1);\n  }\n  if (val === 'true') return true;\n  if (val === 'false') return false;\n  if (val === 'null' || val === '~') return null;\n  if (!isNaN(val) && val !== '') return Number(val);\n  return val;\n}\n\nlet records = []\nfor (const item of $input.all()) {\n\n  if(!item.json.stdout){\n    continue\n  }\n  \n  let stack = item.json.dirs\n  if(item.json?.error){\n    continue\n  }\n  \n  let record = {\n    'stack': stack,\n    'record': parseSimpleYaml(item.json.stdout || \"\")\n  }\n  records.push(record)\n  \n}\n\nreturn records"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1344,
+                176
+            ],
+            "id": "489276c2-b4fd-4cb8-aa4d-26be5fb7b6e7",
+            "name": "Code in JavaScript"
+        },
+        {
+            "parameters": {
+                "command": "npm i js-yaml"
+            },
+            "type": "n8n-nodes-base.executeCommand",
+            "typeVersion": 1,
+            "position": [
+                0,
+                -48
+            ],
+            "id": "fdcc5a54-d41d-4cf1-96b8-ddba3a885a20",
+            "name": "Execute Command2"
+        },
+        {
+            "parameters": {
+                "jsCode": "\n\nfunction toArray(v){\n  if(v === undefined){ return []}\n\n  if(typeof v == \"string\"){return [v]}\n  \n  return Array.isArray(v) ? v : [v]\n}\n\n\nfor (const item of $input.all()) {\n\n  let records = []\n\n  let services = item.json.record.services\n  //services = Array.isArray(services) ? services : [services]\n\n  for(let s of Object.keys(services)){\n\n\n    \n    let r = {\n      \"stack\": item.json.stack,\n      \"name\": s,\n      \"image\": {\n        \"fullname\": services[s].image,\n        \"name\": ((services[s].image || '').split(':')?.[0] || '' || '').split('/').pop(),\n        \"version\":(services[s].image || '').split(':')?.[1] || ''\n      },\n      \"ports\": services[s]?.ports,\n      \"volumes\": toArray(services[s]?.volumes).map(x => ( \n        {\n          'stack': item.json.stack,\n          'service': s,\n          'source': x.split(':')[0], \n          'target': x.split(':')?.[1]} \n      )),\n      \"environment\": toArray(services[s]?.environment).map( x => (\n        {\n\n          'propertyID': x, //(x || '').split('=')[0],\n          'value': (x || '') //.split('=')?.[1]\n          \n        }\n      ))\n    \n    \n    \n    }\n\n\n    \n    \n\n\n    \n    records.push(r)\n  }\n\n  \n  item.json = { 'services': records}\n}\n\nreturn $input.all();"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1568,
+                176
+            ],
+            "id": "b8ac3521-ad08-4e8c-806d-848d2c4172ad",
+            "name": "Code in JavaScript1"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "21433aa8-1224-4e3f-b43c-56be57d26a26",
+                            "name": "stdout",
+                            "value": "={{ $json.stdout }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "20a7fb14-bf3c-4087-8220-b65b7ac8366c",
+                            "name": "dirs",
+                            "value": "={{ $('Split Out').item.json.dirs }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1120,
+                176
+            ],
+            "id": "78bd6783-4c75-4e5a-bc59-706c87d00a8d",
+            "name": "Edit Fields1"
+        },
+        {
+            "parameters": {
+                "operation": "upsert",
+                "dataTableId": {
+                    "__rl": true,
+                    "value": "xBsg8Opbil5nplCg",
+                    "mode": "list",
+                    "cachedResultName": "dockers_services",
+                    "cachedResultUrl": "/projects/dEfW1GXlVF1TxZtT/datatables/xBsg8Opbil5nplCg"
+                },
+                "matchType": "allConditions",
+                "filters": {
+                    "conditions": [
+                        {
+                            "keyName": "stack",
+                            "keyValue": "={{ $json.stack }}"
+                        },
+                        {
+                            "keyName": "name",
+                            "keyValue": "={{ $json.name }}"
+                        }
+                    ]
+                },
+                "columns": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "stack": "={{ $json.stack }}",
+                        "name": "={{ $json.name }}",
+                        "image": "={{ $json.image }}"
+                    },
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "stack",
+                            "displayName": "stack",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "name",
+                            "displayName": "name",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "image",
+                            "displayName": "image",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "type",
+                            "displayName": "type",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": false
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.dataTable",
+            "typeVersion": 1.1,
+            "position": [
+                2032,
+                432
+            ],
+            "id": "7cfcd24d-d05d-4507-8981-42ae066b77db",
+            "name": "Upsert row(s)"
+        },
+        {
+            "parameters": {
+                "fieldToSplitOut": "services",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.splitOut",
+            "typeVersion": 1.1,
+            "position": [
+                1792,
+                176
+            ],
+            "id": "27b7e8dd-4715-477c-b26b-171fcb35aca6",
+            "name": "Split Out1"
+        },
+        {
+            "parameters": {
+                "operation": "upsert",
+                "dataTableId": {
+                    "__rl": true,
+                    "value": "fVhjMI7wa4v0kdWG",
+                    "mode": "list",
+                    "cachedResultName": "docker_stacks",
+                    "cachedResultUrl": "/projects/dEfW1GXlVF1TxZtT/datatables/fVhjMI7wa4v0kdWG"
+                },
+                "filters": {
+                    "conditions": [
+                        {
+                            "keyName": "name",
+                            "keyValue": "={{ $json.stack }}"
+                        }
+                    ]
+                },
+                "columns": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "name": "={{ $json.stack }}"
+                    },
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "name",
+                            "displayName": "name",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "status",
+                            "displayName": "status",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "description",
+                            "displayName": "description",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "url",
+                            "displayName": "url",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": false
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.dataTable",
+            "typeVersion": 1.1,
+            "position": [
+                2064,
+                -80
+            ],
+            "id": "79fefb93-5141-4953-a3b6-aba5c7448bf0",
+            "name": "Upsert row(s)1"
+        }
+    ],
+    "connections": {
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Execute Command",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Execute Command": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields": {
+            "main": [
+                [
+                    {
+                        "node": "Split Out",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Split Out": {
+            "main": [
+                [
+                    {
+                        "node": "Execute Command1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Execute Command1": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Code in JavaScript": {
+            "main": [
+                [
+                    {
+                        "node": "Code in JavaScript1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Code in JavaScript1": {
+            "main": [
+                [
+                    {
+                        "node": "Split Out1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields1": {
+            "main": [
+                [
+                    {
+                        "node": "Code in JavaScript",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Split Out1": {
+            "main": [
+                [
+                    {
+                        "node": "Upsert row(s)",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Upsert row(s)1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate"
+    },
+    "staticData": null,
+    "pinData": {},
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "yYITOj8y5DVoA9jU",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-04T15:10:27.907Z",
+            "updatedAt": "2026-12-04T15:10:27.907Z"
+        }
+    ],
+    "activeVersion": null,
+    "error": "The resource you are requesting could not be found"
+}
