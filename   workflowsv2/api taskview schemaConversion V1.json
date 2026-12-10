@@ -1,0 +1,290 @@
+{
+    "id": "dV0pnJ9Ihc9uPshU",
+    "name": "api taskview schemaConversion V1",
+    "active": true,
+    "activeVersionId": "a4982cf6-56d3-4c47-82c9-6938bb4e7ca0",
+    "createdAt": "2026-11-24T13:27:22.932Z",
+    "updatedAt": "2026-12-09T20:43:02.416Z",
+    "isArchived": false,
+    "versionId": "a4982cf6-56d3-4c47-82c9-6938bb4e7ca0",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "workflowInputs": {
+                    "values": [
+                        {
+                            "name": "sourceRecord",
+                            "type": "any"
+                        },
+                        {
+                            "name": "sourceDataCatalogID"
+                        },
+                        {
+                            "name": "sourceDataFeedID"
+                        },
+                        {
+                            "name": "targetRecord",
+                            "type": "any"
+                        },
+                        {
+                            "name": "goalId",
+                            "type": "any"
+                        },
+                        {
+                            "name": "parentId",
+                            "type": "any"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.3,
+            "position": [
+                0,
+                0
+            ],
+            "id": "a357e0b1-1ce6-4bba-a03d-60a14cd24217",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": []
+                },
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                672,
+                0
+            ],
+            "id": "2c8aacc7-ae49-47b6-9878-b594e73c6ded",
+            "name": "Output"
+        },
+        {
+            "parameters": {
+                "jsCode": "\nfunction getRelevantRecordId(record, sourceDataCatalogID){\n\n  let record_id = record?.['@id'] || \"\"\n\n  if(!sourceDataCatalogID){ return record_id }\n  \n  \n  if(record_id.includes(sourceDataCatalogID)){\n    return record_id\n  }\n\n  let otherIDs = record?.sameAs || []\n  otherIDs = Array.isArray(otherIDs) ? otherIDs : [otherIDs]\n\n  otherIDs = otherIDs.filter( x => x)\n  \n  record_id = otherIDs.find(x => (x?.['@id'] || x).includes(sourceDataCatalogID))\n\n  record_id = record_id == '' ? undefined : record_id\n  return record_id\n  \n}\n\n\nfunction getRecordId(sourceCatalogID, sourceDatafeedID, sourceDatafeedItemID){\n\n  if(sourceCatalogID.endsWith('/')){\n    sourceCatalogID = sourceCatalogID.slice(0, sourceCatalogID.length-2)\n  } \n\n  sourceDatafeedID = encodeURIComponent(sourceDatafeedID || \"\")\n  sourceDatafeedID = sourceDatafeedID.toLowerCase()\n  \n  sourceDatafeedItemID = encodeURIComponent(sourceDatafeedItemID || \"\")\n  sourceDatafeedItemID = sourceDatafeedItemID.toLowerCase()\n  \n  let record_id = `${sourceCatalogID}/datafeed/${sourceDatafeedID}/datafeeditem/${sourceDatafeedItemID}`\n  return record_id\n  \n}\n\n\nfunction getSourceDatacatalogID(record, sourceDatacatalogID){\n  let record_id = getRelevantRecordId(record, sourceDatacatalogID)\n\n  if(!record_id){ return undefined }\n  \n  sourceDatacatalogID = record_id.split('/datafeed')?.[0] || \"\"\n  return sourceDatacatalogID\n}\n\nfunction getSourceDatafeedID(record, sourceDatacatalogID){\n  let record_id = getRelevantRecordId(record, sourceDatacatalogID)\n\n  if(!record_id){ return undefined }\n  \n  let sourceDatafeedID = record_id.split('datafeed/')?.[1] || \"\"\n  sourceDatafeedID = sourceDatafeedID.split('/')[0]\n  return sourceDatafeedID\n}\n\n\nfunction getSourceDatafeedItemID(record, sourceDataCatalogID){\n  let record_id = getRelevantRecordId(record, sourceDataCatalogID)\n\n  if(!record_id){ return undefined }\n\n  let sourceDatafeedItemID = record_id.split('datafeeditem/')?.[1] || \"\"\n  sourceDatafeedItemID = sourceDatafeedItemID.split('#')[0]\n  return sourceDatafeedItemID\n}\n\nfunction getAdditionalProperty(record, propertyID){\n\n  let items = record?.['additionalProperty']\n  items = Array.isArray(items) ? items : [items]\n  let item = items.find(x => x?.propertyID == propertyID)\n\n  return item?.value\n  \n}\n\nfunction setAdditionalProperty(record, propertyID, value){\n\n  record = record || {}\n  \n  let items = record?.['additionalProperty']\n  items = Array.isArray(items) ? items : [items]\n  items = items.filter(x => x?.proeprtyID != propertyID)\n  \n  let newItem = {\n    \"@type\": \"PropertyValue\",\n    \"propertyID\": propertyID,\n    \"value\": value\n  }\n  items.push(newItem)\n  record.additionalProperty = items\n  \n  return record\n  \n}\n\n\nfunction targetToSource(record, goalId, parentId, sourceDataCatalogID){\n\n  if(Array.isArray(record)){\n    return record.map(x => targetToSource(x) )\n  }\n\n  goalId = goalId || getAdditionalProperty(record, 'goalId')\n  goalId = Number(goalId)\n  goalId = isNaN(goalId) ? undefined : goalId\n\n  parentId = parentId || getAdditionalProperty(record, 'parentId')\n  parentId = Number(parentId)\n  parentId = isNaN(parentId) ? undefined : parentId\n\n\n  let sourceRecordID = getSourceDatafeedItemID(record, sourceDataCatalogID)\n   sourceRecordID = sourceRecordID ? Number(sourceRecordID) : undefined\n   sourceRecordID = isNaN(sourceRecordID) ? undefined : sourceRecordID\n  \n  let sourceRecord = {\n\n    \"id\": sourceRecordID,\n    \"description\": record?.name,\n    \"note\": record?.description,\n    \"startDate\": record?.startTime,\n    \"endDate\": record?.endTime,\n    \"complete\": (record?.actionStatus || \"\").includes(\"CompletedActionStatus\"),\n    \"goalId\": goalId,\n    \"prentId\": parentId\n  }\n\n  return sourceRecord\n  \n}\n\n\n\n\n/**\n * Converts a TaskView task record into a Schema.org JSON-LD object.\n *\n * @param {Object} task - The TaskView task record.\n * @returns {Object} Schema.org JSON-LD representation (type: Action).\n */\nfunction sourceToTarget(sourceDataCatalogID, sourceDatafeedID, sourceRecord) {\n\n  if(Array.isArray(sourceRecord)){\n    return sourceRecord.map(x => sourceToTarget(sourceDataCatalogID, sourceDatafeedID, x) )\n  }\n\n  \n  let sourceDatafeedItemID = sourceRecord?.id\n\n\n  let subtasks = sourceRecord?.subtasks || []\n  subtasks = Array.isArray(subtasks) ? subtasks : [subtasks]\n  \n  \n    \n  let record = {\n    \"@type\": \"Action\",\n    \"@id\": getRecordId(sourceDataCatalogID, sourceDatafeedID, sourceDatafeedItemID),\n    \"name\": sourceRecord?.description,\n    \"description\": sourceRecord?.note,\n    \"startTime\": sourceRecord?.startDate,\n    \"endTime\": sourceRecord?.endDate,\n    \"actionStatus\": sourceRecord?.complete == true ? \"CompletedActionStatus\" : \"ActiveActionStatus\",\n    \"additionalProperty\": [{\n      \"@type\": \"PropertyValue\",\n      \"propertyID\": \"goalId\",\n      \"value\": sourceRecord?.goalId\n    },\n                           {\n      \"@type\": \"PropertyValue\",\n      \"propertyID\": \"parentId\",\n      \"value\": getRecordId(sourceDataCatalogID, sourceDatafeedID, sourceRecord?.parentId)\n    }],\n    \"hasPart\": subtasks.map(x => sourceToTarget(sourceDataCatalogID, sourceDatafeedID, x) )\n  }\n\n\n  return record\n}\n\n\n\nfor (const item of $input.all()) {\n\n  let sourceDataCatalogID = item.json?.sourceDataCatalogID || \"https://taskview-api.tactik8.com\"\n  let sourceDatafeedID = item.json?.sourceDataFeedID || \"tasks\"\n\n  let goalId = item.json.goalId\n  let parentId = item.json.parentId\n  \n\n  let sourceRecord = item.json.sourceRecord\n  let targetRecord = item.json.targetRecord\n\n  item.json = {sourceRecord, targetRecord }\n  \n  if(sourceRecord){\n    item.json.targetRecord = sourceToTarget(sourceDataCatalogID, sourceDatafeedID, sourceRecord )\n  }\n\n  if(targetRecord){\n    item.json.sourceRecord = targetToSource(targetRecord, goalId, parentId, sourceDataCatalogID )\n  }\n  \n}\n\nreturn $input.all();"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                336,
+                0
+            ],
+            "id": "aa1616b3-8b93-4dfb-a889-33434792184e",
+            "name": "schemaConversion"
+        }
+    ],
+    "connections": {
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "schemaConversion",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "schemaConversion": {
+            "main": [
+                [
+                    {
+                        "node": "Output",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate"
+    },
+    "staticData": null,
+    "pinData": {
+        "When Executed by Another Workflow": [
+            {
+                "json": {
+                    "sourceRecord": {
+                        "id": 9,
+                        "note": null,
+                        "owner": 1,
+                        "amount": null,
+                        "goalId": 1,
+                        "endDate": null,
+                        "endTime": null,
+                        "complete": false,
+                        "parentId": null,
+                        "sprintId": null,
+                        "statusId": null,
+                        "creatorId": 1,
+                        "sourceUrl": null,
+                        "startDate": null,
+                        "startTime": null,
+                        "taskOrder": 9,
+                        "goalListId": null,
+                        "priorityId": 1,
+                        "description": "test5",
+                        "kanbanOrder": -81920,
+                        "dateComplete": null,
+                        "estimateValue": null,
+                        "transactionType": null,
+                        "recurrenceRuleId": null,
+                        "nodeGraphPosition": null,
+                        "recurrenceInstanceDate": null
+                    },
+                    "targetRecord": ""
+                }
+            },
+            {
+                "json": {
+                    "targetRecord": {
+                        "@type": "Action",
+                        "@id": "https://taskview-api.tactik8.com/datafeed/tasks/datafeeditem/34",
+                        "name": "Main task",
+                        "description": "Some description",
+                        "startTime": null,
+                        "endTime": null,
+                        "actionStatus": "ActiveActionStatus",
+                        "additionalProperty": [
+                            {
+                                "@type": "PropertyValue",
+                                "propertyID": "goalId",
+                                "value": 1
+                            },
+                            {
+                                "@type": "PropertyValue",
+                                "propertyID": "parentId",
+                                "value": null
+                            }
+                        ]
+                    }
+                }
+            }
+        ]
+    },
+    "meta": null,
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "dV0pnJ9Ihc9uPshU",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-11-24T13:27:22.932Z",
+            "updatedAt": "2026-11-24T13:27:22.932Z"
+        }
+    ],
+    "activeVersion": {
+        "versionId": "a4982cf6-56d3-4c47-82c9-6938bb4e7ca0",
+        "workflowId": "dV0pnJ9Ihc9uPshU",
+        "nodes": [
+            {
+                "parameters": {
+                    "workflowInputs": {
+                        "values": [
+                            {
+                                "name": "sourceRecord",
+                                "type": "any"
+                            },
+                            {
+                                "name": "sourceDataCatalogID"
+                            },
+                            {
+                                "name": "sourceDataFeedID"
+                            },
+                            {
+                                "name": "targetRecord",
+                                "type": "any"
+                            },
+                            {
+                                "name": "goalId",
+                                "type": "any"
+                            },
+                            {
+                                "name": "parentId",
+                                "type": "any"
+                            }
+                        ]
+                    }
+                },
+                "type": "n8n-nodes-base.executeWorkflowTrigger",
+                "typeVersion": 1.3,
+                "position": [
+                    0,
+                    0
+                ],
+                "id": "a357e0b1-1ce6-4bba-a03d-60a14cd24217",
+                "name": "When Executed by Another Workflow"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": []
+                    },
+                    "includeOtherFields": true,
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    672,
+                    0
+                ],
+                "id": "2c8aacc7-ae49-47b6-9878-b594e73c6ded",
+                "name": "Output"
+            },
+            {
+                "parameters": {
+                    "jsCode": "\nfunction getRelevantRecordId(record, sourceDataCatalogID){\n\n  let record_id = record?.['@id'] || \"\"\n\n  if(!sourceDataCatalogID){ return record_id }\n  \n  \n  if(record_id.includes(sourceDataCatalogID)){\n    return record_id\n  }\n\n  let otherIDs = record?.sameAs || []\n  otherIDs = Array.isArray(otherIDs) ? otherIDs : [otherIDs]\n\n  otherIDs = otherIDs.filter( x => x)\n  \n  record_id = otherIDs.find(x => (x?.['@id'] || x).includes(sourceDataCatalogID))\n\n  record_id = record_id == '' ? undefined : record_id\n  return record_id\n  \n}\n\n\nfunction getRecordId(sourceCatalogID, sourceDatafeedID, sourceDatafeedItemID){\n\n  if(sourceCatalogID.endsWith('/')){\n    sourceCatalogID = sourceCatalogID.slice(0, sourceCatalogID.length-2)\n  } \n\n  sourceDatafeedID = encodeURIComponent(sourceDatafeedID || \"\")\n  sourceDatafeedID = sourceDatafeedID.toLowerCase()\n  \n  sourceDatafeedItemID = encodeURIComponent(sourceDatafeedItemID || \"\")\n  sourceDatafeedItemID = sourceDatafeedItemID.toLowerCase()\n  \n  let record_id = `${sourceCatalogID}/datafeed/${sourceDatafeedID}/datafeeditem/${sourceDatafeedItemID}`\n  return record_id\n  \n}\n\n\nfunction getSourceDatacatalogID(record, sourceDatacatalogID){\n  let record_id = getRelevantRecordId(record, sourceDatacatalogID)\n\n  if(!record_id){ return undefined }\n  \n  sourceDatacatalogID = record_id.split('/datafeed')?.[0] || \"\"\n  return sourceDatacatalogID\n}\n\nfunction getSourceDatafeedID(record, sourceDatacatalogID){\n  let record_id = getRelevantRecordId(record, sourceDatacatalogID)\n\n  if(!record_id){ return undefined }\n  \n  let sourceDatafeedID = record_id.split('datafeed/')?.[1] || \"\"\n  sourceDatafeedID = sourceDatafeedID.split('/')[0]\n  return sourceDatafeedID\n}\n\n\nfunction getSourceDatafeedItemID(record, sourceDataCatalogID){\n  let record_id = getRelevantRecordId(record, sourceDataCatalogID)\n\n  if(!record_id){ return undefined }\n\n  let sourceDatafeedItemID = record_id.split('datafeeditem/')?.[1] || \"\"\n  sourceDatafeedItemID = sourceDatafeedItemID.split('#')[0]\n  return sourceDatafeedItemID\n}\n\nfunction getAdditionalProperty(record, propertyID){\n\n  let items = record?.['additionalProperty']\n  items = Array.isArray(items) ? items : [items]\n  let item = items.find(x => x?.propertyID == propertyID)\n\n  return item?.value\n  \n}\n\nfunction setAdditionalProperty(record, propertyID, value){\n\n  record = record || {}\n  \n  let items = record?.['additionalProperty']\n  items = Array.isArray(items) ? items : [items]\n  items = items.filter(x => x?.proeprtyID != propertyID)\n  \n  let newItem = {\n    \"@type\": \"PropertyValue\",\n    \"propertyID\": propertyID,\n    \"value\": value\n  }\n  items.push(newItem)\n  record.additionalProperty = items\n  \n  return record\n  \n}\n\n\nfunction targetToSource(record, goalId, parentId, sourceDataCatalogID){\n\n  if(Array.isArray(record)){\n    return record.map(x => targetToSource(x) )\n  }\n\n  goalId = goalId || getAdditionalProperty(record, 'goalId')\n  goalId = Number(goalId)\n  goalId = isNaN(goalId) ? undefined : goalId\n\n  parentId = parentId || getAdditionalProperty(record, 'parentId')\n  parentId = Number(parentId)\n  parentId = isNaN(parentId) ? undefined : parentId\n\n\n  let sourceRecordID = getSourceDatafeedItemID(record, sourceDataCatalogID)\n   sourceRecordID = sourceRecordID ? Number(sourceRecordID) : undefined\n   sourceRecordID = isNaN(sourceRecordID) ? undefined : sourceRecordID\n  \n  let sourceRecord = {\n\n    \"id\": sourceRecordID,\n    \"description\": record?.name,\n    \"note\": record?.description,\n    \"startDate\": record?.startTime,\n    \"endDate\": record?.endTime,\n    \"complete\": (record?.actionStatus || \"\").includes(\"CompletedActionStatus\"),\n    \"goalId\": goalId,\n    \"prentId\": parentId\n  }\n\n  return sourceRecord\n  \n}\n\n\n\n\n/**\n * Converts a TaskView task record into a Schema.org JSON-LD object.\n *\n * @param {Object} task - The TaskView task record.\n * @returns {Object} Schema.org JSON-LD representation (type: Action).\n */\nfunction sourceToTarget(sourceDataCatalogID, sourceDatafeedID, sourceRecord) {\n\n  if(Array.isArray(sourceRecord)){\n    return sourceRecord.map(x => sourceToTarget(sourceDataCatalogID, sourceDatafeedID, x) )\n  }\n\n  \n  let sourceDatafeedItemID = sourceRecord?.id\n\n\n  let subtasks = sourceRecord?.subtasks || []\n  subtasks = Array.isArray(subtasks) ? subtasks : [subtasks]\n  \n  \n    \n  let record = {\n    \"@type\": \"Action\",\n    \"@id\": getRecordId(sourceDataCatalogID, sourceDatafeedID, sourceDatafeedItemID),\n    \"name\": sourceRecord?.description,\n    \"description\": sourceRecord?.note,\n    \"startTime\": sourceRecord?.startDate,\n    \"endTime\": sourceRecord?.endDate,\n    \"actionStatus\": sourceRecord?.complete == true ? \"CompletedActionStatus\" : \"ActiveActionStatus\",\n    \"additionalProperty\": [{\n      \"@type\": \"PropertyValue\",\n      \"propertyID\": \"goalId\",\n      \"value\": sourceRecord?.goalId\n    },\n                           {\n      \"@type\": \"PropertyValue\",\n      \"propertyID\": \"parentId\",\n      \"value\": getRecordId(sourceDataCatalogID, sourceDatafeedID, sourceRecord?.parentId)\n    }],\n    \"hasPart\": subtasks.map(x => sourceToTarget(sourceDataCatalogID, sourceDatafeedID, x) )\n  }\n\n\n  return record\n}\n\n\n\nfor (const item of $input.all()) {\n\n  let sourceDataCatalogID = item.json?.sourceDataCatalogID || \"https://taskview-api.tactik8.com\"\n  let sourceDatafeedID = item.json?.sourceDataFeedID || \"tasks\"\n\n  let goalId = item.json.goalId\n  let parentId = item.json.parentId\n  \n\n  let sourceRecord = item.json.sourceRecord\n  let targetRecord = item.json.targetRecord\n\n  item.json = {sourceRecord, targetRecord }\n  \n  if(sourceRecord){\n    item.json.targetRecord = sourceToTarget(sourceDataCatalogID, sourceDatafeedID, sourceRecord )\n  }\n\n  if(targetRecord){\n    item.json.sourceRecord = targetToSource(targetRecord, goalId, parentId, sourceDataCatalogID )\n  }\n  \n}\n\nreturn $input.all();"
+                },
+                "type": "n8n-nodes-base.code",
+                "typeVersion": 2,
+                "position": [
+                    336,
+                    0
+                ],
+                "id": "aa1616b3-8b93-4dfb-a889-33434792184e",
+                "name": "schemaConversion"
+            }
+        ],
+        "connections": {
+            "When Executed by Another Workflow": {
+                "main": [
+                    [
+                        {
+                            "node": "schemaConversion",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "schemaConversion": {
+                "main": [
+                    [
+                        {
+                            "node": "Output",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            }
+        },
+        "nodeGroups": [],
+        "authors": "Admin Account",
+        "name": "Version a4982cf6",
+        "description": "",
+        "autosaved": true,
+        "createdAt": "2026-12-09T20:43:02.418Z",
+        "updatedAt": "2026-12-09T20:43:41.736Z"
+    },
+    "error": "The resource you are requesting could not be found"
+}
