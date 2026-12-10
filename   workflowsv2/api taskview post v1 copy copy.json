@@ -1,0 +1,695 @@
+{
+    "id": "pgFajwtqPdrcPmyU",
+    "name": "api taskview post v1 copy copy",
+    "active": false,
+    "activeVersionId": null,
+    "createdAt": "2026-12-09T13:22:57.659Z",
+    "updatedAt": "2026-12-09T13:22:57.659Z",
+    "isArchived": false,
+    "versionId": "b92b92fb-5dec-4b7b-96ef-f965c7bd0cc1",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "workflowInputs": {
+                    "values": [
+                        {
+                            "name": "name"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.3,
+            "position": [
+                -1184,
+                128
+            ],
+            "id": "5cc15490-3a13-4494-aedd-72fbb19c5267",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "7cf8f86d-be31-4001-887c-ecb2b91e5c6a",
+                            "name": "action",
+                            "value": "={{ $('Action').item.json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "b6cbd49b-94ac-4704-9676-9ef7687627fb",
+                            "name": "action.result",
+                            "value": "={{ $json.output.result }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "ab63580d-bdd9-4bc6-b3b8-0c04ceb63d94",
+                            "name": "action.hasPart",
+                            "value": "={{ ($('Config').item.json.action.hasPart || []).concat(Array.isArray($json.output) ? $json.output : [$json.output] ) }}",
+                            "type": "array"
+                        }
+                    ]
+                },
+                "options": {
+                    "ignoreConversionErrors": true
+                }
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                272,
+                128
+            ],
+            "id": "de514f88-fa99-4bf5-a33f-2d4f4b1e5b7e",
+            "name": "Format"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "a796e775-2bdb-4895-9049-8ca4b4866a16",
+                            "name": "action",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "d753e148-e9bb-4d54-8440-2dfd302da08e",
+                            "name": "action.endTime",
+                            "value": "={{ $now }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "04fe1c9d-0038-48a7-9fff-2fe800ec9fc9",
+                            "name": "action.actionStatus",
+                            "value": "CompletedActionStatus",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                496,
+                128
+            ],
+            "id": "dd71c665-5a51-403d-b43a-fc9fc21d1b34",
+            "name": "Action Close"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "2799b96a-ecdc-49c8-ab49-d5fe257365d6",
+                            "name": "output",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                720,
+                128
+            ],
+            "id": "68cbf177-a5c7-4a97-9ad7-1bab2bb5e631",
+            "name": "Output"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "31784879-2a81-49a9-a163-1b6f1341d027",
+                            "name": "action.@type",
+                            "value": "Action",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f8fe532d-0561-48f1-9f0f-0f26e166327e",
+                            "name": "action.@id",
+                            "value": "=https://n8n.tactik8.com/workflow/{{ $workflow.id }}/execution/{{ $execution.id }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "e8d3982e-3c99-4ece-a41e-628a085689e4",
+                            "name": "action.name",
+                            "value": "={{ $workflow.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "91cedf8f-774c-4fb4-a349-9dc33ff24603",
+                            "name": "action.object.@type",
+                            "value": "Action",
+                            "type": "string"
+                        },
+                        {
+                            "id": "e28c30a6-8b2d-4f01-aa7c-4a55fa297657",
+                            "name": "action.object.name",
+                            "value": "={{ $json.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "00c9e5ea-eb61-4af5-9e78-51da9cc92f4f",
+                            "name": "action.startTime",
+                            "value": "={{ $now }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "0c0692c5-5326-4175-b2a3-28753d95e30f",
+                            "name": "action.endTime",
+                            "value": "",
+                            "type": "string"
+                        },
+                        {
+                            "id": "899b1d28-272f-4cc6-b98a-9cb8da64cf17",
+                            "name": "action.actionStatus",
+                            "value": "ActiveActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "950385b8-08f8-40b0-9895-6189ad2c0ef3",
+                            "name": "action.instrument.@type",
+                            "value": "WebAPI",
+                            "type": "string"
+                        },
+                        {
+                            "id": "28776b11-af12-4ea1-827e-a5adfc747bab",
+                            "name": "action.instrument.@id",
+                            "value": "=https://n9n.tactik8.com/workflow/{{ $workflow.id }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f2ff0d43-23e3-4353-a3b4-4545f359d9de",
+                            "name": "action.instrument.name",
+                            "value": "={{ $workflow.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "6c1f0c83-6d61-46ae-be3a-3e8335390c12",
+                            "name": "action.hasPart",
+                            "value": "={{ [] }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "278d4819-9a62-48c6-944d-a5a2a109dd1d",
+                            "name": "config",
+                            "value": "={{ $json.config }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                -736,
+                128
+            ],
+            "id": "066efb54-f724-49d3-bd03-87e066713510",
+            "name": "Action"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "cd3aa51e-5a94-4ce3-8e07-7e2052dc0e2b",
+                            "name": "object",
+                            "value": "={{ $json.record || {} }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "e83051de-e023-41c8-b94b-78ce5b4f285f",
+                            "name": "object.@type",
+                            "value": "=Action",
+                            "type": "string"
+                        },
+                        {
+                            "id": "92019320-117b-45d5-97f1-0d968c9b39ee",
+                            "name": "object.url",
+                            "value": "={{ $json.url }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "2b1ce9bb-a51a-4a43-ba35-4866e1ea3911",
+                            "name": "object.name",
+                            "value": "={{ $json.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "eccaff28-316b-4760-be4b-da59d13772bb",
+                            "name": "config.databaseID",
+                            "value": "",
+                            "type": "string"
+                        },
+                        {
+                            "id": "4b1c5572-0c61-4593-9f78-da794e1a00df",
+                            "name": "config.tenantID",
+                            "value": "",
+                            "type": "string"
+                        },
+                        {
+                            "id": "0c96bb9c-cb64-4347-bf5f-5487090b4b45",
+                            "name": "config.apiToken",
+                            "value": "tvk_865a2b19759f2c56f5ebb7518a6cae74b6bc88ed72caa79e9e0617056464f67d",
+                            "type": "string"
+                        },
+                        {
+                            "id": "7d97f782-1cc5-4a88-a66c-93de805db131",
+                            "name": "config.apiUrl",
+                            "value": "https://taskview-api.tactik8.com",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                -960,
+                128
+            ],
+            "id": "29fede2f-0317-4abe-a29b-39398c484bcd",
+            "name": "Params"
+        },
+        {
+            "parameters": {
+                "url": "={{ $json.config.apiUrl }}/module/goals",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "Authorization",
+                            "value": "=Bearer {{ $json.config.apiToken }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                -512,
+                128
+            ],
+            "id": "faf00309-36fa-40fe-bc59-9c4eb996e584",
+            "name": "Get goals"
+        },
+        {
+            "parameters": {
+                "url": "=https://taskview-api.tactik8.com/module/tasks",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "showCompleted",
+                            "value": "0"
+                        },
+                        {
+                            "name": "goalId",
+                            "value": "1"
+                        },
+                        {
+                            "name": "firstNew",
+                            "value": "1"
+                        },
+                        {
+                            "name": "sortBy",
+                            "value": "date"
+                        },
+                        {
+                            "name": "page",
+                            "value": "0"
+                        },
+                        {
+                            "name": "componentId",
+                            "value": "-1401"
+                        },
+                        {
+                            "name": "filters",
+                            "value": "{}"
+                        }
+                    ]
+                },
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "Authorization",
+                            "value": "=Bearer {{ $('Action').item.json.config.apiToken }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                -288,
+                128
+            ],
+            "id": "b0190291-37f2-44cb-a398-18e40a785ec3",
+            "name": "Get tasks"
+        },
+        {
+            "parameters": {
+                "jsCode": "/**\n * Formats TaskView's separate date and time fields into an ISO-8601 string\n * (or returns null if no date/time is set).\n */\nfunction buildIsoDateTime(dateVal, timeVal, fallbackDateTime = null) {\n  if (!dateVal && !timeVal) {\n    return fallbackDateTime || null;\n  }\n\n  // If dateVal already contains an ISO timestamp (e.g., \"2026-12-09T07:20:56.000Z\")\n  if (dateVal && String(dateVal).includes(\"T\")) {\n    if (!timeVal) return dateVal;\n    const dateOnly = String(dateVal).split(\"T\")[0];\n    return `${dateOnly}T${timeVal}`;\n  }\n\n  // Both date (\"2026-12-09\") and time (\"14:30:00\" or \"14:30\") are present\n  if (dateVal && timeVal) {\n    const normalizedTime = timeVal.length === 5 ? `${timeVal}:00` : timeVal;\n    return `${dateVal}T${normalizedTime}`;\n  }\n\n  // Only date is present (all-day task)\n  if (dateVal) {\n    return dateVal;\n  }\n\n  // Only time is present\n  return timeVal;\n}\n\nfunction taskToSchemaOrgAction(task, baseUrl = \"https://taskview.tactik8.com\") {\n  let actionStatus = \"https://schema.org/PotentialActionStatus\";\n  if (task.complete) {\n    actionStatus = \"https://schema.org/CompletedActionStatus\";\n  } else if (task.startDate || task.statusId) {\n    actionStatus = \"https://schema.org/ActiveActionStatus\";\n  }\n\n  const startTime = buildIsoDateTime(task.startDate, task.startTime);\n  const endTime = buildIsoDateTime(\n    task.endDate,\n    task.endTime,\n    task.complete ? task.dateComplete : null\n  );\n\n  return {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"Action\",\n    \"@id\": `${baseUrl}/module/tasks/${task.id}`,\n    identifier: String(task.id),\n    name: task.description,\n    actionStatus,\n    startTime,\n    endTime,\n    ...(task.note && { description: task.note }),\n    ...(task.sourceUrl && { url: task.sourceUrl }),\n    ...(task.owner && {\n      agent: {\n        \"@type\": \"Person\",\n        identifier: String(task.owner),\n      },\n    }),\n    ...(task.goalId && {\n      isPartOf: {\n        \"@type\": \"CreativeWork\",\n        \"@id\": `${baseUrl}/module/goals/${task.goalId}`,\n        identifier: String(task.goalId),\n      },\n    }),\n    ...(task.parentId && {\n      superEvent: {\n        \"@type\": \"Action\",\n        \"@id\": `${baseUrl}/module/tasks/${task.parentId}`,\n        identifier: String(task.parentId),\n      },\n    }),\n    ...(Array.isArray(task.assignedUsers) &&\n      task.assignedUsers.length > 0 && {\n        participant: task.assignedUsers.map((user) => ({\n          \"@type\": \"Person\",\n          identifier: String(user.id ?? user),\n          ...(user.name && { name: user.name }),\n        })),\n      }),\n    ...(Array.isArray(task.tags) &&\n      task.tags.length > 0 && {\n        keywords: task.tags.map((tag) => tag.name ?? tag).join(\", \"),\n      }),\n    ...(Array.isArray(task.subtasks) &&\n      task.subtasks.length > 0 && {\n        hasPart: task.subtasks.map((subtask) =>\n          taskToSchemaOrgAction(subtask, baseUrl)\n        ),\n      }),\n    additionalProperty: [\n      { \"@type\": \"PropertyValue\", name: \"priorityId\", value: task.priorityId },\n      { \"@type\": \"PropertyValue\", name: \"taskOrder\", value: task.taskOrder },\n      { \"@type\": \"PropertyValue\", name: \"kanbanOrder\", value: task.kanbanOrder },\n    ],\n  };\n}\n\n\n\n\nfor (const item of $input.all()) {\n\n  let tasks = []\n  for(let r of item.json.response){\n\n    let t = taskToSchemaOrgAction(r)\n    tasks.push(t)\n  }\n  \n  item.json = {tasks}\n}\n\nreturn $input.all();"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                -64,
+                128
+            ],
+            "id": "97912174-687d-4fc6-a6d4-c35159378847",
+            "name": "schema conversion"
+        },
+        {
+            "parameters": {
+                "url": "=https://taskview-api.tactik8.com/module/tasks",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "showCompleted",
+                            "value": "0"
+                        },
+                        {
+                            "name": "goalId",
+                            "value": "1"
+                        },
+                        {
+                            "name": "firstNew",
+                            "value": "1"
+                        },
+                        {
+                            "name": "sortBy",
+                            "value": "date"
+                        },
+                        {
+                            "name": "page",
+                            "value": "0"
+                        },
+                        {
+                            "name": "componentId",
+                            "value": "-1401"
+                        },
+                        {
+                            "name": "filters",
+                            "value": "{}"
+                        }
+                    ]
+                },
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "Authorization",
+                            "value": "=Bearer {{ $('Action').item.json.config.apiToken }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                -16,
+                432
+            ],
+            "id": "07d4c017-4e65-4301-91cd-700dc9843579",
+            "name": "Update task"
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "=https://taskview-api.tactik8.com/module/tasks",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "Authorization",
+                            "value": "=Bearer {{ $('Action').item.json.config.apiToken }}"
+                        }
+                    ]
+                },
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={\n  \"goalId\": 1,\n  \"description\": \"New task created from n8n {{$now.format('hh:mm:ss')}}\",\n  \"priorityId\": 1,\n  \"note\": \"Optional task notes or details\",\n  \"startDate\": \"2026-12-09\",\n  \"endDate\": \"2026-12-10\",\n  \"startTime\": null,\n  \"endTime\": null\n}",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                -272,
+                672
+            ],
+            "id": "88d53906-2a9b-480c-99b7-1e76d5855cf4",
+            "name": "Create task"
+        },
+        {
+            "parameters": {
+                "url": "=https://taskview-api.tactik8.com/module/tasks",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "showCompleted",
+                            "value": "0"
+                        },
+                        {
+                            "name": "goalId",
+                            "value": "1"
+                        },
+                        {
+                            "name": "firstNew",
+                            "value": "1"
+                        },
+                        {
+                            "name": "sortBy",
+                            "value": "date"
+                        },
+                        {
+                            "name": "page",
+                            "value": "0"
+                        },
+                        {
+                            "name": "componentId",
+                            "value": "-1401"
+                        },
+                        {
+                            "name": "filters",
+                            "value": "{}"
+                        }
+                    ]
+                },
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "Authorization",
+                            "value": "=Bearer {{ $('Action').item.json.config.apiToken }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                48,
+                672
+            ],
+            "id": "323abebd-0602-4d4f-af65-4cdc53845b6d",
+            "name": "Get tasks1"
+        },
+        {
+            "parameters": {
+                "method": "PATCH",
+                "url": "=https://taskview-api.tactik8.com/module/tasks",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "Authorization",
+                            "value": "=Bearer {{ $('Action').item.json.config.apiToken }}"
+                        }
+                    ]
+                },
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={\n\n  \"id\": {{ $json.response[0].id }},\n\"description\": \"New description {{$now.format('hh:mm:ss')}}\",\n\"complete\": true\n}\n   ",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                368,
+                672
+            ],
+            "id": "11f49aa1-bc49-41ca-a821-dfa9118eb9ee",
+            "name": "Update task1"
+        }
+    ],
+    "connections": {
+        "Format": {
+            "main": [
+                [
+                    {
+                        "node": "Action Close",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action Close": {
+            "main": [
+                [
+                    {
+                        "node": "Output",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action": {
+            "main": [
+                [
+                    {
+                        "node": "Get goals",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Params",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Params": {
+            "main": [
+                [
+                    {
+                        "node": "Action",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get goals": {
+            "main": [
+                [
+                    {
+                        "node": "Get tasks",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Create task",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get tasks": {
+            "main": [
+                [
+                    {
+                        "node": "schema conversion",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Update task",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "schema conversion": {
+            "main": [
+                [
+                    {
+                        "node": "Format",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Create task": {
+            "main": [
+                [
+                    {
+                        "node": "Get tasks1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get tasks1": {
+            "main": [
+                [
+                    {
+                        "node": "Update task1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate"
+    },
+    "staticData": null,
+    "pinData": {
+        "When Executed by Another Workflow": [
+            {
+                "json": {
+                    "name": "test task"
+                }
+            }
+        ]
+    },
+    "meta": null,
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "pgFajwtqPdrcPmyU",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-09T13:22:57.659Z",
+            "updatedAt": "2026-12-09T13:22:57.659Z"
+        }
+    ],
+    "activeVersion": null,
+    "error": "The resource you are requesting could not be found"
+}
