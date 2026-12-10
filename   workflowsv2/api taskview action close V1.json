@@ -1,0 +1,1408 @@
+{
+    "id": "UoSNGwhFQJf7e1rn",
+    "name": "api taskview action close V1",
+    "active": true,
+    "activeVersionId": "e7f5975e-8ca8-42b8-958b-ce544270f5fd",
+    "createdAt": "2026-12-09T15:27:58.066Z",
+    "updatedAt": "2026-12-09T16:17:23.556Z",
+    "isArchived": false,
+    "versionId": "e7f5975e-8ca8-42b8-958b-ce544270f5fd",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "workflowInputs": {
+                    "values": [
+                        {
+                            "name": "apiUrl"
+                        },
+                        {
+                            "name": "apiToken"
+                        },
+                        {
+                            "name": "record",
+                            "type": "object"
+                        },
+                        {
+                            "name": "record.@id"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.3,
+            "position": [
+                -1184,
+                128
+            ],
+            "id": "d543f4bf-4313-48d9-82a1-c5d8791f2542",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "7cf8f86d-be31-4001-887c-ecb2b91e5c6a",
+                            "name": "action",
+                            "value": "={{ $('Action').item.json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "b6cbd49b-94ac-4704-9676-9ef7687627fb",
+                            "name": "action.result",
+                            "value": "={{ $json.targetRecord }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {
+                    "ignoreConversionErrors": true
+                }
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                384,
+                128
+            ],
+            "id": "e5df6d35-4f8a-464a-a545-bde9b5c31b8a",
+            "name": "Format"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "a796e775-2bdb-4895-9049-8ca4b4866a16",
+                            "name": "action",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "d753e148-e9bb-4d54-8440-2dfd302da08e",
+                            "name": "action.endTime",
+                            "value": "={{ $now }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "04fe1c9d-0038-48a7-9fff-2fe800ec9fc9",
+                            "name": "action.actionStatus",
+                            "value": "CompletedActionStatus",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                608,
+                128
+            ],
+            "id": "7225f2bd-48aa-4c97-b72f-aa41399b07d9",
+            "name": "Action Close"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "2799b96a-ecdc-49c8-ab49-d5fe257365d6",
+                            "name": "output",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                832,
+                128
+            ],
+            "id": "cc16f68b-2d73-4f88-be6b-5ab32b0840d1",
+            "name": "Output"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "31784879-2a81-49a9-a163-1b6f1341d027",
+                            "name": "action.@type",
+                            "value": "Action",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f8fe532d-0561-48f1-9f0f-0f26e166327e",
+                            "name": "action.@id",
+                            "value": "=https://n8n.tactik8.com/workflow/{{ $workflow.id }}/execution/{{ $execution.id }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "e8d3982e-3c99-4ece-a41e-628a085689e4",
+                            "name": "action.name",
+                            "value": "={{ $workflow.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "91cedf8f-774c-4fb4-a349-9dc33ff24603",
+                            "name": "action.object",
+                            "value": "={{ $json.object }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "00c9e5ea-eb61-4af5-9e78-51da9cc92f4f",
+                            "name": "action.startTime",
+                            "value": "={{ $now }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "0c0692c5-5326-4175-b2a3-28753d95e30f",
+                            "name": "action.endTime",
+                            "value": "",
+                            "type": "string"
+                        },
+                        {
+                            "id": "899b1d28-272f-4cc6-b98a-9cb8da64cf17",
+                            "name": "action.actionStatus",
+                            "value": "ActiveActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "950385b8-08f8-40b0-9895-6189ad2c0ef3",
+                            "name": "action.instrument.@type",
+                            "value": "WebAPI",
+                            "type": "string"
+                        },
+                        {
+                            "id": "28776b11-af12-4ea1-827e-a5adfc747bab",
+                            "name": "action.instrument.@id",
+                            "value": "=https://n9n.tactik8.com/workflow/{{ $workflow.id }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f2ff0d43-23e3-4353-a3b4-4545f359d9de",
+                            "name": "action.instrument.name",
+                            "value": "={{ $workflow.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "6c1f0c83-6d61-46ae-be3a-3e8335390c12",
+                            "name": "action.hasPart",
+                            "value": "={{ [] }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "278d4819-9a62-48c6-944d-a5a2a109dd1d",
+                            "name": "config",
+                            "value": "={{ $json.config }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                -736,
+                128
+            ],
+            "id": "6ff3f2b0-735a-46d3-8035-c8dc4534acf5",
+            "name": "Action"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "40d9cd72-415c-4262-8b41-1aef0147f8dd",
+                            "name": "object.@id",
+                            "value": "={{ $json.record?.['@id'] || $json['record.@id'] }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "648f818a-92ba-485a-b136-cbb5e2dea649",
+                            "name": "object.additionalProperty",
+                            "value": "={{ $json.record?.additionalProperty}}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "2d4c27bc-2937-485a-bbfb-86ab39e49ada",
+                            "name": "object.actionStatus",
+                            "value": "CompletedActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "43bb09aa-93b0-41e5-8597-179b70cd5373",
+                            "name": "object.endTime",
+                            "value": "={{ $now.format('yyyy-MM-dd') }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "eccaff28-316b-4760-be4b-da59d13772bb",
+                            "name": "config.databaseID",
+                            "value": "",
+                            "type": "string"
+                        },
+                        {
+                            "id": "4b1c5572-0c61-4593-9f78-da794e1a00df",
+                            "name": "config.tenantID",
+                            "value": "",
+                            "type": "string"
+                        },
+                        {
+                            "id": "0c96bb9c-cb64-4347-bf5f-5487090b4b45",
+                            "name": "config.apiToken",
+                            "value": "={{ $json.apiToken || \"tvk_865a2b19759f2c56f5ebb7518a6cae74b6bc88ed72caa79e9e0617056464f67d\" }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "7d97f782-1cc5-4a88-a66c-93de805db131",
+                            "name": "config.apiUrl",
+                            "value": "={{ $json.apiUrl || \"https://taskview-api.tactik8.com\"}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {
+                    "ignoreConversionErrors": true
+                }
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                -960,
+                128
+            ],
+            "id": "cce7f3b6-0f95-48e0-bf3c-e5f88fe256ec",
+            "name": "Params"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "768d9b34-7538-49af-bfb7-3cd8d42e224c",
+                            "name": "action",
+                            "value": "={{ $('Action').item.json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "c3510828-46c1-4b81-a125-818744fdf4c9",
+                            "name": "config",
+                            "value": "={{ $('Action').item.json.config }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "1b15ec2d-dc84-40b7-a005-1e16d7beec29",
+                            "name": "config.payload",
+                            "value": "={{ $json.sourceRecord }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                -288,
+                128
+            ],
+            "id": "6481c017-82ea-47fd-8054-8bc5122f1362",
+            "name": "schema mapping"
+        },
+        {
+            "parameters": {
+                "content": "## Create new task"
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [
+                -1200,
+                -224
+            ],
+            "typeVersion": 1,
+            "id": "59a325b3-961b-4f2b-9c99-1a4418fb262b",
+            "name": "Sticky Note"
+        },
+        {
+            "parameters": {
+                "workflowId": {
+                    "__rl": true,
+                    "value": "dV0pnJ9Ihc9uPshU",
+                    "mode": "list",
+                    "cachedResultUrl": "/workflow/dV0pnJ9Ihc9uPshU",
+                    "cachedResultName": "api taskview schemaConversion V1"
+                },
+                "workflowInputs": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "sourceRecord": "=",
+                        "targetRecord": "={{ $json.action.object }}",
+                        "sourceDataCatalogID": "={{ $json.config.apiUrl }}",
+                        "sourceDataFeedID": "tasks"
+                    },
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "sourceRecord",
+                            "displayName": "sourceRecord",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "sourceDataCatalogID",
+                            "displayName": "sourceDataCatalogID",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        },
+                        {
+                            "id": "sourceDataFeedID",
+                            "displayName": "sourceDataFeedID",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        },
+                        {
+                            "id": "targetRecord",
+                            "displayName": "targetRecord",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "goalId",
+                            "displayName": "goalId",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "removed": true
+                        },
+                        {
+                            "id": "parentId",
+                            "displayName": "parentId",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "removed": true
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": true
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.executeWorkflow",
+            "typeVersion": 1.4,
+            "position": [
+                -512,
+                128
+            ],
+            "id": "669ad167-0e9a-44c3-8c9c-df428324cf13",
+            "name": "Call 'api taskview schemaConversion V1'"
+        },
+        {
+            "parameters": {
+                "workflowId": {
+                    "__rl": true,
+                    "value": "dV0pnJ9Ihc9uPshU",
+                    "mode": "list",
+                    "cachedResultUrl": "/workflow/dV0pnJ9Ihc9uPshU",
+                    "cachedResultName": "api taskview schemaConversion V1"
+                },
+                "workflowInputs": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "sourceRecord": "={{ $json.output.result }}",
+                        "sourceDataCatalogID": "={{ $('Action').item.json.config.apiUrl }}",
+                        "sourceDataFeedID": "tasks"
+                    },
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "sourceRecord",
+                            "displayName": "sourceRecord",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "sourceDataCatalogID",
+                            "displayName": "sourceDataCatalogID",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        },
+                        {
+                            "id": "sourceDataFeedID",
+                            "displayName": "sourceDataFeedID",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        },
+                        {
+                            "id": "targetRecord",
+                            "displayName": "targetRecord",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "goalId",
+                            "displayName": "goalId",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "parentId",
+                            "displayName": "parentId",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": true
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.executeWorkflow",
+            "typeVersion": 1.4,
+            "position": [
+                160,
+                128
+            ],
+            "id": "0eb92409-a149-45dc-b3a6-d0de39bd5050",
+            "name": "Call 'api taskview schemaConversion V1'1"
+        },
+        {
+            "parameters": {
+                "workflowId": {
+                    "__rl": true,
+                    "value": "1XPZndF2HEWipy82",
+                    "mode": "list",
+                    "cachedResultUrl": "/workflow/1XPZndF2HEWipy82",
+                    "cachedResultName": "api taskview task patch v1"
+                },
+                "workflowInputs": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "apiUrl": "={{ $json.config.apiUrl }}",
+                        "apiToken": "={{ $json.config.apiToken }}",
+                        "record": "={{ $json.config.payload }}"
+                    },
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "apiUrl",
+                            "displayName": "apiUrl",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        },
+                        {
+                            "id": "apiToken",
+                            "displayName": "apiToken",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        },
+                        {
+                            "id": "record",
+                            "displayName": "record",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "object",
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": true
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.executeWorkflow",
+            "typeVersion": 1.4,
+            "position": [
+                -64,
+                128
+            ],
+            "id": "88f90b2b-641f-4717-9052-c5e04939092f",
+            "name": "Call 'api taskview task patch v1'"
+        }
+    ],
+    "connections": {
+        "Format": {
+            "main": [
+                [
+                    {
+                        "node": "Action Close",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action Close": {
+            "main": [
+                [
+                    {
+                        "node": "Output",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action": {
+            "main": [
+                [
+                    {
+                        "node": "Call 'api taskview schemaConversion V1'",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Params",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Params": {
+            "main": [
+                [
+                    {
+                        "node": "Action",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "schema mapping": {
+            "main": [
+                [
+                    {
+                        "node": "Call 'api taskview task patch v1'",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Call 'api taskview schemaConversion V1'": {
+            "main": [
+                [
+                    {
+                        "node": "schema mapping",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Call 'api taskview schemaConversion V1'1": {
+            "main": [
+                [
+                    {
+                        "node": "Format",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Call 'api taskview task patch v1'": {
+            "main": [
+                [
+                    {
+                        "node": "Call 'api taskview schemaConversion V1'1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate"
+    },
+    "staticData": null,
+    "pinData": {
+        "When Executed by Another Workflow": [
+            {
+                "json": {
+                    "record": {
+                        "@type": "Action",
+                        "@id": "https://taskview-api.tactik8.com/datafeed/tasks/datafeeditem/34",
+                        "name": "Main task",
+                        "description": "Some description",
+                        "startTime": null,
+                        "endTime": null,
+                        "actionStatus": "ActiveActionStatus",
+                        "additionalProperty": [
+                            {
+                                "@type": "PropertyValue",
+                                "propertyID": "goalId",
+                                "value": 1
+                            },
+                            {
+                                "@type": "PropertyValue",
+                                "propertyID": "parentId",
+                                "value": null
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "json": {
+                    "record.@id": "https://taskview-api.tactik8.com/datafeed/tasks/datafeeditem/34"
+                }
+            }
+        ]
+    },
+    "meta": null,
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "UoSNGwhFQJf7e1rn",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-09T15:27:58.066Z",
+            "updatedAt": "2026-12-09T15:27:58.066Z"
+        }
+    ],
+    "activeVersion": {
+        "versionId": "e7f5975e-8ca8-42b8-958b-ce544270f5fd",
+        "workflowId": "UoSNGwhFQJf7e1rn",
+        "nodes": [
+            {
+                "parameters": {
+                    "workflowInputs": {
+                        "values": [
+                            {
+                                "name": "apiUrl"
+                            },
+                            {
+                                "name": "apiToken"
+                            },
+                            {
+                                "name": "record",
+                                "type": "object"
+                            },
+                            {
+                                "name": "record.@id"
+                            }
+                        ]
+                    }
+                },
+                "type": "n8n-nodes-base.executeWorkflowTrigger",
+                "typeVersion": 1.3,
+                "position": [
+                    -1184,
+                    128
+                ],
+                "id": "d543f4bf-4313-48d9-82a1-c5d8791f2542",
+                "name": "When Executed by Another Workflow"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "7cf8f86d-be31-4001-887c-ecb2b91e5c6a",
+                                "name": "action",
+                                "value": "={{ $('Action').item.json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "b6cbd49b-94ac-4704-9676-9ef7687627fb",
+                                "name": "action.result",
+                                "value": "={{ $json.targetRecord }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {
+                        "ignoreConversionErrors": true
+                    }
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    384,
+                    128
+                ],
+                "id": "e5df6d35-4f8a-464a-a545-bde9b5c31b8a",
+                "name": "Format"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "a796e775-2bdb-4895-9049-8ca4b4866a16",
+                                "name": "action",
+                                "value": "={{ $json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "d753e148-e9bb-4d54-8440-2dfd302da08e",
+                                "name": "action.endTime",
+                                "value": "={{ $now }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "04fe1c9d-0038-48a7-9fff-2fe800ec9fc9",
+                                "name": "action.actionStatus",
+                                "value": "CompletedActionStatus",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    608,
+                    128
+                ],
+                "id": "7225f2bd-48aa-4c97-b72f-aa41399b07d9",
+                "name": "Action Close"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "2799b96a-ecdc-49c8-ab49-d5fe257365d6",
+                                "name": "output",
+                                "value": "={{ $json.action }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    832,
+                    128
+                ],
+                "id": "cc16f68b-2d73-4f88-be6b-5ab32b0840d1",
+                "name": "Output"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "31784879-2a81-49a9-a163-1b6f1341d027",
+                                "name": "action.@type",
+                                "value": "Action",
+                                "type": "string"
+                            },
+                            {
+                                "id": "f8fe532d-0561-48f1-9f0f-0f26e166327e",
+                                "name": "action.@id",
+                                "value": "=https://n8n.tactik8.com/workflow/{{ $workflow.id }}/execution/{{ $execution.id }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "e8d3982e-3c99-4ece-a41e-628a085689e4",
+                                "name": "action.name",
+                                "value": "={{ $workflow.name }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "91cedf8f-774c-4fb4-a349-9dc33ff24603",
+                                "name": "action.object",
+                                "value": "={{ $json.object }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "00c9e5ea-eb61-4af5-9e78-51da9cc92f4f",
+                                "name": "action.startTime",
+                                "value": "={{ $now }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "0c0692c5-5326-4175-b2a3-28753d95e30f",
+                                "name": "action.endTime",
+                                "value": "",
+                                "type": "string"
+                            },
+                            {
+                                "id": "899b1d28-272f-4cc6-b98a-9cb8da64cf17",
+                                "name": "action.actionStatus",
+                                "value": "ActiveActionStatus",
+                                "type": "string"
+                            },
+                            {
+                                "id": "950385b8-08f8-40b0-9895-6189ad2c0ef3",
+                                "name": "action.instrument.@type",
+                                "value": "WebAPI",
+                                "type": "string"
+                            },
+                            {
+                                "id": "28776b11-af12-4ea1-827e-a5adfc747bab",
+                                "name": "action.instrument.@id",
+                                "value": "=https://n9n.tactik8.com/workflow/{{ $workflow.id }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "f2ff0d43-23e3-4353-a3b4-4545f359d9de",
+                                "name": "action.instrument.name",
+                                "value": "={{ $workflow.name }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "6c1f0c83-6d61-46ae-be3a-3e8335390c12",
+                                "name": "action.hasPart",
+                                "value": "={{ [] }}",
+                                "type": "array"
+                            },
+                            {
+                                "id": "278d4819-9a62-48c6-944d-a5a2a109dd1d",
+                                "name": "config",
+                                "value": "={{ $json.config }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    -736,
+                    128
+                ],
+                "id": "6ff3f2b0-735a-46d3-8035-c8dc4534acf5",
+                "name": "Action"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "40d9cd72-415c-4262-8b41-1aef0147f8dd",
+                                "name": "object.@id",
+                                "value": "={{ $json.record?.['@id'] || $json['record.@id'] }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "648f818a-92ba-485a-b136-cbb5e2dea649",
+                                "name": "object.additionalProperty",
+                                "value": "={{ $json.record?.additionalProperty}}",
+                                "type": "array"
+                            },
+                            {
+                                "id": "2d4c27bc-2937-485a-bbfb-86ab39e49ada",
+                                "name": "object.actionStatus",
+                                "value": "CompletedActionStatus",
+                                "type": "string"
+                            },
+                            {
+                                "id": "43bb09aa-93b0-41e5-8597-179b70cd5373",
+                                "name": "object.endTime",
+                                "value": "={{ $now.format('yyyy-MM-dd') }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "eccaff28-316b-4760-be4b-da59d13772bb",
+                                "name": "config.databaseID",
+                                "value": "",
+                                "type": "string"
+                            },
+                            {
+                                "id": "4b1c5572-0c61-4593-9f78-da794e1a00df",
+                                "name": "config.tenantID",
+                                "value": "",
+                                "type": "string"
+                            },
+                            {
+                                "id": "0c96bb9c-cb64-4347-bf5f-5487090b4b45",
+                                "name": "config.apiToken",
+                                "value": "={{ $json.apiToken || \"tvk_865a2b19759f2c56f5ebb7518a6cae74b6bc88ed72caa79e9e0617056464f67d\" }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "7d97f782-1cc5-4a88-a66c-93de805db131",
+                                "name": "config.apiUrl",
+                                "value": "={{ $json.apiUrl || \"https://taskview-api.tactik8.com\"}}",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {
+                        "ignoreConversionErrors": true
+                    }
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    -960,
+                    128
+                ],
+                "id": "cce7f3b6-0f95-48e0-bf3c-e5f88fe256ec",
+                "name": "Params"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "768d9b34-7538-49af-bfb7-3cd8d42e224c",
+                                "name": "action",
+                                "value": "={{ $('Action').item.json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "c3510828-46c1-4b81-a125-818744fdf4c9",
+                                "name": "config",
+                                "value": "={{ $('Action').item.json.config }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "1b15ec2d-dc84-40b7-a005-1e16d7beec29",
+                                "name": "config.payload",
+                                "value": "={{ $json.sourceRecord }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    -288,
+                    128
+                ],
+                "id": "6481c017-82ea-47fd-8054-8bc5122f1362",
+                "name": "schema mapping"
+            },
+            {
+                "parameters": {
+                    "content": "## Create new task"
+                },
+                "type": "n8n-nodes-base.stickyNote",
+                "position": [
+                    -1200,
+                    -224
+                ],
+                "typeVersion": 1,
+                "id": "59a325b3-961b-4f2b-9c99-1a4418fb262b",
+                "name": "Sticky Note"
+            },
+            {
+                "parameters": {
+                    "workflowId": {
+                        "__rl": true,
+                        "value": "dV0pnJ9Ihc9uPshU",
+                        "mode": "list",
+                        "cachedResultUrl": "/workflow/dV0pnJ9Ihc9uPshU",
+                        "cachedResultName": "api taskview schemaConversion V1"
+                    },
+                    "workflowInputs": {
+                        "mappingMode": "defineBelow",
+                        "value": {
+                            "sourceRecord": "=",
+                            "targetRecord": "={{ $json.action.object }}",
+                            "sourceDataCatalogID": "={{ $json.config.apiUrl }}",
+                            "sourceDataFeedID": "tasks"
+                        },
+                        "matchingColumns": [],
+                        "schema": [
+                            {
+                                "id": "sourceRecord",
+                                "displayName": "sourceRecord",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "removed": false
+                            },
+                            {
+                                "id": "sourceDataCatalogID",
+                                "displayName": "sourceDataCatalogID",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "string",
+                                "removed": false
+                            },
+                            {
+                                "id": "sourceDataFeedID",
+                                "displayName": "sourceDataFeedID",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "string",
+                                "removed": false
+                            },
+                            {
+                                "id": "targetRecord",
+                                "displayName": "targetRecord",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "removed": false
+                            },
+                            {
+                                "id": "goalId",
+                                "displayName": "goalId",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "removed": true
+                            },
+                            {
+                                "id": "parentId",
+                                "displayName": "parentId",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "removed": true
+                            }
+                        ],
+                        "attemptToConvertTypes": false,
+                        "convertFieldsToString": true
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.executeWorkflow",
+                "typeVersion": 1.4,
+                "position": [
+                    -512,
+                    128
+                ],
+                "id": "669ad167-0e9a-44c3-8c9c-df428324cf13",
+                "name": "Call 'api taskview schemaConversion V1'"
+            },
+            {
+                "parameters": {
+                    "workflowId": {
+                        "__rl": true,
+                        "value": "dV0pnJ9Ihc9uPshU",
+                        "mode": "list",
+                        "cachedResultUrl": "/workflow/dV0pnJ9Ihc9uPshU",
+                        "cachedResultName": "api taskview schemaConversion V1"
+                    },
+                    "workflowInputs": {
+                        "mappingMode": "defineBelow",
+                        "value": {
+                            "sourceRecord": "={{ $json.output.result }}",
+                            "sourceDataCatalogID": "={{ $('Action').item.json.config.apiUrl }}",
+                            "sourceDataFeedID": "tasks"
+                        },
+                        "matchingColumns": [],
+                        "schema": [
+                            {
+                                "id": "sourceRecord",
+                                "displayName": "sourceRecord",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "removed": false
+                            },
+                            {
+                                "id": "sourceDataCatalogID",
+                                "displayName": "sourceDataCatalogID",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "string",
+                                "removed": false
+                            },
+                            {
+                                "id": "sourceDataFeedID",
+                                "displayName": "sourceDataFeedID",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "string",
+                                "removed": false
+                            },
+                            {
+                                "id": "targetRecord",
+                                "displayName": "targetRecord",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "removed": false
+                            },
+                            {
+                                "id": "goalId",
+                                "displayName": "goalId",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "removed": false
+                            },
+                            {
+                                "id": "parentId",
+                                "displayName": "parentId",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "removed": false
+                            }
+                        ],
+                        "attemptToConvertTypes": false,
+                        "convertFieldsToString": true
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.executeWorkflow",
+                "typeVersion": 1.4,
+                "position": [
+                    160,
+                    128
+                ],
+                "id": "0eb92409-a149-45dc-b3a6-d0de39bd5050",
+                "name": "Call 'api taskview schemaConversion V1'1"
+            },
+            {
+                "parameters": {
+                    "workflowId": {
+                        "__rl": true,
+                        "value": "1XPZndF2HEWipy82",
+                        "mode": "list",
+                        "cachedResultUrl": "/workflow/1XPZndF2HEWipy82",
+                        "cachedResultName": "api taskview task patch v1"
+                    },
+                    "workflowInputs": {
+                        "mappingMode": "defineBelow",
+                        "value": {
+                            "apiUrl": "={{ $json.config.apiUrl }}",
+                            "apiToken": "={{ $json.config.apiToken }}",
+                            "record": "={{ $json.config.payload }}"
+                        },
+                        "matchingColumns": [],
+                        "schema": [
+                            {
+                                "id": "apiUrl",
+                                "displayName": "apiUrl",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "string",
+                                "removed": false
+                            },
+                            {
+                                "id": "apiToken",
+                                "displayName": "apiToken",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "string",
+                                "removed": false
+                            },
+                            {
+                                "id": "record",
+                                "displayName": "record",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "object",
+                                "removed": false
+                            }
+                        ],
+                        "attemptToConvertTypes": false,
+                        "convertFieldsToString": true
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.executeWorkflow",
+                "typeVersion": 1.4,
+                "position": [
+                    -64,
+                    128
+                ],
+                "id": "88f90b2b-641f-4717-9052-c5e04939092f",
+                "name": "Call 'api taskview task patch v1'"
+            }
+        ],
+        "connections": {
+            "Format": {
+                "main": [
+                    [
+                        {
+                            "node": "Action Close",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Action Close": {
+                "main": [
+                    [
+                        {
+                            "node": "Output",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Action": {
+                "main": [
+                    [
+                        {
+                            "node": "Call 'api taskview schemaConversion V1'",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "When Executed by Another Workflow": {
+                "main": [
+                    [
+                        {
+                            "node": "Params",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Params": {
+                "main": [
+                    [
+                        {
+                            "node": "Action",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "schema mapping": {
+                "main": [
+                    [
+                        {
+                            "node": "Call 'api taskview task patch v1'",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Call 'api taskview schemaConversion V1'": {
+                "main": [
+                    [
+                        {
+                            "node": "schema mapping",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Call 'api taskview schemaConversion V1'1": {
+                "main": [
+                    [
+                        {
+                            "node": "Format",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Call 'api taskview task patch v1'": {
+                "main": [
+                    [
+                        {
+                            "node": "Call 'api taskview schemaConversion V1'1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            }
+        },
+        "nodeGroups": [],
+        "authors": "Admin Account",
+        "name": "Version e7f5975e",
+        "description": "",
+        "autosaved": true,
+        "createdAt": "2026-12-09T16:17:23.554Z",
+        "updatedAt": "2026-12-09T16:17:25.684Z"
+    },
+    "error": "The resource you are requesting could not be found"
+}
