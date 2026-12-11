@@ -1,0 +1,1106 @@
+{
+    "id": "BC0H8pwPz095f3G1",
+    "name": "api github aicode post file v1",
+    "active": true,
+    "activeVersionId": "12fab2cc-04f6-471d-b58b-0ebb5f6c8bf6",
+    "createdAt": "2026-12-10T12:45:28.493Z",
+    "updatedAt": "2026-12-10T15:02:08.928Z",
+    "isArchived": false,
+    "versionId": "12fab2cc-04f6-471d-b58b-0ebb5f6c8bf6",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "workflowInputs": {
+                    "values": [
+                        {
+                            "name": "filepath"
+                        },
+                        {
+                            "name": "filename"
+                        },
+                        {
+                            "name": "content"
+                        },
+                        {
+                            "name": "commitMessage"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.3,
+            "position": [
+                -448,
+                -48
+            ],
+            "id": "e3f3ca3e-6b71-423a-abb4-24355c22e453",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "31784879-2a81-49a9-a163-1b6f1341d027",
+                            "name": "action.@type",
+                            "value": "Action",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f8fe532d-0561-48f1-9f0f-0f26e166327e",
+                            "name": "action.@id",
+                            "value": "=https://n8n.tactik8.com/workflow/{{ $workflow.id }}/execution/{{ $execution.id }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "e8d3982e-3c99-4ece-a41e-628a085689e4",
+                            "name": "action.name",
+                            "value": "={{ $workflow.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "91cedf8f-774c-4fb4-a349-9dc33ff24603",
+                            "name": "action.object",
+                            "value": "={{ $json.object }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "00c9e5ea-eb61-4af5-9e78-51da9cc92f4f",
+                            "name": "action.startTime",
+                            "value": "={{ $now }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "0c0692c5-5326-4175-b2a3-28753d95e30f",
+                            "name": "action.endTime",
+                            "value": "",
+                            "type": "string"
+                        },
+                        {
+                            "id": "899b1d28-272f-4cc6-b98a-9cb8da64cf17",
+                            "name": "action.actionStatus",
+                            "value": "ActiveActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "950385b8-08f8-40b0-9895-6189ad2c0ef3",
+                            "name": "action.instrument.@type",
+                            "value": "WebAPI",
+                            "type": "string"
+                        },
+                        {
+                            "id": "28776b11-af12-4ea1-827e-a5adfc747bab",
+                            "name": "action.instrument.@id",
+                            "value": "=https://n9n.tactik8.com/workflow/{{ $workflow.id }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f2ff0d43-23e3-4353-a3b4-4545f359d9de",
+                            "name": "action.instrument.name",
+                            "value": "={{ $workflow.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "6c1f0c83-6d61-46ae-be3a-3e8335390c12",
+                            "name": "action.hasPart",
+                            "value": "={{ [] }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "278d4819-9a62-48c6-944d-a5a2a109dd1d",
+                            "name": "config",
+                            "value": "={{ $json.config }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                0,
+                -48
+            ],
+            "id": "b4fd082e-c738-4e36-be66-6d451ce20340",
+            "name": "Action"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "cd3aa51e-5a94-4ce3-8e07-7e2052dc0e2b",
+                            "name": "object",
+                            "value": "={{ $json.record || {} }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "27109b7e-2550-4421-a77b-226319ea2944",
+                            "name": "config",
+                            "value": "={{ $json }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                -224,
+                -48
+            ],
+            "id": "a599ae53-724f-4cd8-9ec3-ee92fc8ccced",
+            "name": "Params"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "7cf8f86d-be31-4001-887c-ecb2b91e5c6a",
+                            "name": "action",
+                            "value": "={{ $('Action').item.json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "a45ce81d-1981-4b91-8105-a48f35f2cc62",
+                            "name": "commit",
+                            "value": "={{ $json.commit }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {
+                    "ignoreConversionErrors": true
+                }
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                896,
+                -48
+            ],
+            "id": "042c6789-05d0-4bb8-bc47-c1b25611417b",
+            "name": "Format"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "a796e775-2bdb-4895-9049-8ca4b4866a16",
+                            "name": "action",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "d753e148-e9bb-4d54-8440-2dfd302da08e",
+                            "name": "action.endTime",
+                            "value": "={{ $now }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "04fe1c9d-0038-48a7-9fff-2fe800ec9fc9",
+                            "name": "action.actionStatus",
+                            "value": "CompletedActionStatus",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                1120,
+                -48
+            ],
+            "id": "d5854e09-5fdf-4e0b-b0c0-8ee5c69d5f79",
+            "name": "Action Close"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "2799b96a-ecdc-49c8-ab49-d5fe257365d6",
+                            "name": "output",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                1344,
+                -48
+            ],
+            "id": "74532707-f96f-48a3-90cd-9d7f11005e54",
+            "name": "Output"
+        },
+        {
+            "parameters": {
+                "resource": "file",
+                "owner": {
+                    "__rl": true,
+                    "value": "tactik8",
+                    "mode": "list",
+                    "cachedResultName": "tactik8",
+                    "cachedResultUrl": "https://github.com/tactik8"
+                },
+                "repository": {
+                    "__rl": true,
+                    "value": "aicode",
+                    "mode": "list",
+                    "cachedResultName": "aicode",
+                    "cachedResultUrl": "https://github.com/tactik8/aicode"
+                },
+                "filePath": "={{ $json.config.filepath }}/{{ $json.config.filename }}",
+                "fileContent": "={{ $json.config.content }}",
+                "commitMessage": "={{ $json.config.commitMessage }}"
+            },
+            "type": "n8n-nodes-base.github",
+            "typeVersion": 1.1,
+            "position": [
+                672,
+                48
+            ],
+            "id": "87eb31bc-59bf-4c1d-95f6-452f864cf742",
+            "name": "Create a file",
+            "webhookId": "bed0ac3d-5699-4335-a8eb-2e26162586d0",
+            "credentials": {
+                "githubApi": {
+                    "id": "MYlhJCWwjzLkkP49",
+                    "name": "GitHub account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "resource": "file",
+                "operation": "list",
+                "owner": {
+                    "__rl": true,
+                    "value": "tactik8",
+                    "mode": "list",
+                    "cachedResultName": "tactik8",
+                    "cachedResultUrl": "https://github.com/tactik8"
+                },
+                "repository": {
+                    "__rl": true,
+                    "value": "aicode",
+                    "mode": "list",
+                    "cachedResultName": "aicode",
+                    "cachedResultUrl": "https://github.com/tactik8/aicode"
+                },
+                "filePath": "={{ $json.config.filepath }}/{{ $json.config.filename }}"
+            },
+            "type": "n8n-nodes-base.github",
+            "typeVersion": 1.1,
+            "position": [
+                224,
+                -48
+            ],
+            "id": "d20a2b64-79f4-45ac-9326-c0e89f0dcc73",
+            "name": "Check if file exists",
+            "webhookId": "30fdbae9-929d-48e2-9e28-f0838b13a1c1",
+            "credentials": {
+                "githubApi": {
+                    "id": "MYlhJCWwjzLkkP49",
+                    "name": "GitHub account"
+                }
+            },
+            "onError": "continueErrorOutput"
+        },
+        {
+            "parameters": {
+                "resource": "file",
+                "operation": "edit",
+                "owner": {
+                    "__rl": true,
+                    "value": "tactik8",
+                    "mode": "list",
+                    "cachedResultName": "tactik8",
+                    "cachedResultUrl": "https://github.com/tactik8"
+                },
+                "repository": {
+                    "__rl": true,
+                    "value": "aicode",
+                    "mode": "list",
+                    "cachedResultName": "aicode",
+                    "cachedResultUrl": "https://github.com/tactik8/aicode"
+                },
+                "filePath": "={{ $json.config.filepath }}/{{ $json.config.filename }}",
+                "fileContent": "={{ $json.config.content }}",
+                "commitMessage": "={{ $json.config.commitMessage }}"
+            },
+            "type": "n8n-nodes-base.github",
+            "typeVersion": 1.1,
+            "position": [
+                672,
+                -144
+            ],
+            "id": "6a01d995-2a37-4eaf-bb7f-c902f71a0654",
+            "name": "Update a file",
+            "webhookId": "f06e2997-fc67-4ef2-994e-444067eaedb9",
+            "credentials": {
+                "githubApi": {
+                    "id": "MYlhJCWwjzLkkP49",
+                    "name": "GitHub account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "d192b2d9-e5ca-47bc-9a0c-74e8bf4b8e87",
+                            "name": "action",
+                            "value": "={{ $('Action').item.json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "1c60fba8-4d22-4e50-b686-5c18e161a70a",
+                            "name": "config",
+                            "value": "={{ $('Action').item.json.config }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                448,
+                -144
+            ],
+            "id": "31625948-b0e8-486b-89a7-4b047ced4aba",
+            "name": "Edit Fields"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "d192b2d9-e5ca-47bc-9a0c-74e8bf4b8e87",
+                            "name": "action",
+                            "value": "={{ $('Action').item.json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "1c60fba8-4d22-4e50-b686-5c18e161a70a",
+                            "name": "config",
+                            "value": "={{ $('Action').item.json.config }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                448,
+                48
+            ],
+            "id": "14b73dfc-2653-4dd0-881d-a335cc8ffa13",
+            "name": "Edit Fields1"
+        }
+    ],
+    "connections": {
+        "Params": {
+            "main": [
+                [
+                    {
+                        "node": "Action",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Params",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Format": {
+            "main": [
+                [
+                    {
+                        "node": "Action Close",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action Close": {
+            "main": [
+                [
+                    {
+                        "node": "Output",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action": {
+            "main": [
+                [
+                    {
+                        "node": "Check if file exists",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Create a file": {
+            "main": [
+                [
+                    {
+                        "node": "Format",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Check if file exists": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Edit Fields1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields": {
+            "main": [
+                [
+                    {
+                        "node": "Update a file",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields1": {
+            "main": [
+                [
+                    {
+                        "node": "Create a file",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Update a file": {
+            "main": [
+                [
+                    {
+                        "node": "Format",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate"
+    },
+    "staticData": null,
+    "pinData": {
+        "When Executed by Another Workflow": [
+            {
+                "json": {
+                    "filepath": "src",
+                    "filename": "test2.md",
+                    "content": "Some content",
+                    "commitMessage": "Here is some commit."
+                }
+            }
+        ]
+    },
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "BC0H8pwPz095f3G1",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-10T12:45:28.493Z",
+            "updatedAt": "2026-12-10T12:45:28.493Z"
+        }
+    ],
+    "activeVersion": {
+        "versionId": "12fab2cc-04f6-471d-b58b-0ebb5f6c8bf6",
+        "workflowId": "BC0H8pwPz095f3G1",
+        "nodes": [
+            {
+                "parameters": {
+                    "workflowInputs": {
+                        "values": [
+                            {
+                                "name": "filepath"
+                            },
+                            {
+                                "name": "filename"
+                            },
+                            {
+                                "name": "content"
+                            },
+                            {
+                                "name": "commitMessage"
+                            }
+                        ]
+                    }
+                },
+                "type": "n8n-nodes-base.executeWorkflowTrigger",
+                "typeVersion": 1.3,
+                "position": [
+                    -448,
+                    -48
+                ],
+                "id": "e3f3ca3e-6b71-423a-abb4-24355c22e453",
+                "name": "When Executed by Another Workflow"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "31784879-2a81-49a9-a163-1b6f1341d027",
+                                "name": "action.@type",
+                                "value": "Action",
+                                "type": "string"
+                            },
+                            {
+                                "id": "f8fe532d-0561-48f1-9f0f-0f26e166327e",
+                                "name": "action.@id",
+                                "value": "=https://n8n.tactik8.com/workflow/{{ $workflow.id }}/execution/{{ $execution.id }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "e8d3982e-3c99-4ece-a41e-628a085689e4",
+                                "name": "action.name",
+                                "value": "={{ $workflow.name }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "91cedf8f-774c-4fb4-a349-9dc33ff24603",
+                                "name": "action.object",
+                                "value": "={{ $json.object }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "00c9e5ea-eb61-4af5-9e78-51da9cc92f4f",
+                                "name": "action.startTime",
+                                "value": "={{ $now }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "0c0692c5-5326-4175-b2a3-28753d95e30f",
+                                "name": "action.endTime",
+                                "value": "",
+                                "type": "string"
+                            },
+                            {
+                                "id": "899b1d28-272f-4cc6-b98a-9cb8da64cf17",
+                                "name": "action.actionStatus",
+                                "value": "ActiveActionStatus",
+                                "type": "string"
+                            },
+                            {
+                                "id": "950385b8-08f8-40b0-9895-6189ad2c0ef3",
+                                "name": "action.instrument.@type",
+                                "value": "WebAPI",
+                                "type": "string"
+                            },
+                            {
+                                "id": "28776b11-af12-4ea1-827e-a5adfc747bab",
+                                "name": "action.instrument.@id",
+                                "value": "=https://n9n.tactik8.com/workflow/{{ $workflow.id }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "f2ff0d43-23e3-4353-a3b4-4545f359d9de",
+                                "name": "action.instrument.name",
+                                "value": "={{ $workflow.name }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "6c1f0c83-6d61-46ae-be3a-3e8335390c12",
+                                "name": "action.hasPart",
+                                "value": "={{ [] }}",
+                                "type": "array"
+                            },
+                            {
+                                "id": "278d4819-9a62-48c6-944d-a5a2a109dd1d",
+                                "name": "config",
+                                "value": "={{ $json.config }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    0,
+                    -48
+                ],
+                "id": "b4fd082e-c738-4e36-be66-6d451ce20340",
+                "name": "Action"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "cd3aa51e-5a94-4ce3-8e07-7e2052dc0e2b",
+                                "name": "object",
+                                "value": "={{ $json.record || {} }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "27109b7e-2550-4421-a77b-226319ea2944",
+                                "name": "config",
+                                "value": "={{ $json }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    -224,
+                    -48
+                ],
+                "id": "a599ae53-724f-4cd8-9ec3-ee92fc8ccced",
+                "name": "Params"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "7cf8f86d-be31-4001-887c-ecb2b91e5c6a",
+                                "name": "action",
+                                "value": "={{ $('Action').item.json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "a45ce81d-1981-4b91-8105-a48f35f2cc62",
+                                "name": "commit",
+                                "value": "={{ $json.commit }}",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {
+                        "ignoreConversionErrors": true
+                    }
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    896,
+                    -48
+                ],
+                "id": "042c6789-05d0-4bb8-bc47-c1b25611417b",
+                "name": "Format"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "a796e775-2bdb-4895-9049-8ca4b4866a16",
+                                "name": "action",
+                                "value": "={{ $json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "d753e148-e9bb-4d54-8440-2dfd302da08e",
+                                "name": "action.endTime",
+                                "value": "={{ $now }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "04fe1c9d-0038-48a7-9fff-2fe800ec9fc9",
+                                "name": "action.actionStatus",
+                                "value": "CompletedActionStatus",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    1120,
+                    -48
+                ],
+                "id": "d5854e09-5fdf-4e0b-b0c0-8ee5c69d5f79",
+                "name": "Action Close"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "2799b96a-ecdc-49c8-ab49-d5fe257365d6",
+                                "name": "output",
+                                "value": "={{ $json.action }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    1344,
+                    -48
+                ],
+                "id": "74532707-f96f-48a3-90cd-9d7f11005e54",
+                "name": "Output"
+            },
+            {
+                "parameters": {
+                    "resource": "file",
+                    "owner": {
+                        "__rl": true,
+                        "value": "tactik8",
+                        "mode": "list",
+                        "cachedResultName": "tactik8",
+                        "cachedResultUrl": "https://github.com/tactik8"
+                    },
+                    "repository": {
+                        "__rl": true,
+                        "value": "aicode",
+                        "mode": "list",
+                        "cachedResultName": "aicode",
+                        "cachedResultUrl": "https://github.com/tactik8/aicode"
+                    },
+                    "filePath": "={{ $json.config.filepath }}/{{ $json.config.filename }}",
+                    "fileContent": "={{ $json.config.content }}",
+                    "commitMessage": "={{ $json.config.commitMessage }}"
+                },
+                "type": "n8n-nodes-base.github",
+                "typeVersion": 1.1,
+                "position": [
+                    672,
+                    48
+                ],
+                "id": "87eb31bc-59bf-4c1d-95f6-452f864cf742",
+                "name": "Create a file",
+                "webhookId": "bed0ac3d-5699-4335-a8eb-2e26162586d0",
+                "credentials": {
+                    "githubApi": {
+                        "id": "MYlhJCWwjzLkkP49",
+                        "name": "GitHub account"
+                    }
+                }
+            },
+            {
+                "parameters": {
+                    "resource": "file",
+                    "operation": "list",
+                    "owner": {
+                        "__rl": true,
+                        "value": "tactik8",
+                        "mode": "list",
+                        "cachedResultName": "tactik8",
+                        "cachedResultUrl": "https://github.com/tactik8"
+                    },
+                    "repository": {
+                        "__rl": true,
+                        "value": "aicode",
+                        "mode": "list",
+                        "cachedResultName": "aicode",
+                        "cachedResultUrl": "https://github.com/tactik8/aicode"
+                    },
+                    "filePath": "={{ $json.config.filepath }}/{{ $json.config.filename }}"
+                },
+                "type": "n8n-nodes-base.github",
+                "typeVersion": 1.1,
+                "position": [
+                    224,
+                    -48
+                ],
+                "id": "d20a2b64-79f4-45ac-9326-c0e89f0dcc73",
+                "name": "Check if file exists",
+                "webhookId": "30fdbae9-929d-48e2-9e28-f0838b13a1c1",
+                "credentials": {
+                    "githubApi": {
+                        "id": "MYlhJCWwjzLkkP49",
+                        "name": "GitHub account"
+                    }
+                },
+                "onError": "continueErrorOutput"
+            },
+            {
+                "parameters": {
+                    "resource": "file",
+                    "operation": "edit",
+                    "owner": {
+                        "__rl": true,
+                        "value": "tactik8",
+                        "mode": "list",
+                        "cachedResultName": "tactik8",
+                        "cachedResultUrl": "https://github.com/tactik8"
+                    },
+                    "repository": {
+                        "__rl": true,
+                        "value": "aicode",
+                        "mode": "list",
+                        "cachedResultName": "aicode",
+                        "cachedResultUrl": "https://github.com/tactik8/aicode"
+                    },
+                    "filePath": "={{ $json.config.filepath }}/{{ $json.config.filename }}",
+                    "fileContent": "={{ $json.config.content }}",
+                    "commitMessage": "={{ $json.config.commitMessage }}"
+                },
+                "type": "n8n-nodes-base.github",
+                "typeVersion": 1.1,
+                "position": [
+                    672,
+                    -144
+                ],
+                "id": "6a01d995-2a37-4eaf-bb7f-c902f71a0654",
+                "name": "Update a file",
+                "webhookId": "f06e2997-fc67-4ef2-994e-444067eaedb9",
+                "credentials": {
+                    "githubApi": {
+                        "id": "MYlhJCWwjzLkkP49",
+                        "name": "GitHub account"
+                    }
+                }
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "d192b2d9-e5ca-47bc-9a0c-74e8bf4b8e87",
+                                "name": "action",
+                                "value": "={{ $('Action').item.json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "1c60fba8-4d22-4e50-b686-5c18e161a70a",
+                                "name": "config",
+                                "value": "={{ $('Action').item.json.config }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    448,
+                    -144
+                ],
+                "id": "31625948-b0e8-486b-89a7-4b047ced4aba",
+                "name": "Edit Fields"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "d192b2d9-e5ca-47bc-9a0c-74e8bf4b8e87",
+                                "name": "action",
+                                "value": "={{ $('Action').item.json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "1c60fba8-4d22-4e50-b686-5c18e161a70a",
+                                "name": "config",
+                                "value": "={{ $('Action').item.json.config }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    448,
+                    48
+                ],
+                "id": "14b73dfc-2653-4dd0-881d-a335cc8ffa13",
+                "name": "Edit Fields1"
+            }
+        ],
+        "connections": {
+            "Params": {
+                "main": [
+                    [
+                        {
+                            "node": "Action",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "When Executed by Another Workflow": {
+                "main": [
+                    [
+                        {
+                            "node": "Params",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Format": {
+                "main": [
+                    [
+                        {
+                            "node": "Action Close",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Action Close": {
+                "main": [
+                    [
+                        {
+                            "node": "Output",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Action": {
+                "main": [
+                    [
+                        {
+                            "node": "Check if file exists",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Create a file": {
+                "main": [
+                    [
+                        {
+                            "node": "Format",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Check if file exists": {
+                "main": [
+                    [
+                        {
+                            "node": "Edit Fields",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ],
+                    [
+                        {
+                            "node": "Edit Fields1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Edit Fields": {
+                "main": [
+                    [
+                        {
+                            "node": "Update a file",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Edit Fields1": {
+                "main": [
+                    [
+                        {
+                            "node": "Create a file",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Update a file": {
+                "main": [
+                    [
+                        {
+                            "node": "Format",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            }
+        },
+        "nodeGroups": [],
+        "authors": "Admin Account",
+        "name": "Version 12fab2cc",
+        "description": "",
+        "autosaved": true,
+        "createdAt": "2026-12-10T15:02:08.928Z",
+        "updatedAt": "2026-12-10T15:02:13.577Z"
+    },
+    "error": "The resource you are requesting could not be found"
+}
