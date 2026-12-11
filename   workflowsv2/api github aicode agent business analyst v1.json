@@ -1,0 +1,202 @@
+{
+    "id": "DrG7FS6w3itIcrKT",
+    "name": "api github aicode agent business analyst v1",
+    "active": false,
+    "activeVersionId": null,
+    "createdAt": "2026-12-10T13:52:32.237Z",
+    "updatedAt": "2026-12-10T14:49:03.402Z",
+    "isArchived": false,
+    "versionId": "609e6b1b-8528-4425-bfed-7f8f434c545b",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "public": true,
+                "initialMessages": "Go.",
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+            "typeVersion": 1.5,
+            "position": [
+                -384,
+                0
+            ],
+            "id": "05e2662f-066a-4993-9dd9-4cd4e33bfa1a",
+            "name": "When chat message received",
+            "webhookId": "5b90f0e6-9679-42f8-a56b-3296de882019"
+        },
+        {
+            "parameters": {
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+            "typeVersion": 1.2,
+            "position": [
+                304,
+                0
+            ],
+            "id": "aef0a524-5b44-4dbd-9c46-df65f25af167",
+            "name": "Google Gemini Chat Model",
+            "credentials": {
+                "googlePalmApi": {
+                    "id": "zwRaxgOUTF4g2xjR",
+                    "name": "Google Gemini(PaLM) Api account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "sessionIdType": "customKey",
+                "sessionKey": "={{ $('When chat message received').item.json.sessionId }}",
+                "contextWindowLength": 20
+            },
+            "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+            "typeVersion": 1.4,
+            "position": [
+                448,
+                0
+            ],
+            "id": "1131318d-34fb-4839-a095-f27dea9db163",
+            "name": "Simple Memory"
+        },
+        {
+            "parameters": {
+                "endpointUrl": "https://n8n.tactik8.com/mcp/38d365ce-e2d1-4d4b-acc0-f23829831776",
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+            "typeVersion": 1.4,
+            "position": [
+                624,
+                64
+            ],
+            "id": "44a8a711-b99a-4ca3-a9dc-60b647d69c0b",
+            "name": "MCP Client"
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "={{ $('When chat message received').item.json.chatInput }}",
+                "options": {
+                    "systemMessage": "={{ $json.prompts.businessAnalyst }}",
+                    "maxIterations": 40
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 3.1,
+            "position": [
+                432,
+                -208
+            ],
+            "id": "18bef498-fe67-4f08-b504-b1214a121bb1",
+            "name": "AI Agent Analyst"
+        },
+        {
+            "parameters": {
+                "workflowId": {
+                    "__rl": true,
+                    "value": "ixkHkucGWDBLfI73",
+                    "mode": "list",
+                    "cachedResultUrl": "/workflow/ixkHkucGWDBLfI73",
+                    "cachedResultName": "api github aicode get prompts v1"
+                },
+                "workflowInputs": {
+                    "mappingMode": "defineBelow",
+                    "value": {},
+                    "matchingColumns": [],
+                    "schema": [],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": true
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.executeWorkflow",
+            "typeVersion": 1.4,
+            "position": [
+                -80,
+                0
+            ],
+            "id": "ac2fe927-03a8-4be1-be72-f69449c4338c",
+            "name": "Call 'api github aicode get prompts v1'"
+        }
+    ],
+    "connections": {
+        "When chat message received": {
+            "main": [
+                [
+                    {
+                        "node": "Call 'api github aicode get prompts v1'",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Google Gemini Chat Model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "AI Agent Analyst",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Simple Memory": {
+            "ai_memory": [
+                [
+                    {
+                        "node": "AI Agent Analyst",
+                        "type": "ai_memory",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "MCP Client": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent Analyst",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Call 'api github aicode get prompts v1'": {
+            "main": [
+                [
+                    {
+                        "node": "AI Agent Analyst",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate"
+    },
+    "staticData": null,
+    "pinData": {},
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "DrG7FS6w3itIcrKT",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-10T13:52:32.237Z",
+            "updatedAt": "2026-12-10T13:52:32.237Z"
+        }
+    ],
+    "activeVersion": null,
+    "error": "The resource you are requesting could not be found"
+}
