@@ -1,0 +1,394 @@
+{
+    "id": "48mZmPAe7OmJRsgD",
+    "name": "api github aicode get instructions v1",
+    "active": true,
+    "activeVersionId": "4f305601-5b49-4682-afd5-98bf2047c4ae",
+    "createdAt": "2026-12-10T13:43:08.991Z",
+    "updatedAt": "2026-12-10T13:47:42.290Z",
+    "isArchived": false,
+    "versionId": "4f305601-5b49-4682-afd5-98bf2047c4ae",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "inputSource": "passthrough"
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.3,
+            "position": [
+                -1152,
+                0
+            ],
+            "id": "eb5e43b8-27e4-42cb-b5c0-54e2b8f2e41e",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "resource": "file",
+                "operation": "get",
+                "owner": {
+                    "__rl": true,
+                    "value": "tactik8",
+                    "mode": "list",
+                    "cachedResultName": "tactik8",
+                    "cachedResultUrl": "https://github.com/tactik8"
+                },
+                "repository": {
+                    "__rl": true,
+                    "value": "aicode",
+                    "mode": "list",
+                    "cachedResultName": "aicode",
+                    "cachedResultUrl": "https://github.com/tactik8/aicode"
+                },
+                "filePath": "={{ $json.config.filepath }}/{{ $json.config.filename }}",
+                "additionalParameters": {}
+            },
+            "type": "n8n-nodes-base.github",
+            "typeVersion": 1.1,
+            "position": [
+                -704,
+                0
+            ],
+            "id": "15cdc7ec-3d13-450d-8c87-65b28c5b3b45",
+            "name": "Get file",
+            "webhookId": "f3926b31-137b-437e-b6b1-570aa7bcaac6",
+            "credentials": {
+                "githubApi": {
+                    "id": "MYlhJCWwjzLkkP49",
+                    "name": "GitHub account"
+                }
+            },
+            "onError": "continueErrorOutput"
+        },
+        {
+            "parameters": {
+                "operation": "text",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.extractFromFile",
+            "typeVersion": 1.2,
+            "position": [
+                -480,
+                0
+            ],
+            "id": "304f3336-d905-4ab2-9015-79ecd4ffc85f",
+            "name": "Extract from File"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "8231af50-8502-4dcc-b4dd-d6001b8cf494",
+                            "name": "config.filepath",
+                            "value": "src",
+                            "type": "string"
+                        },
+                        {
+                            "id": "414829aa-ca49-4af1-8b31-6fea7dfa6d36",
+                            "name": "config.filename",
+                            "value": "instructions.md",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                -928,
+                0
+            ],
+            "id": "8b39e52c-75eb-442e-b062-c45b84f392d8",
+            "name": "Edit Fields"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "ca8b3086-dc23-4b4b-8c38-68547caac70c",
+                            "name": "instructions",
+                            "value": "={{ $json.data }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                -256,
+                0
+            ],
+            "id": "ccc8e9ec-86c9-4ac0-89f7-f71121976e01",
+            "name": "Edit Fields1"
+        }
+    ],
+    "connections": {
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get file": {
+            "main": [
+                [
+                    {
+                        "node": "Extract from File",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                []
+            ]
+        },
+        "Extract from File": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields": {
+            "main": [
+                [
+                    {
+                        "node": "Get file",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields1": {
+            "main": [
+                []
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate"
+    },
+    "staticData": null,
+    "pinData": {
+        "When Executed by Another Workflow": [
+            {
+                "json": {
+                    "name": "First item",
+                    "code": 1
+                }
+            }
+        ]
+    },
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "48mZmPAe7OmJRsgD",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-10T13:43:08.991Z",
+            "updatedAt": "2026-12-10T13:43:08.991Z"
+        }
+    ],
+    "activeVersion": {
+        "versionId": "4f305601-5b49-4682-afd5-98bf2047c4ae",
+        "workflowId": "48mZmPAe7OmJRsgD",
+        "nodes": [
+            {
+                "parameters": {
+                    "inputSource": "passthrough"
+                },
+                "type": "n8n-nodes-base.executeWorkflowTrigger",
+                "typeVersion": 1.3,
+                "position": [
+                    -1152,
+                    0
+                ],
+                "id": "eb5e43b8-27e4-42cb-b5c0-54e2b8f2e41e",
+                "name": "When Executed by Another Workflow"
+            },
+            {
+                "parameters": {
+                    "resource": "file",
+                    "operation": "get",
+                    "owner": {
+                        "__rl": true,
+                        "value": "tactik8",
+                        "mode": "list",
+                        "cachedResultName": "tactik8",
+                        "cachedResultUrl": "https://github.com/tactik8"
+                    },
+                    "repository": {
+                        "__rl": true,
+                        "value": "aicode",
+                        "mode": "list",
+                        "cachedResultName": "aicode",
+                        "cachedResultUrl": "https://github.com/tactik8/aicode"
+                    },
+                    "filePath": "={{ $json.config.filepath }}/{{ $json.config.filename }}",
+                    "additionalParameters": {}
+                },
+                "type": "n8n-nodes-base.github",
+                "typeVersion": 1.1,
+                "position": [
+                    -704,
+                    0
+                ],
+                "id": "15cdc7ec-3d13-450d-8c87-65b28c5b3b45",
+                "name": "Get file",
+                "webhookId": "f3926b31-137b-437e-b6b1-570aa7bcaac6",
+                "credentials": {
+                    "githubApi": {
+                        "id": "MYlhJCWwjzLkkP49",
+                        "name": "GitHub account"
+                    }
+                },
+                "onError": "continueErrorOutput"
+            },
+            {
+                "parameters": {
+                    "operation": "text",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.extractFromFile",
+                "typeVersion": 1.2,
+                "position": [
+                    -480,
+                    0
+                ],
+                "id": "304f3336-d905-4ab2-9015-79ecd4ffc85f",
+                "name": "Extract from File"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "8231af50-8502-4dcc-b4dd-d6001b8cf494",
+                                "name": "config.filepath",
+                                "value": "src",
+                                "type": "string"
+                            },
+                            {
+                                "id": "414829aa-ca49-4af1-8b31-6fea7dfa6d36",
+                                "name": "config.filename",
+                                "value": "instructions.md",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    -928,
+                    0
+                ],
+                "id": "8b39e52c-75eb-442e-b062-c45b84f392d8",
+                "name": "Edit Fields"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "ca8b3086-dc23-4b4b-8c38-68547caac70c",
+                                "name": "instructions",
+                                "value": "={{ $json.data }}",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    -256,
+                    0
+                ],
+                "id": "ccc8e9ec-86c9-4ac0-89f7-f71121976e01",
+                "name": "Edit Fields1"
+            }
+        ],
+        "connections": {
+            "When Executed by Another Workflow": {
+                "main": [
+                    [
+                        {
+                            "node": "Edit Fields",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Get file": {
+                "main": [
+                    [
+                        {
+                            "node": "Extract from File",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ],
+                    []
+                ]
+            },
+            "Extract from File": {
+                "main": [
+                    [
+                        {
+                            "node": "Edit Fields1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Edit Fields": {
+                "main": [
+                    [
+                        {
+                            "node": "Get file",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Edit Fields1": {
+                "main": [
+                    []
+                ]
+            }
+        },
+        "nodeGroups": [],
+        "authors": "Admin Account",
+        "name": "Version 4f305601",
+        "description": "",
+        "autosaved": false,
+        "createdAt": "2026-12-10T13:47:25.879Z",
+        "updatedAt": "2026-12-10T14:07:49.297Z"
+    },
+    "error": "The resource you are requesting could not be found"
+}
