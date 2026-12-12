@@ -1,0 +1,356 @@
+{
+    "id": "FRYgypa5ppd8YyH6",
+    "name": "test",
+    "active": false,
+    "activeVersionId": null,
+    "createdAt": "2026-12-11T18:39:30.817Z",
+    "updatedAt": "2026-12-11T21:08:15.916Z",
+    "isArchived": false,
+    "versionId": "843cf742-b64c-4c68-a580-c1e793b7ace0",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "public": true,
+                "initialMessages": "Go.",
+                "options": {
+                    "responseMode": "responseNodes"
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+            "typeVersion": 1.5,
+            "position": [
+                -400,
+                96
+            ],
+            "id": "b81204c8-c4de-40a0-ae09-b1a6ea4abe44",
+            "name": "When chat message received",
+            "webhookId": "7821e8f6-eab1-4860-8f8b-80e40e00515c"
+        },
+        {
+            "parameters": {
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+            "typeVersion": 1.2,
+            "position": [
+                304,
+                0
+            ],
+            "id": "5cc4942b-ff17-450e-ba69-afc44fd50f3b",
+            "name": "Google Gemini Chat Model",
+            "credentials": {
+                "googlePalmApi": {
+                    "id": "zwRaxgOUTF4g2xjR",
+                    "name": "Google Gemini(PaLM) Api account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "sessionIdType": "customKey",
+                "sessionKey": "={{ $('When chat message received').item.json.sessionId }}",
+                "contextWindowLength": 20
+            },
+            "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+            "typeVersion": 1.4,
+            "position": [
+                448,
+                0
+            ],
+            "id": "38779a9f-c44c-4ffe-bd60-a4c640ad9ce2",
+            "name": "Simple Memory"
+        },
+        {
+            "parameters": {
+                "endpointUrl": "https://n8n.tactik8.com/mcp/38d365ce-e2d1-4d4b-acc0-f23829831776",
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+            "typeVersion": 1.4,
+            "position": [
+                624,
+                64
+            ],
+            "id": "b57e0219-4eca-42e1-bf53-ca88ef906444",
+            "name": "MCP Client"
+        },
+        {
+            "parameters": {
+                "workflowId": {
+                    "__rl": true,
+                    "value": "ixkHkucGWDBLfI73",
+                    "mode": "list",
+                    "cachedResultUrl": "/workflow/ixkHkucGWDBLfI73",
+                    "cachedResultName": "api github aicode get prompts v1"
+                },
+                "workflowInputs": {
+                    "mappingMode": "defineBelow",
+                    "value": {},
+                    "matchingColumns": [],
+                    "schema": [],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": true
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.executeWorkflow",
+            "typeVersion": 1.4,
+            "position": [
+                -16,
+                -176
+            ],
+            "id": "6999cc59-82af-403b-891d-e927a0bd1aa2",
+            "name": "Call 'api github aicode get prompts v1'"
+        },
+        {
+            "parameters": {
+                "message": "={{ $json.output }}",
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.chat",
+            "typeVersion": 1.3,
+            "position": [
+                784,
+                -208
+            ],
+            "id": "aa4dc21c-e613-4af3-ac01-4a4c2fe3c6ae",
+            "name": "Chat",
+            "webhookId": "b5667d6c-a733-43c1-926d-b252bc76a754"
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "={{ $('When chat message received').item.json.chatInput }}",
+                "options": {
+                    "systemMessage": "={{ $json.prompts.codingExecution }}",
+                    "maxIterations": 40
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 3.1,
+            "position": [
+                432,
+                -208
+            ],
+            "id": "5e6033d0-cfe3-46ec-8024-ec6ee88fe4aa",
+            "name": "AI Agent Execution"
+        },
+        {
+            "parameters": {
+                "sessionIdType": "customKey",
+                "sessionKey": "={{ $('When chat message received').item.json.sessionId }}",
+                "contextWindowLength": 20
+            },
+            "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+            "typeVersion": 1.4,
+            "position": [
+                352,
+                384
+            ],
+            "id": "d607d83d-5af9-4e99-8255-08b6e571e699",
+            "name": "Simple Memory1"
+        },
+        {
+            "parameters": {
+                "message": "={{ $json.output }}",
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.chat",
+            "typeVersion": 1.3,
+            "position": [
+                832,
+                160
+            ],
+            "id": "259cd0af-5248-4c55-ba34-26173357442e",
+            "name": "Chat1",
+            "webhookId": "c89f73da-b8ad-48e5-8c35-2b5b91177011"
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "=this is a test. Reply 'test succeeded'.",
+                "options": {
+                    "systemMessage": "=",
+                    "maxIterations": 40
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 3.1,
+            "position": [
+                336,
+                176
+            ],
+            "id": "c7b2bebd-2678-42fc-8272-abf24e5d5bea",
+            "name": "AI Agent Execution1"
+        },
+        {
+            "parameters": {
+                "authentication": "openAiApi",
+                "model": {
+                    "__rl": true,
+                    "value": "qwen2.5:3b",
+                    "mode": "list",
+                    "cachedResultName": "qwen2.5:3b"
+                },
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatCustomEndpoint",
+            "typeVersion": 1,
+            "position": [
+                96,
+                368
+            ],
+            "id": "bdb0a7ef-872b-467e-9834-9f3adf93aa87",
+            "name": "Custom Endpoint Chat Model",
+            "credentials": {
+                "openAiApi": {
+                    "id": "lAyZ38O5IXUQrE7d",
+                    "name": "litellm"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "model": "qwen3.5:4b",
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+            "typeVersion": 1,
+            "position": [
+                -208,
+                400
+            ],
+            "id": "aea789b5-b2e7-4269-be0c-b0c4f485417e",
+            "name": "Ollama Chat Model",
+            "credentials": {
+                "ollamaApi": {
+                    "id": "okuC1icfFnBqzNGR",
+                    "name": "Ollama pc"
+                }
+            }
+        }
+    ],
+    "connections": {
+        "When chat message received": {
+            "main": [
+                [
+                    {
+                        "node": "AI Agent Execution1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Google Gemini Chat Model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "AI Agent Execution",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Simple Memory": {
+            "ai_memory": [
+                [
+                    {
+                        "node": "AI Agent Execution",
+                        "type": "ai_memory",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "MCP Client": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent Execution",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Call 'api github aicode get prompts v1'": {
+            "main": [
+                [
+                    {
+                        "node": "AI Agent Execution",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "AI Agent Execution": {
+            "main": [
+                [
+                    {
+                        "node": "Chat",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Simple Memory1": {
+            "ai_memory": [
+                [
+                    {
+                        "node": "AI Agent Execution1",
+                        "type": "ai_memory",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "AI Agent Execution1": {
+            "main": [
+                []
+            ]
+        },
+        "Custom Endpoint Chat Model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "AI Agent Execution1",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Ollama Chat Model": {
+            "ai_languageModel": [
+                []
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate"
+    },
+    "staticData": null,
+    "pinData": {},
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "FRYgypa5ppd8YyH6",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-11T18:39:30.817Z",
+            "updatedAt": "2026-12-11T18:39:30.817Z"
+        }
+    ],
+    "activeVersion": null,
+    "error": "The resource you are requesting could not be found"
+}
