@@ -1,0 +1,175 @@
+{
+    "id": "PZqnxADqULDzRTxK",
+    "name": "litellm test",
+    "active": false,
+    "activeVersionId": null,
+    "createdAt": "2026-12-14T14:57:22.677Z",
+    "updatedAt": "2026-12-14T21:39:09.515Z",
+    "isArchived": false,
+    "versionId": "d3764a8d-e576-4c47-9b2d-ca5c866d876d",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "public": true,
+                "options": {
+                    "responseMode": "responseNodes"
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+            "typeVersion": 1.5,
+            "position": [
+                -256,
+                -16
+            ],
+            "id": "4b41dd84-9ff9-465c-9864-5b3e1f31bf28",
+            "name": "When chat message received",
+            "webhookId": "87e74d84-263a-4564-bda1-1bb900e3009e"
+        },
+        {
+            "parameters": {
+                "options": {
+                    "maxIterations": 20
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 3.1,
+            "position": [
+                224,
+                0
+            ],
+            "id": "bcc97784-d974-4bb9-8e26-ee12e12a7c76",
+            "name": "AI Agent"
+        },
+        {
+            "parameters": {
+                "authentication": "openAiApi",
+                "model": {
+                    "__rl": true,
+                    "value": "gemini/gemini-3.5-flash",
+                    "mode": "list",
+                    "cachedResultName": "gemini/gemini-3.5-flash"
+                },
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatCustomEndpoint",
+            "typeVersion": 1,
+            "position": [
+                96,
+                288
+            ],
+            "id": "fc60f433-7bc2-4c94-898c-2718390be044",
+            "name": "Custom Endpoint Chat Model",
+            "credentials": {
+                "openAiApi": {
+                    "id": "lAyZ38O5IXUQrE7d",
+                    "name": "litellm"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "endpointUrl": "http://192.168.2.243:4000/mcp",
+                "authentication": "headerAuth",
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+            "typeVersion": 1.4,
+            "position": [
+                400,
+                272
+            ],
+            "id": "ebce5cd3-24ab-4b9c-b299-c99813d71e8b",
+            "name": "MCP Client",
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "pcg8gY6JT3hppMEK",
+                    "name": "Header Auth account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                -32,
+                -16
+            ],
+            "id": "922ac120-b67a-4d12-bfc7-bb9fee4f4b46",
+            "name": "Edit Fields"
+        }
+    ],
+    "connections": {
+        "When chat message received": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Custom Endpoint Chat Model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "MCP Client": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields": {
+            "main": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate",
+        "availableInMCP": true
+    },
+    "staticData": null,
+    "pinData": {},
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "PZqnxADqULDzRTxK",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-14T14:57:22.677Z",
+            "updatedAt": "2026-12-14T14:57:22.677Z"
+        }
+    ],
+    "activeVersion": null,
+    "error": "The resource you are requesting could not be found"
+}
