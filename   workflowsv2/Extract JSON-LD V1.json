@@ -1,0 +1,480 @@
+{
+    "id": "krFNOKzllja9qlcZ",
+    "name": "Extract JSON-LD V1",
+    "active": false,
+    "activeVersionId": null,
+    "createdAt": "2026-12-14T22:08:34.949Z",
+    "updatedAt": "2026-12-14T22:09:23.656Z",
+    "isArchived": false,
+    "versionId": "614f6b2d-aa1c-43a7-86b6-4ac5a766f290",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "workflowInputs": {
+                    "values": [
+                        {
+                            "name": "url"
+                        }
+                    ]
+                }
+            },
+            "id": "87842f55-8876-4ffa-96b0-51df3d5848d5",
+            "name": "When Executed by Another Workflow",
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.3,
+            "position": [
+                0,
+                96
+            ]
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "param-url",
+                            "name": "object.url",
+                            "type": "string",
+                            "value": "={{ $json.url || \"https://www.mondou.com/fr-CA/nourriture-seche-au-saumon-pour-chien-adulte-sante-de-la-peau-et-de-lestomac-1029352.html\" }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "095ca804-3f01-466e-a875-37a1c042485d",
+            "name": "Params",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                224,
+                96
+            ]
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "act-ctx",
+                            "name": "action.@context",
+                            "type": "string",
+                            "value": "https://schema.org"
+                        },
+                        {
+                            "id": "act-type",
+                            "name": "action.@type",
+                            "type": "string",
+                            "value": "Action"
+                        },
+                        {
+                            "id": "act-id",
+                            "name": "action.@id",
+                            "type": "string",
+                            "value": "=https://n8n.tactik8.com/workflow/{{ $workflow.id }}/execution/{{ $execution.id }}"
+                        },
+                        {
+                            "id": "act-name",
+                            "name": "action.name",
+                            "type": "string",
+                            "value": "={{ $workflow.name }}"
+                        },
+                        {
+                            "id": "act-obj",
+                            "name": "action.object",
+                            "type": "object",
+                            "value": "={{ $json.object }}"
+                        },
+                        {
+                            "id": "act-start",
+                            "name": "action.startTime",
+                            "type": "string",
+                            "value": "={{ $now }}"
+                        },
+                        {
+                            "id": "act-end",
+                            "name": "action.endTime",
+                            "type": "string",
+                            "value": ""
+                        },
+                        {
+                            "id": "act-status",
+                            "name": "action.actionStatus",
+                            "type": "string",
+                            "value": "ActiveActionStatus"
+                        },
+                        {
+                            "id": "act-inst-type",
+                            "name": "action.instrument.@type",
+                            "type": "string",
+                            "value": "WebAPI"
+                        },
+                        {
+                            "id": "act-inst-id",
+                            "name": "action.instrument.@id",
+                            "type": "string",
+                            "value": "=https://n8n.tactik8.com/workflow/{{ $workflow.id }}"
+                        },
+                        {
+                            "id": "act-inst-name",
+                            "name": "action.instrument.name",
+                            "type": "string",
+                            "value": "={{ $workflow.name }}"
+                        },
+                        {
+                            "id": "act-haspart",
+                            "name": "action.hasPart",
+                            "type": "array",
+                            "value": "={{ [] }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "da9a620d-8b83-4d9b-9151-96375c740e48",
+            "name": "Action",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                448,
+                96
+            ]
+        },
+        {
+            "parameters": {
+                "url": "={{ $json.action.object.url }}",
+                "options": {
+                    "response": {
+                        "response": {
+                            "responseFormat": "text"
+                        }
+                    }
+                }
+            },
+            "id": "63a8b03c-d51d-4097-928b-4a4bf6c14d33",
+            "name": "Fetch HTML",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                672,
+                96
+            ],
+            "onError": "continueErrorOutput"
+        },
+        {
+            "parameters": {
+                "jsCode": "const items = $input.all();\nconst resultItems = [];\n\nfor (const item of items) {\n  const html = item.json.data || item.json.body || '';\n  const jsonLdBlocks = [];\n  \n  const regex = /<script\\b[^>]*type=[\"']application\\/ld\\+json[\"'][^>]*>([\\s\\S]*?)<\\/script>/gi;\n  let match;\n  while ((match = regex.exec(html)) !== null) {\n    const scriptContent = match[1].trim();\n    if (scriptContent) {\n      try {\n        const parsed = JSON.parse(scriptContent);\n        if (Array.isArray(parsed)) {\n          jsonLdBlocks.push(...parsed);\n        } else {\n          jsonLdBlocks.push(parsed);\n        }\n      } catch (e) {\n        // Ignore invalid JSON block\n      }\n    }\n  }\n  \n  resultItems.push({\n    json: {\n      jsonld: jsonLdBlocks,\n      count: jsonLdBlocks.length\n    }\n  });\n}\n\nreturn resultItems;"
+            },
+            "id": "34ff256a-058d-4897-b33e-ad480d9e73d8",
+            "name": "Extract JSON-LD",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1040,
+                -144
+            ]
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "fmt-act",
+                            "name": "action",
+                            "type": "object",
+                            "value": "={{ $(\"Action\").item.json.action }}"
+                        },
+                        {
+                            "name": "action.result",
+                            "value": "={{ $json.jsonld }}",
+                            "type": "array",
+                            "id": "fmt-res"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "973951eb-f5a4-454e-b120-395266a53098",
+            "name": "Format",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1264,
+                -144
+            ]
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "cls-act",
+                            "name": "action",
+                            "type": "object",
+                            "value": "={{ $json.action }}"
+                        },
+                        {
+                            "id": "cls-time",
+                            "name": "action.endTime",
+                            "type": "string",
+                            "value": "={{ $now }}"
+                        },
+                        {
+                            "id": "cls-stat",
+                            "name": "action.actionStatus",
+                            "type": "string",
+                            "value": "CompletedActionStatus"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "ebdfb007-40ee-4b34-98a1-6e0a81a12a53",
+            "name": "Action Close",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1488,
+                -144
+            ]
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "out-val",
+                            "name": "output",
+                            "type": "object",
+                            "value": "={{ $json.action }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "2b69b7b2-0820-4662-a83a-f009ee59e8a2",
+            "name": "Output",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1712,
+                -144
+            ]
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "fail-act",
+                            "name": "action",
+                            "type": "object",
+                            "value": "={{ $(\"Action\").item.json.action }}"
+                        },
+                        {
+                            "id": "fail-time",
+                            "name": "action.endTime",
+                            "type": "string",
+                            "value": "={{ $now }}"
+                        },
+                        {
+                            "id": "fail-stat",
+                            "name": "action.actionStatus",
+                            "type": "string",
+                            "value": "FailedActionStatus"
+                        },
+                        {
+                            "id": "fail-err",
+                            "name": "action.error",
+                            "type": "string",
+                            "value": "={{ $json.error || $json.message || \"Failed to fetch HTML content\" }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "48c5f968-d23d-458d-935a-49356226060b",
+            "name": "Action Failed",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                992,
+                352
+            ]
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "outfail-val",
+                            "name": "output",
+                            "type": "object",
+                            "value": "={{ $json.action }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "93562a68-8d39-4f80-a010-36bf3367dabc",
+            "name": "Output Failed",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1216,
+                352
+            ]
+        }
+    ],
+    "connections": {
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Params",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Params": {
+            "main": [
+                [
+                    {
+                        "node": "Action",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action": {
+            "main": [
+                [
+                    {
+                        "node": "Fetch HTML",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Fetch HTML": {
+            "main": [
+                [
+                    {
+                        "node": "Extract JSON-LD",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Action Failed",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Extract JSON-LD": {
+            "main": [
+                [
+                    {
+                        "node": "Format",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Format": {
+            "main": [
+                [
+                    {
+                        "node": "Action Close",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action Close": {
+            "main": [
+                [
+                    {
+                        "node": "Output",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action Failed": {
+            "main": [
+                [
+                    {
+                        "node": "Output Failed",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [
+        {
+            "id": "a652ff8c-ae7b-478e-9190-4678699ce629",
+            "name": "Initialization",
+            "nodeIds": [
+                "095ca804-3f01-466e-a875-37a1c042485d",
+                "da9a620d-8b83-4d9b-9151-96375c740e48"
+            ],
+            "description": "Extract input parameters and initialize Action JSON-LD record"
+        },
+        {
+            "id": "8095b3a1-2eb7-4cb0-a0dc-15822ecc3567",
+            "name": "Processing & Completion",
+            "nodeIds": [
+                "34ff256a-058d-4897-b33e-ad480d9e73d8",
+                "973951eb-f5a4-454e-b120-395266a53098",
+                "ebdfb007-40ee-4b34-98a1-6e0a81a12a53",
+                "2b69b7b2-0820-4662-a83a-f009ee59e8a2"
+            ],
+            "description": "Parse JSON-LD data, format, and complete Action record"
+        },
+        {
+            "id": "02a0c42a-827d-448b-ae58-78a36b86bc12",
+            "name": "Error Handling",
+            "nodeIds": [
+                "48c5f968-d23d-458d-935a-49356226060b",
+                "93562a68-8d39-4f80-a010-36bf3367dabc"
+            ],
+            "description": "Handle execution errors and finalize FailedActionStatus"
+        }
+    ],
+    "settings": {
+        "executionOrder": "v1",
+        "availableInMCP": true,
+        "binaryMode": "separate"
+    },
+    "staticData": null,
+    "pinData": {},
+    "meta": {
+        "aiBuilderAssisted": true,
+        "builderVariant": "mcp"
+    },
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "krFNOKzllja9qlcZ",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-14T22:08:34.949Z",
+            "updatedAt": "2026-12-14T22:08:34.949Z"
+        }
+    ],
+    "activeVersion": null,
+    "error": "The resource you are requesting could not be found"
+}
