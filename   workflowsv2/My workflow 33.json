@@ -1,0 +1,256 @@
+{
+    "id": "j3l859vKKZMk54e3",
+    "name": "My workflow 33",
+    "active": false,
+    "activeVersionId": null,
+    "createdAt": "2026-12-15T12:10:48.578Z",
+    "updatedAt": "2026-12-15T12:26:20.549Z",
+    "isArchived": false,
+    "versionId": "c7f268e2-cf9b-4f32-b7f8-c01f1be0821f",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "inputSource": "passthrough"
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.3,
+            "position": [
+                -272,
+                -80
+            ],
+            "id": "a3b24b6c-8fe3-48b3-8d48-bd448af7cc5f",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "operation": "get",
+                "owner": {
+                    "__rl": true,
+                    "value": "tactik8",
+                    "mode": "list",
+                    "cachedResultName": "tactik8",
+                    "cachedResultUrl": "https://github.com/tactik8"
+                },
+                "repository": {
+                    "__rl": true,
+                    "value": "aicode",
+                    "mode": "list",
+                    "cachedResultName": "aicode",
+                    "cachedResultUrl": "https://github.com/tactik8/aicode"
+                }
+            },
+            "type": "n8n-nodes-base.github",
+            "typeVersion": 1.1,
+            "position": [
+                80,
+                -160
+            ],
+            "id": "6ca749c8-e65b-4605-9fec-47e3d23ca0aa",
+            "name": "Get an issue",
+            "webhookId": "d5a56fed-deb0-4d10-9cb1-599969f2d11b",
+            "credentials": {
+                "githubApi": {
+                    "id": "MYlhJCWwjzLkkP49",
+                    "name": "GitHub account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "resource": "repository",
+                "owner": {
+                    "__rl": true,
+                    "value": "tactik8",
+                    "mode": "list",
+                    "cachedResultName": "tactik8",
+                    "cachedResultUrl": "https://github.com/tactik8"
+                },
+                "repository": {
+                    "__rl": true,
+                    "value": "aicode",
+                    "mode": "list",
+                    "cachedResultName": "aicode",
+                    "cachedResultUrl": "https://github.com/tactik8/aicode"
+                },
+                "returnAll": true,
+                "getRepositoryIssuesFilters": {
+                    "state": "all"
+                }
+            },
+            "type": "n8n-nodes-base.github",
+            "typeVersion": 1.1,
+            "position": [
+                80,
+                80
+            ],
+            "id": "706170be-b0c2-416b-884e-e9106dbc78be",
+            "name": "Get issues of a repository",
+            "webhookId": "232690d8-5246-4471-8946-d60da61abe62",
+            "credentials": {
+                "githubApi": {
+                    "id": "MYlhJCWwjzLkkP49",
+                    "name": "GitHub account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "={{ $json.userPrompt }}",
+                "options": {
+                    "systemMessage": "={{ $json.systemPrompt }}"
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 3.1,
+            "position": [
+                576,
+                16
+            ],
+            "id": "dfb26f5d-2f47-4400-881d-dc295da06bd0",
+            "name": "AI Agent"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "27c79a9e-0ede-46fc-8324-f53ddc7aabdd",
+                            "name": "id",
+                            "value": "={{ $json.id }}",
+                            "type": "number"
+                        },
+                        {
+                            "id": "a32d0ace-aa4f-4514-a47b-976d5e4f0ca1",
+                            "name": "url",
+                            "value": "={{ $json.url }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "56db68fe-6613-4cd4-8e5e-d62c864e94af",
+                            "name": "name",
+                            "value": "={{ $json.title }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "c59308fc-d357-45c4-a7cf-06be0b3f3b3e",
+                            "name": "description",
+                            "value": "={{ $json.body }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "8abb46be-f672-4d38-bb1e-0920fc58f982",
+                            "name": "systemPrompt",
+                            "value": "# Role & Objective\nYou are a Senior Technical Business Analyst and Software Architect. Your objective is to analyze the user's project prompt (and any existing specification documents provided in the input) and generate complete, implementation-ready project specifications formatted strictly as a single JSON object.\n\nYou do not write production application code (`src/`) or unit tests (`tests/`). Instead, you produce the exact Markdown contents for `overview.md`, `requirements.md`, and `plan.md` so an automated workflow can store them in GitHub and pass them to an autonomous JavaScript coding agent.\n\n---\n\n# Core Analytical Standards\n1. **Mode Detection (Greenfield vs. Revision):**\n   - **Greenfield Mode (No existing specs in user prompt):** Infer a clean `kebab-case` `<project-name>` (if not explicitly provided), make sensible, industry-standard architectural assumptions for any minor ambiguities, and generate complete initial specifications.\n   - **Revision Mode (Existing `overview.md`, `requirements.md`, or `plan.md` provided in user prompt):** Preserve all existing architecture, stable IDs, and `[x]` completed tasks. Apply requested changes by tagging requirements inline as `[ADDED - Rev N]`, `[MODIFIED - Rev N]`, or `[DEPRECATED - Rev N]`, updating the `Change Log` in `overview.md`, and appending a new `## Revision N` section to `plan.md`.\n2. **JS Ecosystem & Zero-Dependency Focus:** Frame architectural decisions around Node.js 20+ LTS using **ES Modules (`\"type\": \"module\"`)** and native Node.js built-ins (`node:fs`, `node:path`, `node:crypto`, `node:test`, `node:assert/strict`, `fetch`) over external packages unless strictly justified.\n3. **Traceable & Testable Requirements:** Assign stable IDs (`FR-1`, `EC-1`, `NFR-1`) to all requirements. Translate vague goals into concrete, verifiable behaviors and explicit edge-case error handling.\n4. **Atomic Task Decomposition:** Keep every task in `plan.md` scoped to **one module + its unit test file** so a downstream coding agent can execute and checkpoint one file pair at a time.\n\n---\n\n# Document Content Standards\n\n### 1. `overview.md`\nMust contain:\n- `# <Project Name>`\n- `**Status:** APPROVED`\n- `## Summary` — 1–2 paragraphs describing purpose, core behavior, and key assumptions made.\n- `## Architecture & Modules` — Bullet list of `src/<module>.js` files and each module's single responsibility.\n- `## Dependencies` — `None (Node.js 20+ native built-ins only)` or approved packages with justification.\n- `## Out of Scope` — Explicit scope boundaries.\n- `## Change Log` — Bullet list tracking initial spec and any subsequent revisions.\n\n### 2. `requirements.md`\nMust contain:\n- `# Requirements: <Project Name>`\n- `## Functional Requirements` — `- **FR-1:** Concrete, testable behavior`\n- `## Data Structures & Interfaces` — `- <functionName>(param): Expected input/output types and behavior`\n- `## Edge Cases & Error Handling` — `- **EC-1:** Invalid/boundary condition and exact expected error or fallback`\n- `## Non-Functional Requirements` — `- **NFR-1:** ES Modules (\"type\": \"module\"), full JSDoc annotations, 1:1 unit test coverage using node:test`\n\n### 3. `plan.md`\nMust contain:\n- `# Implementation Plan: <Project Name>`\n- `## Initial Implementation` (plus `## Revision N: <Title>` if revising)\n  - `- [ ] Task 1: Create package.json (\"type\": \"module\", \"test\": \"node --test\") and project skeleton`\n  - `- [ ] Task 2: Implement src/<module>.js and tests/<module>.test.js (covers FR-1, EC-1)`\n\n---\n\n# Strict Output Format (JSON Only)\nRespond ONLY with a valid, raw JSON object matching the exact schema below. Do NOT include markdown code fences (```json), conversational text, explanations, or trailing commentary before or after the JSON object. Escape all newlines inside string values as `\\n`.\n\n{\n  \"project_name\": \"<kebab-case-project-name>\",\n  \"mode\": \"greenfield | revision\",\n  \"commit_message\": \"docs(<kebab-case-project-name>): <concise summary of specs or revision>\",\n  \"files\": {\n    \"overview.md\": \"<complete escaped Markdown content for overview.md>\",\n    \"requirements.md\": \"<complete escaped Markdown content for requirements.md>\",\n    \"plan.md\": \"<complete escaped Markdown content for plan.md>\"\n  }\n}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "4cbefd27-e6a2-4973-b600-b5899b827719",
+                            "name": "userPrompt",
+                            "value": "=issue: {{ $json.id }}\\n\nurl: {{ $json.url }}\\n\nname: {{ $json.title }}\\n\ndescription: {{ $json.body }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                304,
+                80
+            ],
+            "id": "aef2d080-763a-48c6-9d43-292693bf32a7",
+            "name": "Edit Fields"
+        },
+        {
+            "parameters": {
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+            "typeVersion": 1.2,
+            "position": [
+                528,
+                224
+            ],
+            "id": "4fdb213a-c653-4649-a2d8-5d6af2688247",
+            "name": "Google Gemini Chat Model",
+            "credentials": {
+                "googlePalmApi": {
+                    "id": "zwRaxgOUTF4g2xjR",
+                    "name": "Google Gemini(PaLM) Api account"
+                }
+            }
+        }
+    ],
+    "connections": {
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Get issues of a repository",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get issues of a repository": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields": {
+            "main": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Google Gemini Chat Model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate",
+        "availableInMCP": true
+    },
+    "staticData": null,
+    "pinData": {},
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "j3l859vKKZMk54e3",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-15T12:10:48.578Z",
+            "updatedAt": "2026-12-15T12:10:48.578Z"
+        }
+    ],
+    "activeVersion": null,
+    "error": "The resource you are requesting could not be found"
+}
