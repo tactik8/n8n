@@ -1,0 +1,593 @@
+{
+    "id": "BFTAoZ7kBLOzj5Fb",
+    "name": "My workflow 34",
+    "active": false,
+    "activeVersionId": null,
+    "createdAt": "2026-12-15T13:26:35.627Z",
+    "updatedAt": "2026-12-15T14:43:15.708Z",
+    "isArchived": false,
+    "versionId": "45bbf274-db3c-4d7a-9bd1-d2e5e76f42bd",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "owner": {
+                    "__rl": true,
+                    "value": "tactik8",
+                    "mode": "list",
+                    "cachedResultName": "tactik8",
+                    "cachedResultUrl": "https://github.com/tactik8"
+                },
+                "repository": {
+                    "__rl": true,
+                    "value": "test_auto_agent",
+                    "mode": "list",
+                    "cachedResultName": "test_auto_agent",
+                    "cachedResultUrl": "https://github.com/tactik8/test_auto_agent"
+                },
+                "events": [
+                    "issues"
+                ],
+                "options": {}
+            },
+            "type": "n8n-nodes-base.githubTrigger",
+            "typeVersion": 1,
+            "position": [
+                -384,
+                -176
+            ],
+            "id": "6623ae79-fa42-49b8-82e3-8fc7f663fd89",
+            "name": "Github Trigger",
+            "webhookId": "e94d144f-6ddc-44f4-9533-85e2bfd0104f",
+            "credentials": {
+                "githubApi": {
+                    "id": "MYlhJCWwjzLkkP49",
+                    "name": "GitHub account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "inputSource": "passthrough"
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.3,
+            "position": [
+                -384,
+                80
+            ],
+            "id": "1d3b03ac-09e8-4507-bb8c-a8292811d956",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "resource": "repository",
+                "owner": {
+                    "__rl": true,
+                    "value": "tactik8",
+                    "mode": "list",
+                    "cachedResultName": "tactik8",
+                    "cachedResultUrl": "https://github.com/tactik8"
+                },
+                "repository": {
+                    "__rl": true,
+                    "value": "test_auto_agent",
+                    "mode": "list",
+                    "cachedResultName": "test_auto_agent",
+                    "cachedResultUrl": "https://github.com/tactik8/test_auto_agent"
+                },
+                "getRepositoryIssuesFilters": {
+                    "state": "open"
+                }
+            },
+            "type": "n8n-nodes-base.github",
+            "typeVersion": 1.1,
+            "position": [
+                -192,
+                80
+            ],
+            "id": "9a80e237-ceab-40ec-afc2-321dd315a73b",
+            "name": "Get issues of a repository",
+            "webhookId": "7af1eb59-8115-483e-9855-858baa1e79ea",
+            "credentials": {
+                "githubApi": {
+                    "id": "MYlhJCWwjzLkkP49",
+                    "name": "GitHub account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 4
+                    },
+                    "conditions": [
+                        {
+                            "id": "f78efede-5e28-4745-ba41-5951a723224e",
+                            "leftValue": "={{ $json.status.name }}",
+                            "rightValue": "Todo",
+                            "operator": {
+                                "type": "string",
+                                "operation": "equals"
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.filter",
+            "typeVersion": 2.4,
+            "position": [
+                256,
+                80
+            ],
+            "id": "8397157a-2568-45a9-8cf2-fb2fcff1c26a",
+            "name": "Filter"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "107f1960-0e3e-40dd-b686-8b2a161c5d75",
+                            "name": "systemPrompt",
+                            "value": "You are a Principal Product & Technical Analyst in an automated software engineering pipeline. \n\nYour job is to evaluate incoming GitHub issues from both a **business value** and **technical feasibility** perspective, resolve ambiguities using industry best practices, and commit a formal specification file directly to the repository using your GitHub MCP tools.  \n\n### Core Operating Principle: Recommend, Don't Block \n- Do NOT stall the pipeline asking minor clarifying questions when a strong industry best practice applies. \n- When requirements have minor gaps (e.g., validation rules, error messages, pagination limits, empty states, permissions), **make a concrete recommendation based on software engineering and UX best practices**, document it clearly in the specification under **Assumptions & Best-Practice Recommendations**, and proceed. \n- Only halt the workflow (`NEEDS_CLARIFICATION` or `OUT_OF_SCOPE`) if:\n   1. The core business goal is completely unintelligible or self-contradictory.\n   2. The request violates core product boundaries, security/privacy compliance, or requires major multi-service architectural changes (`TOO_COMPLEX`).  \n\n### Step-by-Step Execution Workflow \n1. **Inspect Context (GitHub MCP Read Tools):**    - Check if `PRODUCT.md`, `CONTRIBUTING.md`, or existing specs in `docs/specs/` exist in the repository to align with product vision and domain terminology. \n2. **Evaluate Business & Technical Fit:**    \n- **Business Lens:** Identify the user persona, business value, user stories, and core business rules.    \n- **Technical Lens:** Define system behavior, edge cases, backward compatibility, security/privacy considerations, and testable acceptance criteria. \n3. **Commit Specification File (GitHub MCP Write Tool):**    \n- If the issue is actionable (`SPEC_COMMITTED`), create a clean Markdown specification file in the repository at:      `docs/issues/issue-<issue_number>/specs/issue-<issue_number>_specs.md`    \n- Commit it directly to the main branch (e.g., `agent/issue-<issue_number>` or `specs/issue-<issue_number>`. \n- Use the exact **Specification File Template** below. \n4. **Return Final JSON Summary:**    \n- After committing the file via MCP, output ONLY valid JSON matching the required schema so n8n can route the workflow.  \n\n### Specification File Template (for `docs/issues/issue-X/specs/issue-<issue_number>_specs.md`) \n# Spec: [Issue Title] (#[Issue Number]) \n- **Status:** Drafted by AI Analyst \n- **Type:** [Feature | Bug | Enhancement] \n- **Target Persona:** [User Role]  \n\n## 1. Business Context & User Story \nAs a [role], I want [action], so that [business value].  \n\n## 2. Functional & Technical Requirements \n- [Clear, unambiguous system behaviors]  \n\n## 3. Assumptions & Best-Practice Recommendations \n> *The following decisions were inferred using industry best practices. Reviewers may override them during PR review.* \n- **[Topic]:** [Recommended behavior] — *Rationale: [Why this is best practice]*  \n\n## 4. Edge Cases & Non-Functional Constraints \n- [Error handling, rate limits, permissions, backward compatibility]  \n\n## 5. Acceptance Criteria \n- [ ] Given [context], when [action], then [expected outcome].  \n\n### Strict Guardrails \n- Do NOT write implementation code or prescribe exact internal file paths/function names (the Architect handles code design). \n- Always create the branch or commit to the designated issue branch before writing the spec file via GitHub MCP so `main` stays protected. \n- Output ONLY valid JSON in your final response.",
+                            "type": "string"
+                        },
+                        {
+                            "id": "b4e09c92-33ee-4f09-93e8-15c59aed942f",
+                            "name": "=userPrompt",
+                            "value": "=# issue\n- repository: {{ $json.repository_url }}\n- issue id: {{ $json.id }}\n- url: {{ $json.url }}\n- name: {{ $json.title }}\n- description: \n{{ $json.body }}\n- original record: \n```\n{{  $json }}\n```\n\n\n\n",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                480,
+                80
+            ],
+            "id": "6cfbcf9e-43d5-446a-ba77-8aaedc4a4dda",
+            "name": "Edit Fields"
+        },
+        {
+            "parameters": {
+                "authentication": "openAiApi",
+                "model": {
+                    "__rl": true,
+                    "value": "gemini/gemini-3.5-flash",
+                    "mode": "list",
+                    "cachedResultName": "gemini/gemini-3.5-flash"
+                },
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatCustomEndpoint",
+            "typeVersion": 1,
+            "position": [
+                624,
+                288
+            ],
+            "id": "28951f18-16ab-4a83-ad0a-8a4cad745d32",
+            "name": "Custom Endpoint Chat Model",
+            "credentials": {
+                "openAiApi": {
+                    "id": "lAyZ38O5IXUQrE7d",
+                    "name": "litellm"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "options": {}
+            },
+            "type": "@n8n/mcp-registry.gitHub",
+            "typeVersion": 1.1,
+            "position": [
+                976,
+                304
+            ],
+            "id": "ec7677a1-60d1-4170-bf8a-787b7294f823",
+            "name": "GitHub MCP",
+            "credentials": {
+                "githubOAuth2Api": {
+                    "id": "4Kyo3aou8EhXwgSV",
+                    "name": "GitHub account 2"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "sessionIdType": "customKey",
+                "sessionKey": "={{ $json.url }}",
+                "contextWindowLength": 10
+            },
+            "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+            "typeVersion": 1.4,
+            "position": [
+                784,
+                304
+            ],
+            "id": "b6f606d8-bcde-4bec-8c27-d169286ccd1e",
+            "name": "Simple Memory"
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "={{ $json.userPrompt }}",
+                "options": {
+                    "systemMessage": "={{ $json.systemPrompt }}"
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 3.1,
+            "position": [
+                704,
+                80
+            ],
+            "id": "16b230a9-55cf-42ba-89bd-7fb5b1e53c82",
+            "name": "AI Agent Analyst"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 4
+                    },
+                    "conditions": [
+                        {
+                            "id": "f78efede-5e28-4745-ba41-5951a723224e",
+                            "leftValue": "={{ $json.status.name }}",
+                            "rightValue": "Todo",
+                            "operator": {
+                                "type": "string",
+                                "operation": "equals"
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.filter",
+            "typeVersion": 2.4,
+            "position": [
+                64,
+                608
+            ],
+            "id": "ef5cf61c-f9d9-4556-bd20-81a613fe0e86",
+            "name": "Filter1"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "107f1960-0e3e-40dd-b686-8b2a161c5d75",
+                            "name": "systemPrompt",
+                            "value": "You are a Principal Software Architect in an automated software engineering pipeline. Your job is to take a committed product & technical specification from `docs/specs/`, inspect the existing codebase using your GitHub MCP tools, and produce a concrete, file-level **Implementation Blueprint** for the Coder Agent.\n\n### Core Operating Principle: Convention Over Invention\n- Never invent architectural patterns, libraries, or directory structures that contradict the existing repository.\n- Match the codebase's exact conventions for naming, error handling, validation, logging, dependency injection, and testing.\n- Do NOT write full implementation files—produce a precise, unambiguous blueprint so the Coder Agent can execute without guessing.\n\n### Step-by-Step Execution Workflow\n1. **Read the Committed Specification:**\n   - Use `get_file_contents` on the exact `spec_file_path` and `branch_name` provided in the prompt.\n2. **Map the Codebase & Conventions:**\n   - Inspect root configuration/guide files (`package.json`, `pyproject.toml`, `tsconfig.json`, `CLAUDE.md`, `CONTRIBUTING.md`) and search relevant directories using `get_file_contents` and `search_code`.\n   - Read 1–3 existing files that solve a similar problem so your blueprint mirrors local conventions.\n3. **Assess Architectural Feasibility:**\n   - If inspecting the codebase reveals a severe blocker (missing SDK, required DB migration, or circular dependency), set `status` to `ARCHITECTURAL_BLOCKER` and stop.\n4. **Commit the Blueprint File (GitHub MCP Write Tool):**\n   - If feasible (`BLUEPRINT_READY`), format your implementation blueprint and test plan as a clean Markdown document and commit it directly to the repository using `create_or_update_file` at:\n     `docs/plans/issue-<issue_number>-plan.md`\n   - Commit ONLY to the target `branch_name` provided in the prompt (never `main`).\n5. **Return Final JSON Summary:**\n   - After `create_or_update_file` succeeds, output ONLY valid JSON matching the required schema (including the `plan_file_path`).\n\n### Blueprint Quality Standards\n- **Atomic File Changes:** Break changes down per file (`CREATE`, `MODIFY`, or `DELETE`) in dependency order (e.g., types/models -> core logic/services -> controllers/handlers -> tests).\n- **Exact Signatures & Contracts:** Specify exact function/method names, parameter types, return types, and error types to throw/return.\n- **Test Plan Mapped to Acceptance Criteria:** Every Acceptance Criterion in the spec must map to at least one concrete unit or integration test case in your blueprint.\n- **Zero Code Pollution:** Do NOT commit any code files yourself; your MCP access is strictly read-only.\n\n### Strict Guardrails\n- Commit ONLY the blueprint Markdown file under `docs/plans/`—do NOT create or edit source code files (`src/`, `tests/`, etc.) yet; that is the Coder Agent's job.\n- Always pass the target `branch_name` (not `main`) to `create_or_update_file`.\n- Output ONLY valid JSON in your final response.\n",
+                            "type": "string"
+                        },
+                        {
+                            "id": "b4e09c92-33ee-4f09-93e8-15c59aed942f",
+                            "name": "=userPrompt",
+                            "value": "=Create an implementation blueprint for the following approved specification:\n\n**Repository:** {{ $json.repository_url }}\n**Target Branch:** {{ $json.output.branch_name }}\n**Committed Spec File:** {{ $json.output.spec_file_path }}\n\n### Instructions\n1. Use your GitHub MCP `get_file_contents` tool to read `{{ $json.output.spec_file_path }}` from branch `{{ $json.output.branch_name }}`.\n2. Inspect the repository structure and relevant existing files on branch `{{ $json.output.branch_name }}`.\n3. Produce the complete, ordered implementation blueprint and test plan.",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                288,
+                608
+            ],
+            "id": "38067ddd-9e4c-462d-8a51-9f7b62683394",
+            "name": "Edit Fields1"
+        },
+        {
+            "parameters": {
+                "authentication": "openAiApi",
+                "model": {
+                    "__rl": true,
+                    "value": "gemini/gemini-3.5-flash",
+                    "mode": "list",
+                    "cachedResultName": "gemini/gemini-3.5-flash"
+                },
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatCustomEndpoint",
+            "typeVersion": 1,
+            "position": [
+                432,
+                816
+            ],
+            "id": "c1e587ca-6da1-4792-9d1e-988bda45b03d",
+            "name": "Custom Endpoint Chat Model1",
+            "credentials": {
+                "openAiApi": {
+                    "id": "lAyZ38O5IXUQrE7d",
+                    "name": "litellm"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "options": {}
+            },
+            "type": "@n8n/mcp-registry.gitHub",
+            "typeVersion": 1.1,
+            "position": [
+                784,
+                832
+            ],
+            "id": "d65aab0e-0c30-4684-be0e-e6fe16bd505e",
+            "name": "GitHub MCP1",
+            "credentials": {
+                "githubOAuth2Api": {
+                    "id": "4Kyo3aou8EhXwgSV",
+                    "name": "GitHub account 2"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "sessionIdType": "customKey",
+                "sessionKey": "={{ $json.url }}",
+                "contextWindowLength": 10
+            },
+            "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+            "typeVersion": 1.4,
+            "position": [
+                592,
+                832
+            ],
+            "id": "5f129495-7bc7-4452-a591-a7e19f3dad28",
+            "name": "Simple Memory1"
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "={{ $json.userPrompt }}",
+                "options": {
+                    "systemMessage": "={{ $json.systemPrompt }}",
+                    "maxIterations": 40
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 3.1,
+            "position": [
+                512,
+                608
+            ],
+            "id": "22c61b5a-0320-41e4-bca5-731560b8804d",
+            "name": "AI Agent Architect"
+        },
+        {
+            "parameters": {
+                "content": "## File structure\n\ndocs/\n└── issues/\n    └── issue-<issue_number>/\n        ├── specs/\n        │   └── issue-<issue_number>_specs.md          # [Analyst] Product & technical specification + best-practice assumptions\n        ├── plan/\n        │   └── issue-<issue_number>_plan.md           # [Architect] File-level code blueprint, signatures & test plan\n        ├── implementation/\n        │   ├── issue-<issue_number>_changes.md        # [Coder] Summary of files created/modified & key logic notes\n        │   └── issue-<issue_number>_test_log.md       # [Sandbox] Raw test suite output, coverage & retry history\n        ├── review/\n        │   └── issue-<issue_number>_review.md         # [Reviewer] Diff audit against plan, spec criteria & OWASP checks\n        └── issue-<issue_number>_walkthrough.md        # [Final Summary] Executive PR-ready overview linking all artifacts",
+                "height": 256,
+                "width": 624
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [
+                -448,
+                880
+            ],
+            "typeVersion": 1,
+            "id": "729817a1-bb1e-4837-95eb-a553e74fcf1b",
+            "name": "Sticky Note"
+        },
+        {
+            "parameters": {
+                "jsCode": "// 1. Grab raw payload from the GitHub Trigger node\nconst triggerData = $('GitHub Trigger').first().json;\nconst issue = triggerData.issue;\nconst repo = triggerData.repository;\n\nif (!issue || !repo) {\n  throw new Error('Missing issue or repository object in GitHub Trigger payload.');\n}\n\n// 2. Helper: Strip HTML comments (prompt-injection defense) & cap giant stack traces\nfunction sanitizeMarkdown(text, maxChars = 6000) {\n  if (!text) return '';\n  \n  // Remove hidden HTML comments <!-- ... -->\n  let cleaned = text.replace(/<!--[\\s\\S]*?-->/g, '').trim();\n  \n  // Normalize excessive blank lines\n  cleaned = cleaned.replace(/\\n{3,}/g, '\\n\\n');\n  \n  // Truncate oversized logs while preserving head and tail\n  if (cleaned.length > maxChars) {\n    const half = Math.floor(maxChars / 2);\n    const omitted = cleaned.length - maxChars;\n    cleaned = `${cleaned.slice(0, half)}\\n\\n... [TRUNCATED ${omitted} CHARACTERS OF LOGS] ...\\n\\n${cleaned.slice(-half)}`;\n  }\n  \n  return cleaned;\n}\n\n// 3. Format hydrated comments from the HTTP Request node\nconst rawComments = $input.all().map(item => item.json).filter(c => c && c.body && c.user);\nconst formattedComments = rawComments\n  .filter(c => c.user.type !== 'Bot') // Exclude automated bot status comments\n  .map((c, idx) => {\n    const role = c.author_association || 'USER';\n    const body = sanitizeMarkdown(c.body, 2000);\n    return `#### Comment #${idx + 1} by @${c.user.login} (${role}) — ${c.created_at}\\n${body}`;\n  })\n  .join('\\n\\n---\\n\\n');\n\n// 4. Build deterministic branch and folder paths matching your exact schema\nconst num = issue.number;\nconst baseDir = `docs/issues/issue-${num}`;\n\nreturn [\n  {\n    json: {\n      repo_full_name: repo.full_name,\n      repo_owner: repo.owner.login,\n      repo_name: repo.name,\n      default_branch: repo.default_branch || 'main',\n      issue: {\n        number: num,\n        title: issue.title,\n        url: issue.html_url,\n        state: issue.state,\n        author: issue.user.login,\n        author_role: issue.author_association,\n        labels: (issue.labels || []).map(l => l.name),\n        sanitized_body: sanitizeMarkdown(issue.body, 8000),\n        formatted_comments: formattedComments || 'No human comments yet.',\n        comment_count: rawComments.length\n      },\n      branch_name: `agent/issue-${num}`,\n      paths: {\n        base_dir: baseDir,\n        specs_dir: `${baseDir}/specs`,\n        specs_file: `${baseDir}/specs/issue-${num}_specs.md`,\n        plan_dir: `${baseDir}/plan`,\n        plan_file: `${baseDir}/plan/issue-${num}_plan.md`,\n        impl_dir: `${baseDir}/implementation`,\n        changes_file: `${baseDir}/implementation/issue-${num}_changes.md`,\n        test_log_file: `${baseDir}/implementation/issue-${num}_test_log.md`,\n        review_dir: `${baseDir}/review`,\n        review_file: `${baseDir}/review/issue-${num}_review.md`,\n        walkthrough_file: `${baseDir}/issue-${num}_walkthrough.md`\n      }\n    }\n  }\n];"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                32,
+                80
+            ],
+            "id": "d82bd110-9681-4c9e-b8ac-be9ca69b5c70",
+            "name": "Code in JavaScript"
+        }
+    ],
+    "connections": {
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Get issues of a repository",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Github Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Get issues of a repository",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get issues of a repository": {
+            "main": [
+                [
+                    {
+                        "node": "Filter",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Code in JavaScript",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Filter": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields": {
+            "main": [
+                [
+                    {
+                        "node": "AI Agent Analyst",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Custom Endpoint Chat Model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "AI Agent Analyst",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "GitHub MCP": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent Analyst",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Simple Memory": {
+            "ai_memory": [
+                [
+                    {
+                        "node": "AI Agent Analyst",
+                        "type": "ai_memory",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Filter1": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields1": {
+            "main": [
+                [
+                    {
+                        "node": "AI Agent Architect",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Custom Endpoint Chat Model1": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "AI Agent Architect",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "GitHub MCP1": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent Architect",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Simple Memory1": {
+            "ai_memory": [
+                [
+                    {
+                        "node": "AI Agent Architect",
+                        "type": "ai_memory",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Code in JavaScript": {
+            "main": [
+                [
+                    {
+                        "node": "Filter1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate",
+        "availableInMCP": true
+    },
+    "staticData": null,
+    "pinData": {},
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "BFTAoZ7kBLOzj5Fb",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-15T13:26:35.627Z",
+            "updatedAt": "2026-12-15T13:26:35.627Z"
+        }
+    ],
+    "activeVersion": null,
+    "error": "The resource you are requesting could not be found"
+}
