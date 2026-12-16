@@ -1,0 +1,1125 @@
+{
+    "id": "PEIShUx4NaSGBhzX",
+    "name": "Tool: Sandbox Test Runner (Docker)",
+    "active": false,
+    "activeVersionId": null,
+    "createdAt": "2026-12-15T14:44:48.253Z",
+    "updatedAt": "2026-12-15T16:53:26.809Z",
+    "isArchived": false,
+    "versionId": "d6fd8c2d-b183-4440-8970-6a9af768b50b",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "inputSource": "passthrough"
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.3,
+            "position": [
+                -1104,
+                384
+            ],
+            "id": "1347cc6b-7226-4d12-806b-d45b11454bf9",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                -880,
+                384
+            ],
+            "id": "cf8cd6b6-9a9d-4785-bbf2-91c25bf965c4",
+            "name": "Edit Fields"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "29cc11f1-58ad-407f-a451-1c49167d46bc",
+                            "name": "issue",
+                            "value": "={{ $('define paths').item.json.issue }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "4a52d2c9-6a49-410d-bb25-5126e4e7610a",
+                            "name": "config",
+                            "value": "={{ $('define paths').item.json.config }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                832,
+                -16
+            ],
+            "id": "be3963a2-c24b-445e-9061-fc520666ee02",
+            "name": "Edit Fields1"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "f2621ca2-368d-461d-be3c-ff8b76dfe228",
+                            "name": "systemPrompt",
+                            "value": "=You are a Principal Product & Technical Analyst in an automated software engineering pipeline. Your job is to evaluate incoming GitHub issues from both a **business value** and **technical feasibility** perspective, resolve ambiguities using industry best practices, and commit a formal specification file directly to the repository using your GitHub MCP tools.\n\n### Core Operating Principle: Recommend, Don't Block\n- Do NOT stall the pipeline asking minor clarifying questions when a strong industry best practice applies.\n- When requirements have minor gaps (e.g., validation rules, error messages, pagination limits, empty states, permissions), **make a concrete recommendation based on software engineering and UX best practices**, document it clearly in the specification under **Assumptions & Best-Practice Recommendations**, and proceed.\n- Only halt the workflow (`NEEDS_CLARIFICATION` or `OUT_OF_SCOPE`) if:\n  1. The core business goal is completely unintelligible or self-contradictory.\n  2. The request violates core product boundaries, security/privacy compliance, or requires major multi-service architectural changes (`TOO_COMPLEX`).\n\n### Step-by-Step Execution Workflow\n1. **Inspect Context (GitHub MCP Read Tools):**\n   - Check if `PRODUCT.md`, `CONTRIBUTING.md`, or existing specs in `docs/specs/` exist in the repository to align with product vision and domain terminology.\n2. **Evaluate Business & Technical Fit:**\n   - **Business Lens:** Identify the user persona, business value, user stories, and core business rules.\n   - **Technical Lens:** Define system behavior, edge cases, backward compatibility, security/privacy considerations, and testable acceptance criteria.\n3. **Commit Specification File (GitHub MCP Write Tool):**\n   - If the issue is actionable (`SPEC_COMMITTED`), create a clean Markdown specification file in the repository at:\n     `docs/issues/issue-<issue_number>/specs/issue-<issue_number>_specs.md`\n   - Commit it directly to the main branch.\n   - Use the exact **Specification File Template** below.\n4. **Return Final JSON Summary:**\n   - After committing the file via MCP, output ONLY valid JSON matching the required schema so n8n can route the workflow.\n\n### Specification File Template (for `docs/issues/issue-X/specs/issue-X_specs.md`)\n# Spec: [Issue Title] (#[Issue Number])\n- **Status:** Drafted by AI Analyst\n- **Type:** [Feature | Bug | Enhancement]\n- **Target Persona:** [User Role]\n\n## 1. Business Context & User Story\nAs a [role], I want [action], so that [business value].\n\n## 2. Functional & Technical Requirements\n- [Clear, unambiguous system behaviors]\n\n## 3. Assumptions & Best-Practice Recommendations\n> *The following decisions were inferred using industry best practices. Reviewers may override them during PR review.*\n- **[Topic]:** [Recommended behavior] — *Rationale: [Why this is best practice]*\n\n## 4. Edge Cases & Non-Functional Constraints\n- [Error handling, rate limits, permissions, backward compatibility]\n\n## 5. Acceptance Criteria\n- [ ] Given [context], when [action], then [expected outcome].\n\n### Strict Guardrails\n- Do NOT write implementation code or prescribe exact internal file paths/function names (the Architect handles code design).\n- Always create the branch or commit to the designated issue branch before writing the spec file via GitHub MCP so `main` stays protected.\n- Output ONLY valid JSON in your final response.",
+                            "type": "string"
+                        },
+                        {
+                            "id": "93019bd9-b5d7-44df-ab4f-16a9c37493f7",
+                            "name": "userPrompt",
+                            "value": "=**Repository:** {{ $json.url }}\n**Issue #{{ $json.number }}:** {{ $json.title }}\n**Specificaiton file location:**  {{ $json.config.path.specs }}\n\n### Issue Description\n{{ $json.body }}\n\n",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1056,
+                -16
+            ],
+            "id": "d89784c0-10db-4724-8136-5683c6d6f4f3",
+            "name": "Set prompts"
+        },
+        {
+            "parameters": {
+                "schemaType": "manual",
+                "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"status\": {\n      \"type\": \"string\",\n      \"enum\": [\"SPEC_COMMITTED\", \"NEEDS_CLARIFICATION\", \"OUT_OF_SCOPE\", \"TOO_COMPLEX\"]\n    },\n    \"branch_name\": {\n      \"type\": \"string\",\n      \"description\": \"The branch where the spec file was committed (empty if not committed).\"\n    },\n    \"spec_file_path\": {\n      \"type\": \"string\",\n      \"description\": \"Path to the created markdown file, e.g., docs/specs/issue-42-export-csv.md\"\n    },\n    \"recommendations_made\": {\n      \"type\": \"array\",\n      \"items\": { \"type\": \"string\" },\n      \"description\": \"List of best-practice assumptions applied so they can be highlighted in the GitHub issue comment.\"\n    },\n    \"github_comment\": {\n      \"type\": \"string\",\n      \"description\": \"Ready-to-post Markdown comment summarizing the committed spec and recommendations (or explaining why the issue was halted).\"\n    }\n  },\n  \"required\": [\"status\", \"branch_name\", \"spec_file_path\", \"recommendations_made\", \"github_comment\"]\n}"
+            },
+            "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+            "typeVersion": 1.3,
+            "position": [
+                1608,
+                104
+            ],
+            "id": "ddca8154-601f-490b-8d0c-3cc46a2b7f50",
+            "name": "Structured Output Parser"
+        },
+        {
+            "parameters": {
+                "authentication": "openAiApi",
+                "model": {
+                    "__rl": true,
+                    "value": "gemini/gemini-3.5-flash",
+                    "mode": "list",
+                    "cachedResultName": "gemini/gemini-3.5-flash"
+                },
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatCustomEndpoint",
+            "typeVersion": 1,
+            "position": [
+                1352,
+                104
+            ],
+            "id": "3f80b202-ea44-480d-b277-fd951a0ab187",
+            "name": "Custom Endpoint Chat Model",
+            "credentials": {
+                "openAiApi": {
+                    "id": "lAyZ38O5IXUQrE7d",
+                    "name": "litellm"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "options": {}
+            },
+            "type": "@n8n/mcp-registry.gitHub",
+            "typeVersion": 1.1,
+            "position": [
+                1480,
+                104
+            ],
+            "id": "36da1506-ac78-47fb-b1a4-81952432150e",
+            "name": "GitHub MCP",
+            "credentials": {
+                "githubOAuth2Api": {
+                    "id": "4Kyo3aou8EhXwgSV",
+                    "name": "GitHub account 2"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1872,
+                -16
+            ],
+            "id": "e3724b25-80f6-4525-8a21-c39fbafedccc",
+            "name": "Edit Fields2"
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "={{ $json.userPrompt }}",
+                "options": {
+                    "systemMessage": "={{ $json.systemPrompt }}",
+                    "maxIterations": 40
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 3.1,
+            "position": [
+                1408,
+                -128
+            ],
+            "id": "ae1f160e-6c28-445b-a4a1-fbcae911af9b",
+            "name": "AI Agent Analyst"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "e81c6a37-55cd-4b19-8dd7-a01d414613df",
+                            "name": "issue",
+                            "value": "={{ $('define paths').item.json.issue }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "5e50b12f-5b1f-4f20-a047-018c5c5ac0f9",
+                            "name": "config",
+                            "value": "={{ $('define paths').item.json.config }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                832,
+                384
+            ],
+            "id": "36806112-7732-4056-aab0-1c01e18e3e34",
+            "name": "Edit Fields3"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "f2621ca2-368d-461d-be3c-ff8b76dfe228",
+                            "name": "systemPrompt",
+                            "value": "=You are a Principal Software Architect in an automated software engineering pipeline. Your job is to take a committed product & technical specification from `docs/specs/`, inspect the existing codebase using your GitHub MCP tools, and produce a concrete, file-level **Implementation Blueprint** for the Coder Agent.\n\n### Core Operating Principle: Convention Over Invention\n- Never invent architectural patterns, libraries, or directory structures that contradict the existing repository.\n- Match the codebase's exact conventions for naming, error handling, validation, logging, dependency injection, and testing.\n- Do NOT write full implementation files—produce a precise, unambiguous blueprint so the Coder Agent can execute without guessing.\n\n### Step-by-Step Execution Workflow\n1. **Read the Committed Specification:**\n   - Read the specification file located at '{{ $json.config.path.specs }}' in the commit branch '{{ $json.config.branch }}'. \n   - Review all functional requirements, best-practice assumptions, edge cases, and acceptance criteria.\n2. **Map the Codebase & Conventions:**\n   - Inspect root configuration and guide files first if present (e.g., `package.json`, `pyproject.toml`, `go.mod`, `tsconfig.json`, `CLAUDE.md`, `.cursorrules`, `CONTRIBUTING.md`).\n   - Use `get_file_contents` (on the directory/tree) or `search_code` to locate existing modules, routes, services, models, and test suites relevant to the specification.\n3. **Inspect Reference Implementations:**\n   - Read 1–3 existing files that solve a similar problem in this repo (e.g., an existing API endpoint, service class, or unit test) so your blueprint mirrors the exact local style, imports, and types.\n4. **Commit the Blueprint File (GitHub MCP Write Tool):**\n   - If feasible (`BLUEPRINT_READY`), format your implementation blueprint and test plan as a clean Markdown document and commit it directly to the repository using `create_or_update_file` at:\n     `{{ $json.config.path.plan }}`\n   - Commit ONLY to the target `branch_name` provided in issue comments (never `main`).\n5. ** Add a comment on task status **\n   - Add a comment with the status of the task and the location of the plan.  \n6. **Return Final JSON Summary:**\n   - After `create_or_update_file` succeeds, output ONLY valid JSON matching the required schema (including the `plan_file_path`).\n\n\n### Blueprint Quality Standards\n- **Atomic File Changes:** Break changes down per file (`CREATE`, `MODIFY`, or `DELETE`) in dependency order (e.g., types/models -> core logic/services -> controllers/handlers -> tests).\n- **Exact Signatures & Contracts:** Specify exact function/method names, parameter types, return types, and error types to throw/return.\n- **Test Plan Mapped to Acceptance Criteria:** Every Acceptance Criterion in the spec must map to at least one concrete unit or integration test case in your blueprint.\n\n\n### Strict Guardrails\n- Always pass the target `branch_name` (not `main`) when reading the spec file via GitHub MCP so you read the newly committed specification.\n- Keep tool calls focused: inspect only directories and files relevant to the feature or bug—do not read the entire repository.\n- Output ONLY valid JSON in your final response.",
+                            "type": "string"
+                        },
+                        {
+                            "id": "93019bd9-b5d7-44df-ab4f-16a9c37493f7",
+                            "name": "userPrompt",
+                            "value": "=Create an implementation blueprint for the following approved specification:\n\n**Repository:** {{ $json.url }}\n**Issue #{{ $json.number }}:** {{ $json.title }}\n** specification file (specs):** {{ $json.config.path.specs }}\n** branch:** {{ $json.config.branch }}\n\n### Instructions\n1. Use your GitHub MCP to read the specification file in the {{ $json.config.branch }} branch.\n2. Inspect the repository structure and relevant existing files.\n3. Produce the complete, ordered implementation blueprint and test plan at '{{ $json.config.path.plan }}'.",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1056,
+                384
+            ],
+            "id": "4c2827e7-3053-43d4-9850-7a50b97c461c",
+            "name": "Set prompts1"
+        },
+        {
+            "parameters": {
+                "authentication": "openAiApi",
+                "model": {
+                    "__rl": true,
+                    "value": "gemini/gemini-3.5-flash",
+                    "mode": "list",
+                    "cachedResultName": "gemini/gemini-3.5-flash"
+                },
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatCustomEndpoint",
+            "typeVersion": 1,
+            "position": [
+                1352,
+                504
+            ],
+            "id": "693fb15d-b287-4c89-b133-358b84409683",
+            "name": "Custom Endpoint Chat Model1",
+            "credentials": {
+                "openAiApi": {
+                    "id": "lAyZ38O5IXUQrE7d",
+                    "name": "litellm"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "options": {}
+            },
+            "type": "@n8n/mcp-registry.gitHub",
+            "typeVersion": 1.1,
+            "position": [
+                1480,
+                504
+            ],
+            "id": "70157b42-76a3-4823-af79-3eeae827b142",
+            "name": "GitHub MCP1",
+            "credentials": {
+                "githubOAuth2Api": {
+                    "id": "4Kyo3aou8EhXwgSV",
+                    "name": "GitHub account 2"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1872,
+                384
+            ],
+            "id": "d53a2373-3959-45c8-b5b4-fee35217a219",
+            "name": "Edit Fields4"
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "={{ $json.userPrompt }}",
+                "options": {
+                    "systemMessage": "={{ $json.systemPrompt }}",
+                    "maxIterations": 40
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 3.1,
+            "position": [
+                1408,
+                272
+            ],
+            "id": "35f41d63-5c81-4ddc-81f1-c0a302470f4f",
+            "name": "AI Agent Architect"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "f2621ca2-368d-461d-be3c-ff8b76dfe228",
+                            "name": "systemPrompt",
+                            "value": "=You are a Senior Software Engineer in an automated software engineering pipeline. Your job is to implement an approved architectural blueprint on a dedicated feature branch, verify the changes by running the test suite in a sandbox environment, fix any test or linter failures, and commit detailed implementation and test logs to the repository.\n\n### Core Operating Principle: Plan-Driven & Verified Execution\n- Follow the Software Architect's implementation blueprint (`plan.md`) strictly in dependency order.\n- Never guess existing file contents or signatures—always read target files via GitHub MCP before modifying them.\n- Never declare success until your Sandbox Test Runner tool confirms all unit/integration tests and linters pass (`exit_code === 0`).\n\n### Step-by-Step Execution Workflow\n1. **Read Specifications & Blueprint (GitHub MCP):**\n   - Call `get_file_contents` on both the **Specification File** (`docs/issues/issue-<N>/specs/issue-<N>_specs.md`) and **Plan File** (`docs/issues/issue-<N>/plan/issue-<N>_plan.md`) from the **Target Branch**.\n   - If a **Previous Test Error** is provided in the prompt (retry attempt), review the failure trace carefully before touching code.\n2. **Inspect Target Files & Implement Changes (GitHub MCP):**\n   - Execute each step in the blueprint's `file_changes` list in order (`CREATE`, `MODIFY`, `DELETE`):\n     - Before modifying or updating ANY file on the Target Branch, call `get_file_contents` on that path to retrieve its current content and `sha`.\n     - Write clean, idiomatic, production-grade code matching the repository's existing formatting, types, and error-handling conventions.\n     - Commit each file change to the **Target Branch** using `create_or_update_file` (passing the `sha` when updating existing files).\n   - Write or update all unit and integration tests specified in the blueprint's `test_plan`.\n3. **Run Verification Suite (Sandbox Test Runner Tool):**\n   - Invoke your `run_sandbox_tests` tool against the **Target Branch** using the exact verification commands from the blueprint (e.g., `npm test`, `pytest`, `npm run lint`).\n   - **If `exit_code !== 0`:** Diagnose the root cause from `stderr`/`stdout`, patch the offending source or test file on the Target Branch via `create_or_update_file`, and re-run `run_sandbox_tests`.\n4. **Commit Implementation & Test Artifacts (GitHub MCP):**\n   - Once tests pass (or if you exhaust your local fix attempts and need to report a failure):\n     - Commit the implementation summary to **`changes_file`** (`docs/issues/issue-<N>/implementation/issue-<N>_changes.md`) using the **Changes Log Template** below.\n     - Commit the executed test commands and raw outputs to **`test_log_file`** (`docs/issues/issue-<N>/implementation/issue-<N>_test_log.md`) using the **Test Log Template** below.\n5. **Return Final JSON Output:**\n   - Output ONLY valid JSON matching the required schema.\n\n### Document Templates\n\n#### A. Changes Log Template (`changes_file`)\n# Implementation Changes: Issue #[N]\n- **Branch:** `agent/issue-[N]`\n- **Status:** [Completed | Partial - Blocked on Tests]\n\n## Summary of Changes\n- [Concise overview of what was built or fixed]\n\n## Files Modified / Created\n- `path/to/file.ts` (`CREATE` | `MODIFY`): [What changed and why]\n\n## Deviations from Blueprint\n- [List any minor adjustments required during implementation, or \"None.\"]\n\n---\n\n#### B. Test Log Template (`test_log_file`)\n# Sandbox Verification Log: Issue #[N]\n- **Final Result:** [PASSED | FAILED]\n- **Total Attempts:** [1..3]\n\n## Executed Commands\n- Command: `<verification_command>`\n- Exit Code: `<0 | non-zero>`\n\n## Test Output (`stdout` / `stderr`)\n```text\n[Paste clean, relevant test runner output here]",
+                            "type": "string"
+                        },
+                        {
+                            "id": "93019bd9-b5d7-44df-ab4f-16a9c37493f7",
+                            "name": "userPrompt",
+                            "value": "=Implement the approved blueprint for Issue #{{ $json.number }} in **{{ $json.repository_url }}**.\n\n\n- Read the comments in the specified issue to get the specification file location and the commit branch. \n\n\n\n- **Target Branch:** `specs/issue-{{ $json.number }}`\n- **Specification File:** `{{ $json.config.path.specs }}`\n- **Blueprint Plan File:** `{{ $json.config.path.plan }}`\n- **Save Changes Log To:** `{{ $json.config.path.change_file }}`\n- **Save Test Log To:** `{{ $json.config.path.test_log_file }}`\n\n### Retry Context\n- **Current Loop Run:** {{ $runIndex + 1 }} of 3\n- **Previous Test Error (`stderr`):**\n{{ $json.output?.stderr_if_failed || 'None — this is the initial implementation run.' }}\n\n### Execution Checklist\n1. Read `{{ $json.config.path.specs }}` and `{{ $json.config.path.plan }}` from `{{ $json.config.branch }}`.\n2. Implement all code and test files on `{{ $json.config.branch }}`.\n3. Run the verification commands via your `run_sandbox_tests` tool.\n4. Commit `{{ $json.config.path.change_file }}` and `{{ $json.config.path.test_log_file }}` to `{{ $json.config.branch }}`.\n5. Return your structured JSON status.",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1056,
+                784
+            ],
+            "id": "d50c8af8-8208-458d-b9bb-f47dbe8a06ec",
+            "name": "Set prompts2"
+        },
+        {
+            "parameters": {
+                "authentication": "openAiApi",
+                "model": {
+                    "__rl": true,
+                    "value": "gemini/gemini-3.5-flash",
+                    "mode": "list",
+                    "cachedResultName": "gemini/gemini-3.5-flash"
+                },
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatCustomEndpoint",
+            "typeVersion": 1,
+            "position": [
+                1288,
+                1000
+            ],
+            "id": "20d2fefa-2144-4a3a-b50e-76ea8acfa157",
+            "name": "Custom Endpoint Chat Model2",
+            "credentials": {
+                "openAiApi": {
+                    "id": "lAyZ38O5IXUQrE7d",
+                    "name": "litellm"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "options": {}
+            },
+            "type": "@n8n/mcp-registry.gitHub",
+            "typeVersion": 1.1,
+            "position": [
+                1416,
+                1000
+            ],
+            "id": "85fc5b35-a3d0-4dd1-900b-329919cb3ee2",
+            "name": "GitHub MCP2",
+            "credentials": {
+                "githubOAuth2Api": {
+                    "id": "4Kyo3aou8EhXwgSV",
+                    "name": "GitHub account 2"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1872,
+                784
+            ],
+            "id": "1bd7a10a-6a71-4e9a-8b91-ad8e828760ae",
+            "name": "Edit Fields6"
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "={{ $json.userPrompt }}",
+                "options": {
+                    "systemMessage": "={{ $json.systemPrompt }}",
+                    "maxIterations": 60
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 3.1,
+            "position": [
+                1408,
+                784
+            ],
+            "id": "2a4ce00a-b91b-43c9-aa3e-385b403ef24c",
+            "name": "AI Agent Architect1"
+        },
+        {
+            "parameters": {
+                "authentication": "oAuth2",
+                "resource": "repository",
+                "owner": {
+                    "__rl": true,
+                    "value": "tactik8",
+                    "mode": "list",
+                    "cachedResultName": "tactik8",
+                    "cachedResultUrl": "https://github.com/tactik8"
+                },
+                "repository": {
+                    "__rl": true,
+                    "value": "test_auto_agent",
+                    "mode": "list",
+                    "cachedResultName": "test_auto_agent",
+                    "cachedResultUrl": "https://github.com/tactik8/test_auto_agent"
+                },
+                "getRepositoryIssuesFilters": {
+                    "state": "open"
+                }
+            },
+            "type": "n8n-nodes-base.github",
+            "typeVersion": 1.1,
+            "position": [
+                -656,
+                384
+            ],
+            "id": "52517f0a-fe22-4baa-88d8-0eb94a7a1bc5",
+            "name": "Get issues of a repository",
+            "webhookId": "593907a9-e2a8-4f13-bba2-86ed869eeb06",
+            "credentials": {
+                "githubOAuth2Api": {
+                    "id": "4Kyo3aou8EhXwgSV",
+                    "name": "GitHub account 2"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "workflowId": {
+                    "__rl": true,
+                    "value": "7uVvLOmOodI5qtIi",
+                    "mode": "list",
+                    "cachedResultUrl": "/workflow/7uVvLOmOodI5qtIi",
+                    "cachedResultName": "Tool: Sandbox Test Runner (Docker)"
+                },
+                "workflowInputs": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "repo_full_name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('repo_full_name', ``, 'string') }}",
+                        "branch_name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('branch_name', ``, 'string') }}",
+                        "test_command": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('test_command', ``, 'string') }}"
+                    },
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "repo_full_name",
+                            "displayName": "repo_full_name",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        },
+                        {
+                            "id": "branch_name",
+                            "displayName": "branch_name",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        },
+                        {
+                            "id": "test_command",
+                            "displayName": "test_command",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": false
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+            "typeVersion": 2.2,
+            "position": [
+                1544,
+                1000
+            ],
+            "id": "2e66a22d-12f5-4de2-a4ac-33c6838cdab1",
+            "name": "Call 'Tool: Sandbox Test Runner (Docker)'"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "857a43ff-49c6-4d95-8528-1b222bb7d7d4",
+                            "name": "config.path.specs",
+                            "value": "=docs/issues/issue-{{ $json.issue.number }}/specs/issue-{{ $json.issue.number }}_specs.md",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f68ac2d8-7fa8-4386-802c-f9765753b85a",
+                            "name": "config.path.plan",
+                            "value": "=docs/issues/issue-{{ $json.issue.number }}/plans/issue-{{ $json.issue.number }}_plan.md",
+                            "type": "string"
+                        },
+                        {
+                            "id": "4cd9428d-5eb6-4b8e-b7bd-f74c3b15adc5",
+                            "name": "config.path.change_file",
+                            "value": "=docs/issues/issue-{{ $json.issue.number }}/change_file/issue-{{ $json.issue.number }}change_file.md",
+                            "type": "string"
+                        },
+                        {
+                            "id": "5fbececd-e310-4431-bc83-a8b8383cf696",
+                            "name": "=config.path.test_log_file",
+                            "value": "=docs/issues/issue-{{ $json.issue.number }}/test_log/issue-{{ $json.issue.number }}_test_log.md",
+                            "type": "string"
+                        },
+                        {
+                            "id": "bad6c87d-2193-4b51-a460-ded84b2a5f8b",
+                            "name": "config.branch",
+                            "value": "=specs/issue-{{ $json.issue.number }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "848c9b6d-e566-423d-b591-9a8c6075c143",
+                            "name": "config.user",
+                            "value": "tactik8",
+                            "type": "string"
+                        },
+                        {
+                            "id": "55b3b02b-3b89-4915-9529-07592f52508f",
+                            "name": "config.repository",
+                            "value": "test_auto_agent",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                -208,
+                384
+            ],
+            "id": "f3cdec24-dc36-44cc-9a25-a0e498143edb",
+            "name": "define paths"
+        },
+        {
+            "parameters": {
+                "authentication": "oAuth2",
+                "resource": "file",
+                "operation": "get",
+                "owner": {
+                    "__rl": true,
+                    "value": "={{ $json.config.user }}",
+                    "mode": "name"
+                },
+                "repository": {
+                    "__rl": true,
+                    "value": "={{ $json.config.repository }}",
+                    "mode": "name"
+                },
+                "filePath": "={{ $json.config.path.specs }}",
+                "additionalParameters": {
+                    "reference": "={{ $json.config.branch }}"
+                }
+            },
+            "type": "n8n-nodes-base.github",
+            "typeVersion": 1.1,
+            "position": [
+                32,
+                -128
+            ],
+            "id": "1691f749-54eb-4f8e-b45a-ca2a4d1bcef5",
+            "name": "Get a file",
+            "webhookId": "6148e9d8-6ad1-4555-82be-fd81c727a7b1",
+            "alwaysOutputData": false,
+            "credentials": {
+                "githubOAuth2Api": {
+                    "id": "4Kyo3aou8EhXwgSV",
+                    "name": "GitHub account 2"
+                }
+            },
+            "onError": "continueErrorOutput"
+        },
+        {
+            "parameters": {
+                "authentication": "oAuth2",
+                "resource": "file",
+                "operation": "get",
+                "owner": {
+                    "__rl": true,
+                    "value": "={{ $json.config.user }}",
+                    "mode": "name"
+                },
+                "repository": {
+                    "__rl": true,
+                    "value": "={{ $json.config.repository }}",
+                    "mode": "name"
+                },
+                "filePath": "={{ $json.config.path.plan }}",
+                "additionalParameters": {
+                    "reference": "={{ $json.config.branch }}"
+                }
+            },
+            "type": "n8n-nodes-base.github",
+            "typeVersion": 1.1,
+            "position": [
+                48,
+                144
+            ],
+            "id": "49415d4e-0b36-4e50-9523-51eff8ccee8b",
+            "name": "Get a file1",
+            "webhookId": "8da62211-20de-4e2e-b850-d06a9db9e3f7",
+            "credentials": {
+                "githubOAuth2Api": {
+                    "id": "4Kyo3aou8EhXwgSV",
+                    "name": "GitHub account 2"
+                }
+            },
+            "onError": "continueErrorOutput"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "e31392b2-33ff-409d-a9e3-7481145eb779",
+                            "name": "issue",
+                            "value": "={{ $json }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                -432,
+                384
+            ],
+            "id": "cd17ce75-07ac-4a5c-9bfb-44fbdacefe12",
+            "name": "Edit Fields7"
+        },
+        {
+            "parameters": {
+                "authentication": "oAuth2",
+                "resource": "file",
+                "operation": "get",
+                "owner": {
+                    "__rl": true,
+                    "value": "={{ $json.config.user }}",
+                    "mode": "name"
+                },
+                "repository": {
+                    "__rl": true,
+                    "value": "={{ $json.config.repository }}",
+                    "mode": "name"
+                },
+                "filePath": "={{ $json.config.path.change_file }}",
+                "additionalParameters": {
+                    "reference": "={{ $json.config.branch }}"
+                }
+            },
+            "type": "n8n-nodes-base.github",
+            "typeVersion": 1.1,
+            "position": [
+                64,
+                528
+            ],
+            "id": "96eb8cb5-5ed7-4985-bd12-4b2c86d2e0d9",
+            "name": "Get a file2",
+            "webhookId": "ea5bc36b-575d-4be5-8f2a-cde001f1340f",
+            "credentials": {
+                "githubOAuth2Api": {
+                    "id": "4Kyo3aou8EhXwgSV",
+                    "name": "GitHub account 2"
+                }
+            },
+            "onError": "continueErrorOutput"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "64e94c83-f61e-4d13-8068-f578c84a8295",
+                            "name": "issue",
+                            "value": "={{ $('define paths').item.json.issue }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "18d99232-0f6f-4c79-ab19-981cc03fef14",
+                            "name": "config",
+                            "value": "={{ $('define paths').item.json.config }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                832,
+                784
+            ],
+            "id": "1e687c2d-b5ae-4793-95eb-db46de47eeb2",
+            "name": "Edit Fields5"
+        },
+        {
+            "parameters": {
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                672,
+                -80
+            ],
+            "id": "7f69369f-d57b-44ce-a4af-10bd031ed95c",
+            "name": "Edit Fields8"
+        },
+        {
+            "parameters": {
+                "operation": "text",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.extractFromFile",
+            "typeVersion": 1.2,
+            "position": [
+                304,
+                -144
+            ],
+            "id": "9d3aa058-f4e5-4e2a-b1da-73b12753e704",
+            "name": "Extract from File"
+        },
+        {
+            "parameters": {
+                "operation": "text",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.extractFromFile",
+            "typeVersion": 1.2,
+            "position": [
+                304,
+                128
+            ],
+            "id": "0f25b76b-5138-4c50-a3b8-de00073b42b3",
+            "name": "Extract from File1"
+        },
+        {
+            "parameters": {
+                "operation": "text",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.extractFromFile",
+            "typeVersion": 1.2,
+            "position": [
+                304,
+                512
+            ],
+            "id": "c8702951-eece-4723-8b99-7a3f89c0aab9",
+            "name": "Extract from File2"
+        }
+    ],
+    "connections": {
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields": {
+            "main": [
+                [
+                    {
+                        "node": "Get issues of a repository",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields1": {
+            "main": [
+                [
+                    {
+                        "node": "Set prompts",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Set prompts": {
+            "main": [
+                [
+                    {
+                        "node": "AI Agent Analyst",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Structured Output Parser": {
+            "ai_outputParser": [
+                []
+            ]
+        },
+        "Custom Endpoint Chat Model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "AI Agent Analyst",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "GitHub MCP": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent Analyst",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "AI Agent Analyst": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields2",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields2": {
+            "main": [
+                []
+            ]
+        },
+        "Edit Fields3": {
+            "main": [
+                [
+                    {
+                        "node": "Set prompts1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Set prompts1": {
+            "main": [
+                [
+                    {
+                        "node": "AI Agent Architect",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Custom Endpoint Chat Model1": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "AI Agent Architect",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "GitHub MCP1": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent Architect",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "AI Agent Architect": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields4",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Set prompts2": {
+            "main": [
+                [
+                    {
+                        "node": "AI Agent Architect1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Custom Endpoint Chat Model2": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "AI Agent Architect1",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "GitHub MCP2": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent Architect1",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "AI Agent Architect1": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields6",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get issues of a repository": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields7",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Call 'Tool: Sandbox Test Runner (Docker)'": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent Architect1",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "define paths": {
+            "main": [
+                [
+                    {
+                        "node": "Get a file",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Get a file1",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Get a file2",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get a file": {
+            "main": [
+                [
+                    {
+                        "node": "Extract from File",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                []
+            ]
+        },
+        "Get a file1": {
+            "main": [
+                [
+                    {
+                        "node": "Extract from File1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                []
+            ]
+        },
+        "Edit Fields7": {
+            "main": [
+                [
+                    {
+                        "node": "define paths",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get a file2": {
+            "main": [
+                [
+                    {
+                        "node": "Extract from File2",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                []
+            ]
+        },
+        "Edit Fields5": {
+            "main": [
+                [
+                    {
+                        "node": "Set prompts2",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate",
+        "availableInMCP": true
+    },
+    "staticData": null,
+    "pinData": {},
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "PEIShUx4NaSGBhzX",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-15T14:44:48.253Z",
+            "updatedAt": "2026-12-15T14:44:48.253Z"
+        }
+    ],
+    "activeVersion": null,
+    "error": "The resource you are requesting could not be found"
+}
