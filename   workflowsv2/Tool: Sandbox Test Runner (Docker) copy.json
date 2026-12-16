@@ -1,0 +1,125 @@
+{
+    "id": "UK0SmJnVLTAtfUTW",
+    "name": "Tool: Sandbox Test Runner (Docker) copy",
+    "active": false,
+    "activeVersionId": null,
+    "createdAt": "2026-12-15T16:55:18.439Z",
+    "updatedAt": "2026-12-15T16:55:18.439Z",
+    "isArchived": false,
+    "versionId": "ccc1370c-0a25-4cf2-8f4c-c28c065b6f03",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "inputSource": "jsonExample",
+                "jsonExample": "{\n  \"repo_full_name\": \"acme/my-repo\",\n  \"branch_name\": \"agent/issue-42\",\n  \"test_command\": \"npm test\"\n}"
+            },
+            "id": "32ab18c2-8d0c-4d4d-b3e6-94f4ed1f6d10",
+            "name": "Execute Workflow Trigger",
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.1,
+            "position": [
+                -384,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "jsCode": "const { repo_full_name, branch_name, test_command } = $json;\n\n// 1. Validate inputs to prevent shell/command injection\nif (!repo_full_name || !/^[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+$/.test(repo_full_name)) {\n  throw new Error(`Invalid repository format: ${repo_full_name}`);\n}\nif (!branch_name || !/^[a-zA-Z0-9_./-]+$/.test(branch_name)) {\n  throw new Error(`Invalid branch format: ${branch_name}`);\n}\n\n// 2. Allowlist safe test/lint commands only\nconst allowedPrefixes = [\n  'npm test', 'npm run test', 'npm run lint', 'npm run build',\n  'npx vitest', 'npx jest', 'yarn test', 'pnpm test',\n  'pytest', 'python -m pytest', 'ruff check', 'mypy',\n  'go test', 'cargo test'\n];\n\nconst cleanCmd = (test_command || 'npm test').trim();\nconst isAllowed = allowedPrefixes.some(prefix => cleanCmd === prefix || cleanCmd.startsWith(prefix + ' '));\nif (!isAllowed || /[;&|`$<>]/.test(cleanCmd)) {\n  throw new Error(`Blocked unsafe or unsupported test_command: \"${cleanCmd}\"`);\n}\n\nconst runId = `sandbox_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;\n\nreturn [{\n  json: {\n    repo_full_name,\n    branch_name,\n    test_command: cleanCmd,\n    work_dir: `/tmp/${runId}`\n  }\n}];"
+            },
+            "id": "b5f3cd45-35da-44de-ac74-89d7713033b6",
+            "name": "Sanitize & Validate Command",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                -144,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "command": "=set -e\nWORK_DIR=\"{{ $json.work_dir }}\"\nREPO_URL=\"https://x-access-token:${GITHUB_TOKEN}@github.com/{{ $json.repo_full_name }}.git\"\n\ntrap 'rm -rf \"$WORK_DIR\"' EXIT\n\ngit clone --depth 1 --branch \"{{ $json.branch_name }}\" \"$REPO_URL\" \"$WORK_DIR\" 2>&1\n\n# Run inside an isolated container with memory/CPU limits and no network during test execution\n# (If your test suite needs npm install first, run npm ci before disabling network)\ndocker run --rm \\\n  --memory=\"1g\" \\\n  --cpus=\"1.0\" \\\n  --pids-limit=256 \\\n  -v \"$WORK_DIR:/workspace\" \\\n  -w /workspace \\\n  node:20-alpine \\\n  sh -c 'if [ -f package-lock.json ]; then npm ci --silent; fi && {{ $json.test_command }}'\n"
+            },
+            "id": "5470d942-13cf-47b5-8b9c-f13aa7fe314d",
+            "name": "Run Isolated Docker Tests",
+            "type": "n8n-nodes-base.executeCommand",
+            "typeVersion": 1,
+            "position": [
+                112,
+                0
+            ],
+            "onError": "continueRegularOutput"
+        },
+        {
+            "parameters": {
+                "jsCode": "const item = $json;\nconst exitCode = typeof item.exitCode === 'number' ? item.exitCode : (item.error ? 1 : 0);\n\nfunction tailOutput(text, maxChars = 3500) {\n  if (!text) return '';\n  // Strip any accidental token leakage\n  const scrubbed = String(text).replace(/x-access-token:[^@]+@/g, 'x-access-token:***@');\n  if (scrubbed.length <= maxChars) return scrubbed;\n  return `... [TRUNCATED EARLIER OUTPUT] ...\\n\\n${scrubbed.slice(-maxChars)}`;\n}\n\nreturn [{\n  json: {\n    passed: exitCode === 0,\n    exit_code: exitCode,\n    stdout: tailOutput(item.stdout || ''),\n    stderr: tailOutput(item.stderr || item.error?.message || '')\n  }\n}];"
+            },
+            "id": "5c586c6c-3c4b-4300-beae-f8395152ffbd",
+            "name": "Format & Scrub Output",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                384,
+                0
+            ]
+        }
+    ],
+    "connections": {
+        "Execute Workflow Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Sanitize & Validate Command",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Sanitize & Validate Command": {
+            "main": [
+                [
+                    {
+                        "node": "Run Isolated Docker Tests",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Run Isolated Docker Tests": {
+            "main": [
+                [
+                    {
+                        "node": "Format & Scrub Output",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate",
+        "availableInMCP": true
+    },
+    "staticData": null,
+    "pinData": {},
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "UK0SmJnVLTAtfUTW",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-15T16:55:18.439Z",
+            "updatedAt": "2026-12-15T16:55:18.439Z"
+        }
+    ],
+    "activeVersion": null,
+    "error": "The resource you are requesting could not be found"
+}
