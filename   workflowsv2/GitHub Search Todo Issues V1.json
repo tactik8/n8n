@@ -1,0 +1,469 @@
+{
+    "id": "dW6ylCu4MOgkR6p5",
+    "name": "GitHub Search Todo Issues V1",
+    "active": false,
+    "activeVersionId": null,
+    "createdAt": "2026-12-15T12:09:39.732Z",
+    "updatedAt": "2026-12-15T12:09:43.071Z",
+    "isArchived": false,
+    "versionId": "45b4a2d7-7941-48c2-bd52-a735594d0b2a",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "id": "2f7bf32a-b38a-48c7-9387-5617b2490e74",
+            "name": "Trigger",
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.3,
+            "position": [
+                200,
+                300
+            ],
+            "parameters": {
+                "inputSource": "workflowInputs",
+                "workflowInputs": {
+                    "values": [
+                        {
+                            "name": "owner",
+                            "type": "string"
+                        },
+                        {
+                            "name": "repo",
+                            "type": "string"
+                        },
+                        {
+                            "name": "targetState",
+                            "type": "string"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "25d82157-ce8f-4f23-902c-6064cd147c6b",
+            "name": "Params",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                420,
+                300
+            ],
+            "parameters": {
+                "mode": "manual",
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "object-type",
+                            "name": "object.@type",
+                            "value": "Repository",
+                            "type": "string"
+                        },
+                        {
+                            "id": "object-owner",
+                            "name": "object.owner",
+                            "value": "={{ $json.owner }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "object-repo",
+                            "name": "object.repo",
+                            "value": "={{ $json.repo }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "object-targetState",
+                            "name": "object.targetState",
+                            "value": "={{ $json.targetState || \"Todo\" }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "config-apiUrl",
+                            "name": "config.githubApiUrl",
+                            "value": "https://api.github.com",
+                            "type": "string"
+                        },
+                        {
+                            "id": "config-perPage",
+                            "name": "config.perPage",
+                            "value": 100,
+                            "type": "number"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "36d44bca-65b6-4e15-81fe-6286a72783dd",
+            "name": "Action Init",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                640,
+                300
+            ],
+            "parameters": {
+                "mode": "manual",
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "action-context",
+                            "name": "action.@context",
+                            "value": "https://schema.org",
+                            "type": "string"
+                        },
+                        {
+                            "id": "action-type",
+                            "name": "action.@type",
+                            "value": "SearchAction",
+                            "type": "string"
+                        },
+                        {
+                            "id": "action-id",
+                            "name": "action.@id",
+                            "value": "=https://n8n.tactik8.com/workflow/{{ $workflow.id }}/execution/{{ $execution.id }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "action-name",
+                            "name": "action.name",
+                            "value": "={{ $workflow.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "action-status",
+                            "name": "action.actionStatus",
+                            "value": "ActiveActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "action-startTime",
+                            "name": "action.startTime",
+                            "value": "={{ $now.toISO() }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "action-object",
+                            "name": "action.object",
+                            "value": "={{ $json.object }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "action-instrument",
+                            "name": "action.instrument",
+                            "value": "={{ { \"@type\": \"WebAPI\", \"@id\": \"https://n8n.tactik8.com/workflow/\" + $workflow.id, \"name\": $workflow.name } }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "action-hasPart",
+                            "name": "action.hasPart",
+                            "value": "={{ [] }}",
+                            "type": "array"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "16c37552-14d4-40e2-ae26-9bc61cdcef8f",
+            "name": "Fetch GitHub Issues",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                860,
+                300
+            ],
+            "parameters": {
+                "method": "GET",
+                "url": "={{ $json.config.githubApiUrl }}/repos/{{ $json.action.object.owner }}/{{ $json.action.object.repo }}/issues",
+                "sendQuery": true,
+                "specifyQuery": "keypair",
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "state",
+                            "value": "all"
+                        },
+                        {
+                            "name": "per_page",
+                            "value": "={{ $json.config.perPage }}"
+                        }
+                    ]
+                }
+            },
+            "onError": "continueErrorOutput"
+        },
+        {
+            "id": "fb7d5e57-7056-4708-a609-fa7221d1a1fb",
+            "name": "Filter & Map Issues",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1080,
+                200
+            ],
+            "parameters": {
+                "mode": "runOnceForAllItems",
+                "language": "javaScript",
+                "jsCode": "const prevNode = $('Action Init').first().json;\nconst action = prevNode.action;\nconst targetState = (action.object.targetState || 'Todo').toLowerCase();\n\nif ($input.first().json.error) {\n  return [{ json: { action, error: $input.first().json.error } }];\n}\n\nconst rawIssues = $input.all().map(item => item.json);\nconst filteredIssues = rawIssues.filter(issue => {\n  if (issue.pull_request) return false;\n  const labels = (issue.labels || []).map(l => (typeof l === 'string' ? l : l.name).toLowerCase());\n  return labels.includes(targetState) || issue.state?.toLowerCase() === targetState;\n});\n\nconst results = filteredIssues.map(issue => ({\n  '@type': 'DigitalDocument',\n  '@id': issue.html_url,\n  'identifier': issue.number,\n  'name': issue.title,\n  'text': issue.body || '',\n  'issueStatus': issue.state,\n  'keywords': (issue.labels || []).map(l => typeof l === 'string' ? l : l.name)\n}));\n\nreturn [{ json: { action, results, totalFetched: rawIssues.length, totalMatching: results.length } }];"
+            }
+        },
+        {
+            "id": "06ecfe4e-d37d-4f83-aef3-206f356ab86d",
+            "name": "Format",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1300,
+                200
+            ],
+            "parameters": {
+                "mode": "manual",
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "format-status",
+                            "name": "action.actionStatus",
+                            "value": "ActiveActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "format-result",
+                            "name": "action.result",
+                            "value": "={{ $json.results }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "format-hasPart",
+                            "name": "action.hasPart",
+                            "value": "={{ $json.action.hasPart.concat([{ \"@type\": \"Action\", \"name\": \"FetchAndFilterIssues\", \"totalFetched\": $json.totalFetched, \"totalMatching\": $json.totalMatching }]) }}",
+                            "type": "array"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "c01ce83d-0157-456b-b7d3-5cb354c14b86",
+            "name": "Action Close",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1520,
+                200
+            ],
+            "parameters": {
+                "mode": "manual",
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "close-status",
+                            "name": "action.actionStatus",
+                            "value": "CompletedActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "close-endTime",
+                            "name": "action.endTime",
+                            "value": "={{ $now.toISO() }}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "150bbc9d-2d6d-4dc0-8946-10932d6cd6dd",
+            "name": "Output",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1740,
+                300
+            ],
+            "parameters": {
+                "mode": "manual",
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "output-val",
+                            "name": "output",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "ded016f1-ca86-4801-a859-d7524f32af13",
+            "name": "Action Fail",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1080,
+                420
+            ],
+            "parameters": {
+                "mode": "manual",
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "fail-status",
+                            "name": "action.actionStatus",
+                            "value": "FailedActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "fail-endTime",
+                            "name": "action.endTime",
+                            "value": "={{ $now.toISO() }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "fail-error",
+                            "name": "action.error",
+                            "value": "={{ { \"@type\": \"Thing\", \"name\": $json.error?.name || \"GitHubApiError\", \"description\": $json.error?.message || \"Failed to fetch issues\" } }}",
+                            "type": "object"
+                        }
+                    ]
+                }
+            }
+        }
+    ],
+    "connections": {
+        "Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Params",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Params": {
+            "main": [
+                [
+                    {
+                        "node": "Action Init",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action Init": {
+            "main": [
+                [
+                    {
+                        "node": "Fetch GitHub Issues",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Fetch GitHub Issues": {
+            "main": [
+                [
+                    {
+                        "node": "Filter & Map Issues",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Output",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Action Fail",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Filter & Map Issues": {
+            "main": [
+                [
+                    {
+                        "node": "Format",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Format": {
+            "main": [
+                [
+                    {
+                        "node": "Action Close",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action Close": {
+            "main": [
+                [
+                    {
+                        "node": "Output",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [
+        {
+            "id": "init-setup-group",
+            "name": "Initialization & Setup",
+            "nodeIds": [
+                "25d82157-ce8f-4f23-902c-6064cd147c6b",
+                "36d44bca-65b6-4e15-81fe-6286a72783dd"
+            ],
+            "description": "Normalizes incoming parameters and initializes the Schema.org Action envelope"
+        },
+        {
+            "id": "core-exec-group",
+            "name": "Core Execution & Formatting",
+            "nodeIds": [
+                "16c37552-14d4-40e2-ae26-9bc61cdcef8f",
+                "fb7d5e57-7056-4708-a609-fa7221d1a1fb",
+                "ded016f1-ca86-4801-a859-d7524f32af13",
+                "06ecfe4e-d37d-4f83-aef3-206f356ab86d",
+                "c01ce83d-0157-456b-b7d3-5cb354c14b86",
+                "150bbc9d-2d6d-4dc0-8946-10932d6cd6dd"
+            ],
+            "description": "Fetches issues from GitHub, filters for Todo state, handles errors, and formats output"
+        }
+    ],
+    "settings": {
+        "executionOrder": "v1",
+        "availableInMCP": true
+    },
+    "staticData": null,
+    "pinData": null,
+    "meta": {
+        "aiBuilderAssisted": true,
+        "builderVariant": "mcp"
+    },
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "dW6ylCu4MOgkR6p5",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-15T12:09:39.732Z",
+            "updatedAt": "2026-12-15T12:09:39.732Z"
+        }
+    ],
+    "activeVersion": null,
+    "error": "The resource you are requesting could not be found"
+}
