@@ -1,0 +1,224 @@
+{
+    "id": "8Uzr0akHxc32b4PO",
+    "name": "Ollama litellm running tasks",
+    "active": false,
+    "activeVersionId": null,
+    "createdAt": "2026-12-18T14:59:01.687Z",
+    "updatedAt": "2026-12-18T15:20:48.732Z",
+    "isArchived": false,
+    "versionId": "e734bc9c-ac44-4683-9a7a-9fda4c4b2850",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "inputSource": "passthrough"
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.1,
+            "position": [
+                -432,
+                -304
+            ],
+            "id": "eb56c24e-c1e0-4d5d-a58b-454b8280315f",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "url": "http://192.168.2.243:4000/metrics",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "={{ $json.config.litellm.header.title }}",
+                            "value": "={{ $json.config.litellm.header.value }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                240,
+                80
+            ],
+            "id": "2a7de238-d344-4ebf-8a09-9cd83e602a75",
+            "name": "Get models from litellm"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "1dc18580-508e-4069-be37-31df0c076aac",
+                            "name": "config.litellm.header.title",
+                            "value": "Authorization",
+                            "type": "string"
+                        },
+                        {
+                            "id": "7c756bba-c671-4c39-8f04-2bbbf266e5e5",
+                            "name": "config.litellm.header.value",
+                            "value": "Bearer sk-jjfOQ4J8t9um2r4QpOfOIw",
+                            "type": "string"
+                        },
+                        {
+                            "id": "7da19329-4f5f-4df7-b23f-9753b097b0b3",
+                            "name": "config.litellm.apiUrl",
+                            "value": "http://192.168.2.243:4000",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                -208,
+                -304
+            ],
+            "id": "5097e670-9d90-4441-8108-a0547d899e56",
+            "name": "Start"
+        },
+        {
+            "parameters": {
+                "rule": {
+                    "interval": [
+                        {
+                            "field": "hours"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.scheduleTrigger",
+            "typeVersion": 1.4,
+            "position": [
+                -416,
+                -80
+            ],
+            "id": "35e741cd-f6a9-4b33-9db9-535bf16918d3",
+            "name": "Schedule Trigger"
+        },
+        {
+            "parameters": {
+                "jsCode": "function parsePrometheusMetrics(text) {\n  const results = [];\n\n  for (const rawLine of text.split('\\n')) {\n    const line = rawLine.trim();\n    if (!line || line.startsWith('#')) continue;\n\n    // Matches: metric_name{label=\"val\",...} 123.45 [optional_timestamp]\n    const match = line.match(/^([a-zA-Z_:][a-zA-Z0-9_:]*)(?:\\{([^}]*)\\})?\\s+([^\\s]+)(?:\\s+\\d+)?$/);\n    if (!match) continue;\n\n    const [, name, rawLabels, rawValue] = match;\n    const labels = {};\n\n    if (rawLabels) {\n      // Handles escaped quotes (\\\"), newlines (\\n), and backslashes (\\\\) inside label values\n      const labelRegex = /([a-zA-Z_][a-zA-Z0-9_]*)=\"((?:\\\\.|[^\"\\\\])*)\"/g;\n      let labelMatch;\n      while ((labelMatch = labelRegex.exec(rawLabels)) !== null) {\n        labels[labelMatch[1]] = labelMatch[2]\n          .replace(/\\\\\"/g, '\"')\n          .replace(/\\\\n/g, '\\n')\n          .replace(/\\\\\\\\/g, '\\\\');\n      }\n    }\n\n    results.push({\n      name,\n      labels,\n      value: Number(rawValue), // Handles floats, integers, NaN, and Infinity\n    });\n  }\n\n  return results;\n}\n\n\n\nfor (const item of $input.all()) {\n  item.json = {\n    \"result\": parsePrometheusMetrics(item.json.data)\n  }\n}\n\nreturn $input.all();"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                464,
+                80
+            ],
+            "id": "9a996f60-6b12-4ee0-b119-492750ffb00d",
+            "name": "Code in JavaScript"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "f1016203-f430-4320-96d2-a2109307ada7",
+                            "name": "result",
+                            "value": "={{ $json.result.filter( x => x.name == \"litellm_in_flight_requests\") }}",
+                            "type": "array"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                688,
+                80
+            ],
+            "id": "5376bf13-ed89-45b5-94e9-5ea8aeb91883",
+            "name": "Edit Fields"
+        }
+    ],
+    "connections": {
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Start",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get models from litellm": {
+            "main": [
+                [
+                    {
+                        "node": "Code in JavaScript",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Start": {
+            "main": [
+                [
+                    {
+                        "node": "Get models from litellm",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Schedule Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Start",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Code in JavaScript": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate",
+        "availableInMCP": true
+    },
+    "staticData": null,
+    "pinData": {},
+    "meta": null,
+    "tags": [
+        {
+            "id": "V6noD6PsBWPvjyuy",
+            "name": "trigger:hourly",
+            "createdAt": "2026-12-18T14:57:00.093Z",
+            "updatedAt": "2026-12-18T14:57:00.093Z"
+        }
+    ],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "8Uzr0akHxc32b4PO",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-18T14:59:01.687Z",
+            "updatedAt": "2026-12-18T14:59:01.687Z"
+        }
+    ],
+    "activeVersion": null,
+    "error": "The resource you are requesting could not be found"
+}
