@@ -1,0 +1,2724 @@
+{
+    "id": "5uzXPoGVzH9BzGja",
+    "name": "Ollama litellm model sync",
+    "active": true,
+    "activeVersionId": "d6af2f67-0333-40f3-a892-9baa9cd789c3",
+    "createdAt": "2026-12-18T13:16:21.970Z",
+    "updatedAt": "2026-12-18T16:52:34.964Z",
+    "isArchived": false,
+    "versionId": "d6af2f67-0333-40f3-a892-9baa9cd789c3",
+    "triggerCount": 1,
+    "nodes": [
+        {
+            "parameters": {
+                "inputSource": "passthrough"
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.1,
+            "position": [
+                -432,
+                -304
+            ],
+            "id": "dc2a60cd-cb08-45bb-8ed4-f54065c60e87",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "operation": "upsert",
+                "dataTableId": {
+                    "__rl": true,
+                    "value": "8neLmDUANshIWzJ9",
+                    "mode": "list",
+                    "cachedResultName": "llm model inventory",
+                    "cachedResultUrl": "/projects/dEfW1GXlVF1TxZtT/datatables/8neLmDUANshIWzJ9"
+                },
+                "matchType": "allConditions",
+                "filters": {
+                    "conditions": [
+                        {
+                            "keyName": "model",
+                            "keyValue": "={{ $json.model }}"
+                        },
+                        {
+                            "keyName": "server_ip",
+                            "keyValue": "={{ $('Get ollama servers').item.json.ip }}"
+                        }
+                    ]
+                },
+                "columns": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "server": "={{ $('Get ollama servers').item.json.name }}",
+                        "server_ip": "={{ $('Get ollama servers').item.json.ip }}",
+                        "model": "={{ $json.name }}",
+                        "capabilities": "={{ $json.capabilities.join(', ') }}",
+                        "size": "={{ ($json.size/1024/1024/1024).toFixed(1) }}",
+                        "family": "={{ $json.details.family }}",
+                        "cost": "0",
+                        "proxy": false
+                    },
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "server",
+                            "displayName": "server",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "server_ip",
+                            "displayName": "server_ip",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "model",
+                            "displayName": "model",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "capabilities",
+                            "displayName": "capabilities",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "size",
+                            "displayName": "size",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "family",
+                            "displayName": "family",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "cost",
+                            "displayName": "cost",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "cost_input",
+                            "displayName": "cost_input",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "number",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "cost_output",
+                            "displayName": "cost_output",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "number",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "proxy",
+                            "displayName": "proxy",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "boolean",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "proxy_url",
+                            "displayName": "proxy_url",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": false
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.dataTable",
+            "typeVersion": 1.1,
+            "position": [
+                1008,
+                -304
+            ],
+            "id": "8ee32991-bafc-48fd-bafe-30e7aa35468e",
+            "name": "Upsert row(s)"
+        },
+        {
+            "parameters": {
+                "fieldToSplitOut": "models",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.splitOut",
+            "typeVersion": 1.1,
+            "position": [
+                768,
+                -304
+            ],
+            "id": "6fb5591e-6478-4a6b-a9d6-c30efd822b66",
+            "name": "Split Out"
+        },
+        {
+            "parameters": {
+                "operation": "upsert",
+                "dataTableId": {
+                    "__rl": true,
+                    "value": "8neLmDUANshIWzJ9",
+                    "mode": "list",
+                    "cachedResultName": "llm model inventory",
+                    "cachedResultUrl": "/projects/dEfW1GXlVF1TxZtT/datatables/8neLmDUANshIWzJ9"
+                },
+                "matchType": "allConditions",
+                "filters": {
+                    "conditions": [
+                        {
+                            "keyName": "model",
+                            "keyValue": "={{ $json.model_name }}"
+                        },
+                        {
+                            "keyName": "server_ip",
+                            "keyValue": "=192.168.2.243:4000"
+                        }
+                    ]
+                },
+                "columns": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "server": "=litellm",
+                        "server_ip": "=192.168.2.243:4000",
+                        "model": "={{ $json.model_name }}",
+                        "capabilities": "=",
+                        "size": "=",
+                        "family": "=",
+                        "cost_input": "={{ $json.model_info.input_cost_per_token }}",
+                        "cost_output": "={{ $json.model_info.output_cost_per_token }}",
+                        "proxy": true,
+                        "proxy_url": "={{ $json.litellm_params.api_base }}"
+                    },
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "server",
+                            "displayName": "server",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "server_ip",
+                            "displayName": "server_ip",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "model",
+                            "displayName": "model",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "capabilities",
+                            "displayName": "capabilities",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "size",
+                            "displayName": "size",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "family",
+                            "displayName": "family",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "cost",
+                            "displayName": "cost",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": true
+                        },
+                        {
+                            "id": "cost_input",
+                            "displayName": "cost_input",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "number",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "cost_output",
+                            "displayName": "cost_output",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "number",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "proxy",
+                            "displayName": "proxy",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "boolean",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "proxy_url",
+                            "displayName": "proxy_url",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": false
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.dataTable",
+            "typeVersion": 1.1,
+            "position": [
+                656,
+                80
+            ],
+            "id": "8e376417-75a4-4fc1-8e5d-4b77becee84d",
+            "name": "Upsert row(s)1"
+        },
+        {
+            "parameters": {
+                "fieldToSplitOut": "data",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.splitOut",
+            "typeVersion": 1.1,
+            "position": [
+                464,
+                80
+            ],
+            "id": "105e8f12-967f-4641-af1e-f01a06d6a291",
+            "name": "Split Out1"
+        },
+        {
+            "parameters": {
+                "url": "http://192.168.2.243:4000/v1/model/info",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "={{ $json.config.litellm.header.title }}",
+                            "value": "={{ $json.config.litellm.header.value }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                240,
+                80
+            ],
+            "id": "f41dcec9-a51f-4dbb-8f7a-4f5cc8e1d45c",
+            "name": "Get models from litellm"
+        },
+        {
+            "parameters": {
+                "operation": "get",
+                "dataTableId": {
+                    "__rl": true,
+                    "value": "fBCA3UQKnrboshr9",
+                    "mode": "list",
+                    "cachedResultName": "llm systems",
+                    "cachedResultUrl": "/projects/dEfW1GXlVF1TxZtT/datatables/fBCA3UQKnrboshr9"
+                }
+            },
+            "type": "n8n-nodes-base.dataTable",
+            "typeVersion": 1.1,
+            "position": [
+                224,
+                -304
+            ],
+            "id": "a5d7081a-6323-4455-a923-c0f2f51d1635",
+            "name": "Get ollama servers"
+        },
+        {
+            "parameters": {
+                "url": "={{ $json.ip }}/api/tags ",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+                544,
+                -304
+            ],
+            "id": "62973e1a-83f9-40ee-94b3-39714c2572f2",
+            "name": "Get models from ollama"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "1dc18580-508e-4069-be37-31df0c076aac",
+                            "name": "config.litellm.header.title",
+                            "value": "Authorization",
+                            "type": "string"
+                        },
+                        {
+                            "id": "7c756bba-c671-4c39-8f04-2bbbf266e5e5",
+                            "name": "config.litellm.header.value",
+                            "value": "Bearer sk-jjfOQ4J8t9um2r4QpOfOIw",
+                            "type": "string"
+                        },
+                        {
+                            "id": "7da19329-4f5f-4df7-b23f-9753b097b0b3",
+                            "name": "config.litellm.apiUrl",
+                            "value": "http://192.168.2.243:4000",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                -208,
+                -304
+            ],
+            "id": "1c24e3d6-9fb3-4099-9f61-c25e3ecbbb78",
+            "name": "Start"
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "={{ $('Start').item.json.config.litellm.apiUrl }}/model/new",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "={{ $('Start').item.json.config.litellm.header.title }}",
+                            "value": "={{ $('Start').item.json.config.litellm.header.value }}"
+                        }
+                    ]
+                },
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={{ $json.config.record }}",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                1792,
+                880
+            ],
+            "id": "4b058d9a-fd7a-4d43-8739-5bd56abc2ea2",
+            "name": "Create model in litellm"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "d29c0127-b9a8-432a-b182-dca7a1594383",
+                            "name": "config",
+                            "value": "={{ $('litellm create model input').item.json.config }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "b51abf6d-63f6-48fe-8ce4-c2c1597515fe",
+                            "name": "config.record.model_name",
+                            "value": "={{ $('litellm create model input').item.json.config.model.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "70f1cdf2-4860-4c72-bcc1-9b822d901e0f",
+                            "name": "config.record.litellm_params.model",
+                            "value": "={{ $('litellm create model input').item.json.config.model.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "8ae1daa2-0399-4a14-aeef-c1f988383a77",
+                            "name": "config.record.litellm_params.drop_params",
+                            "value": true,
+                            "type": "boolean"
+                        },
+                        {
+                            "id": "6a271f29-a3bd-4fe1-be6d-460cbad6c3ef",
+                            "name": "config.record.litellm_params.custom_llm_provider",
+                            "value": "ollama_chat",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f17ffd73-e92d-48fd-9e33-da03a22dc4ff",
+                            "name": "config.record.model_info.mode",
+                            "value": "chat",
+                            "type": "string"
+                        },
+                        {
+                            "id": "3446fdf1-7dcf-42dd-8f5b-70bbb0d6d96a",
+                            "name": "config.record.litellm_params.tags",
+                            "value": "={{ [\"server:\" + $('litellm create model input').item.json.config.model.server.name] }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "3fc415fe-b646-4fae-a1f1-87e7d556aeac",
+                            "name": "config.record.litellm_params.api_base",
+                            "value": "={{ $('litellm create model input').item.json.config.model.server_ip }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "dc8dd807-aa90-4941-bf90-679e219c3ee6",
+                            "name": "config.record.litellm_params.litellm_credential_name",
+                            "value": "={{ $json.credentials.credential_name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "2839542c-d97e-4f44-bf01-4914f55e17a5",
+                            "name": "config.record.litellm_params.num_ctx",
+                            "value": "32072",
+                            "type": "number"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1584,
+                880
+            ],
+            "id": "44626667-5756-4baa-9237-7166890bf0f6",
+            "name": "model record"
+        },
+        {
+            "parameters": {
+                "url": "={{ $('Start').item.json.config.litellm.apiUrl }}/credentials",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "={{ $('Start').item.json.config.litellm.header.title }}",
+                            "value": "={{ $('Start').item.json.config.litellm.header.value }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                272,
+                1056
+            ],
+            "id": "c04208c4-190b-4dea-91f0-88420cb76e97",
+            "name": "Get credentials"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "f7d71d40-ab31-4bfe-af39-4db564d88db5",
+                            "name": "config.model.name",
+                            "value": "={{ $json.model.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "d92bb6ab-a5d4-4744-9943-f65cacb3bb70",
+                            "name": "config.model.server_ip",
+                            "value": "={{ $json.server.ip }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "428fcf00-53d0-4df0-b6fe-605c0fb3939a",
+                            "name": "config.model.server.name",
+                            "value": "={{ $json.server.name }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1120,
+                784
+            ],
+            "id": "d2a58034-db1b-4f9f-8dcc-a8c1a7ca91d0",
+            "name": "litellm create model input"
+        },
+        {
+            "parameters": {
+                "content": "## Create missing models in litellm\n",
+                "height": 80,
+                "width": 2032
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [
+                0,
+                544
+            ],
+            "typeVersion": 1,
+            "id": "cd705eba-4526-456d-a4db-f6c6a8cc5f87",
+            "name": "Sticky Note"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": []
+                },
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                16,
+                800
+            ],
+            "id": "de07d543-c586-43fe-ba76-b2e528b8a9e6",
+            "name": "litellm create model input1"
+        },
+        {
+            "parameters": {
+                "url": "http://192.168.2.243:4000/v1/model/info",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "={{ $json.config.litellm.header.title }}",
+                            "value": "={{ $json.config.litellm.header.value }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                272,
+                848
+            ],
+            "id": "a3e21521-bb0d-4a65-a250-95fae77b87bb",
+            "name": "Get models from litellm1"
+        },
+        {
+            "parameters": {
+                "operation": "get",
+                "dataTableId": {
+                    "__rl": true,
+                    "value": "8neLmDUANshIWzJ9",
+                    "mode": "list",
+                    "cachedResultName": "llm model inventory",
+                    "cachedResultUrl": "/projects/dEfW1GXlVF1TxZtT/datatables/8neLmDUANshIWzJ9"
+                },
+                "filters": {
+                    "conditions": [
+                        {
+                            "keyName": "proxy",
+                            "condition": "isFalse"
+                        }
+                    ]
+                },
+                "returnAll": true
+            },
+            "type": "n8n-nodes-base.dataTable",
+            "typeVersion": 1.1,
+            "position": [
+                272,
+                704
+            ],
+            "id": "f52531ff-b6cd-4bb3-8053-0e87cd880dba",
+            "name": "Get row(s)"
+        },
+        {
+            "parameters": {
+                "fieldToSplitOut": "data",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.splitOut",
+            "typeVersion": 1.1,
+            "position": [
+                496,
+                864
+            ],
+            "id": "30dcb6c6-5c28-494e-9dbe-6254d3b559c8",
+            "name": "Split Out2"
+        },
+        {
+            "parameters": {
+                "mode": "combine",
+                "advanced": true,
+                "mergeByFields": {
+                    "values": [
+                        {
+                            "field1": "server.ip",
+                            "field2": "server.ip"
+                        },
+                        {
+                            "field1": "model.name",
+                            "field2": "model.name"
+                        }
+                    ]
+                },
+                "joinMode": "keepNonMatches",
+                "outputDataFrom": "input1",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.merge",
+            "typeVersion": 3.3,
+            "position": [
+                880,
+                784
+            ],
+            "id": "f28f0a83-65df-4a82-b4c0-76384097a6a1",
+            "name": "Merge"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "3e5a3621-c0c4-404a-a7d5-c347af439ed8",
+                            "name": "server.name",
+                            "value": "={{ $json.server }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f944063c-a8e0-482e-bbe5-2f1c720d452d",
+                            "name": "server.ip",
+                            "value": "={{ $json.server_ip }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "6d2b72ae-f09d-448c-b887-4086b379134a",
+                            "name": "model.name",
+                            "value": "={{ $json.model }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                496,
+                704
+            ],
+            "id": "ead8f3cc-a006-4d67-9d4c-79dbb94034b9",
+            "name": "DB Models"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "3e5a3621-c0c4-404a-a7d5-c347af439ed8",
+                            "name": "server.name",
+                            "value": "=",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f944063c-a8e0-482e-bbe5-2f1c720d452d",
+                            "name": "server.ip",
+                            "value": "={{ $json.litellm_params.api_base }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "6d2b72ae-f09d-448c-b887-4086b379134a",
+                            "name": "model.name",
+                            "value": "={{ $json.model_name }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                672,
+                864
+            ],
+            "id": "f3cfb446-4932-4ee5-a89a-ad5146e2209e",
+            "name": "LiteLLM models"
+        },
+        {
+            "parameters": {
+                "url": "http://192.168.2.243:4000/v1/model/info",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "={{ $json.config.litellm.header.title }}",
+                            "value": "={{ $json.config.litellm.header.value }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                32,
+                1264
+            ],
+            "id": "75e7f176-0124-49a6-b59d-903d15ade500",
+            "name": "Get models from litellm2"
+        },
+        {
+            "parameters": {
+                "fieldToSplitOut": "data",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.splitOut",
+            "typeVersion": 1.1,
+            "position": [
+                272,
+                1264
+            ],
+            "id": "d45529e4-e6f7-47f7-b405-3f5b88e9f77d",
+            "name": "Split Out3"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 4
+                    },
+                    "conditions": [
+                        {
+                            "id": "07081064-17ec-4279-a52d-997f40b3f456",
+                            "leftValue": "={{ $json.litellm_params?.custom_llm_provider || \"\"}}",
+                            "rightValue": "ollama_chat",
+                            "operator": {
+                                "type": "string",
+                                "operation": "contains"
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.filter",
+            "typeVersion": 2.4,
+            "position": [
+                496,
+                1264
+            ],
+            "id": "6463e225-a739-46fa-adb9-89d00f9112d8",
+            "name": "Filter"
+        },
+        {
+            "parameters": {
+                "content": "## Delete models\n",
+                "height": 80,
+                "width": 928
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [
+                16,
+                1168
+            ],
+            "typeVersion": 1,
+            "id": "80f0e904-6710-4aa6-a22d-dfdb093fb274",
+            "name": "Sticky Note1"
+        },
+        {
+            "parameters": {
+                "content": "## Get models from litellm and put in db",
+                "height": 80,
+                "width": 832
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [
+                208,
+                -32
+            ],
+            "typeVersion": 1,
+            "id": "f5d792b8-0cff-4d57-ad87-ed319e394eab",
+            "name": "Sticky Note2"
+        },
+        {
+            "parameters": {
+                "content": "## Get models from ollama nodes and put in db",
+                "height": 80,
+                "width": 832
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [
+                192,
+                -432
+            ],
+            "typeVersion": 1,
+            "id": "3c16b365-054c-4a41-b302-71d38e4b28a1",
+            "name": "Sticky Note3"
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "={{ $('Start').item.json.config.litellm.apiUrl }}/model/delete",
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "={{ $('Start').item.json.config.litellm.header.title }}",
+                            "value": "={{ $('Start').item.json.config.litellm.header.value }}"
+                        }
+                    ]
+                },
+                "sendBody": true,
+                "bodyParameters": {
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "value": "={{ $json.model_info.id }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                736,
+                1264
+            ],
+            "id": "1c1a8928-bfbb-46cd-a4eb-fcfaa4c4051f",
+            "name": "Delete models from litellm3"
+        },
+        {
+            "parameters": {
+                "mode": "combine",
+                "advanced": true,
+                "mergeByFields": {
+                    "values": [
+                        {
+                            "field1": "server.ip",
+                            "field2": "credentials.credential_values.api_base"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.merge",
+            "typeVersion": 3.3,
+            "position": [
+                1392,
+                880
+            ],
+            "id": "7c01d0e0-e9e9-4c5c-ad9c-f27109819b62",
+            "name": "Merge1"
+        },
+        {
+            "parameters": {
+                "fieldToSplitOut": "credentials",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.splitOut",
+            "typeVersion": 1.1,
+            "position": [
+                512,
+                1056
+            ],
+            "id": "809a0e6c-d0ef-42ed-bec4-eb90096a3cca",
+            "name": "Split Out4"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "55de5087-fecf-463e-aba7-cef2ef05d113",
+                            "name": "credentials",
+                            "value": "={{ $json }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                688,
+                1040
+            ],
+            "id": "1a74c04e-aa01-4af7-ba4d-5cec61bf2381",
+            "name": "Edit Fields"
+        },
+        {
+            "parameters": {
+                "rule": {
+                    "interval": [
+                        {
+                            "field": "hours"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.scheduleTrigger",
+            "typeVersion": 1.4,
+            "position": [
+                -416,
+                -80
+            ],
+            "id": "04871e74-4210-4bed-838f-f29b31529e04",
+            "name": "Schedule Trigger"
+        }
+    ],
+    "connections": {
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Start",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Split Out": {
+            "main": [
+                [
+                    {
+                        "node": "Upsert row(s)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Split Out1": {
+            "main": [
+                [
+                    {
+                        "node": "Upsert row(s)1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get models from litellm": {
+            "main": [
+                [
+                    {
+                        "node": "Split Out1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get ollama servers": {
+            "main": [
+                [
+                    {
+                        "node": "Get models from ollama",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get models from ollama": {
+            "main": [
+                [
+                    {
+                        "node": "Split Out",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Start": {
+            "main": [
+                [
+                    {
+                        "node": "Get ollama servers",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Get models from litellm",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "litellm create model input1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "model record": {
+            "main": [
+                [
+                    {
+                        "node": "Create model in litellm",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get credentials": {
+            "main": [
+                [
+                    {
+                        "node": "Split Out4",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "litellm create model input": {
+            "main": [
+                [
+                    {
+                        "node": "Merge1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "litellm create model input1": {
+            "main": [
+                [
+                    {
+                        "node": "Get models from litellm1",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Get row(s)",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Get credentials",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Get models from litellm2",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get row(s)": {
+            "main": [
+                [
+                    {
+                        "node": "DB Models",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get models from litellm1": {
+            "main": [
+                [
+                    {
+                        "node": "Split Out2",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Split Out2": {
+            "main": [
+                [
+                    {
+                        "node": "LiteLLM models",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "DB Models": {
+            "main": [
+                [
+                    {
+                        "node": "Merge",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "LiteLLM models": {
+            "main": [
+                [
+                    {
+                        "node": "Merge",
+                        "type": "main",
+                        "index": 1
+                    }
+                ]
+            ]
+        },
+        "Merge": {
+            "main": [
+                [
+                    {
+                        "node": "litellm create model input",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get models from litellm2": {
+            "main": [
+                [
+                    {
+                        "node": "Split Out3",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Split Out3": {
+            "main": [
+                [
+                    {
+                        "node": "Filter",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Filter": {
+            "main": [
+                []
+            ]
+        },
+        "Split Out4": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields": {
+            "main": [
+                [
+                    {
+                        "node": "Merge1",
+                        "type": "main",
+                        "index": 1
+                    }
+                ]
+            ]
+        },
+        "Merge1": {
+            "main": [
+                [
+                    {
+                        "node": "model record",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Schedule Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Start",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate",
+        "availableInMCP": true
+    },
+    "staticData": {
+        "node:Schedule Trigger": {
+            "recurrenceRules": [
+                null
+            ],
+            "recurrenceRuleSignatures": [
+                null
+            ]
+        }
+    },
+    "pinData": {},
+    "meta": null,
+    "tags": [
+        {
+            "id": "V6noD6PsBWPvjyuy",
+            "name": "trigger:hourly",
+            "createdAt": "2026-12-18T14:57:00.093Z",
+            "updatedAt": "2026-12-18T14:57:00.093Z"
+        }
+    ],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "5uzXPoGVzH9BzGja",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-18T13:16:21.970Z",
+            "updatedAt": "2026-12-18T13:16:21.970Z"
+        }
+    ],
+    "activeVersion": {
+        "versionId": "d6af2f67-0333-40f3-a892-9baa9cd789c3",
+        "workflowId": "5uzXPoGVzH9BzGja",
+        "nodes": [
+            {
+                "parameters": {
+                    "inputSource": "passthrough"
+                },
+                "type": "n8n-nodes-base.executeWorkflowTrigger",
+                "typeVersion": 1.1,
+                "position": [
+                    -432,
+                    -304
+                ],
+                "id": "dc2a60cd-cb08-45bb-8ed4-f54065c60e87",
+                "name": "When Executed by Another Workflow"
+            },
+            {
+                "parameters": {
+                    "operation": "upsert",
+                    "dataTableId": {
+                        "__rl": true,
+                        "value": "8neLmDUANshIWzJ9",
+                        "mode": "list",
+                        "cachedResultName": "llm model inventory",
+                        "cachedResultUrl": "/projects/dEfW1GXlVF1TxZtT/datatables/8neLmDUANshIWzJ9"
+                    },
+                    "matchType": "allConditions",
+                    "filters": {
+                        "conditions": [
+                            {
+                                "keyName": "model",
+                                "keyValue": "={{ $json.model }}"
+                            },
+                            {
+                                "keyName": "server_ip",
+                                "keyValue": "={{ $('Get ollama servers').item.json.ip }}"
+                            }
+                        ]
+                    },
+                    "columns": {
+                        "mappingMode": "defineBelow",
+                        "value": {
+                            "server": "={{ $('Get ollama servers').item.json.name }}",
+                            "server_ip": "={{ $('Get ollama servers').item.json.ip }}",
+                            "model": "={{ $json.name }}",
+                            "capabilities": "={{ $json.capabilities.join(', ') }}",
+                            "size": "={{ ($json.size/1024/1024/1024).toFixed(1) }}",
+                            "family": "={{ $json.details.family }}",
+                            "cost": "0",
+                            "proxy": false
+                        },
+                        "matchingColumns": [],
+                        "schema": [
+                            {
+                                "id": "server",
+                                "displayName": "server",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "string",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "server_ip",
+                                "displayName": "server_ip",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "string",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "model",
+                                "displayName": "model",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "string",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "capabilities",
+                                "displayName": "capabilities",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "string",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "size",
+                                "displayName": "size",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "string",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "family",
+                                "displayName": "family",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "string",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "cost",
+                                "displayName": "cost",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "string",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "cost_input",
+                                "displayName": "cost_input",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "number",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "cost_output",
+                                "displayName": "cost_output",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "number",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "proxy",
+                                "displayName": "proxy",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "boolean",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "proxy_url",
+                                "displayName": "proxy_url",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "string",
+                                "readOnly": false,
+                                "removed": false
+                            }
+                        ],
+                        "attemptToConvertTypes": false,
+                        "convertFieldsToString": false
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.dataTable",
+                "typeVersion": 1.1,
+                "position": [
+                    1008,
+                    -304
+                ],
+                "id": "8ee32991-bafc-48fd-bafe-30e7aa35468e",
+                "name": "Upsert row(s)"
+            },
+            {
+                "parameters": {
+                    "fieldToSplitOut": "models",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.splitOut",
+                "typeVersion": 1.1,
+                "position": [
+                    768,
+                    -304
+                ],
+                "id": "6fb5591e-6478-4a6b-a9d6-c30efd822b66",
+                "name": "Split Out"
+            },
+            {
+                "parameters": {
+                    "operation": "upsert",
+                    "dataTableId": {
+                        "__rl": true,
+                        "value": "8neLmDUANshIWzJ9",
+                        "mode": "list",
+                        "cachedResultName": "llm model inventory",
+                        "cachedResultUrl": "/projects/dEfW1GXlVF1TxZtT/datatables/8neLmDUANshIWzJ9"
+                    },
+                    "matchType": "allConditions",
+                    "filters": {
+                        "conditions": [
+                            {
+                                "keyName": "model",
+                                "keyValue": "={{ $json.model_name }}"
+                            },
+                            {
+                                "keyName": "server_ip",
+                                "keyValue": "=192.168.2.243:4000"
+                            }
+                        ]
+                    },
+                    "columns": {
+                        "mappingMode": "defineBelow",
+                        "value": {
+                            "server": "=litellm",
+                            "server_ip": "=192.168.2.243:4000",
+                            "model": "={{ $json.model_name }}",
+                            "capabilities": "=",
+                            "size": "=",
+                            "family": "=",
+                            "cost_input": "={{ $json.model_info.input_cost_per_token }}",
+                            "cost_output": "={{ $json.model_info.output_cost_per_token }}",
+                            "proxy": true,
+                            "proxy_url": "={{ $json.litellm_params.api_base }}"
+                        },
+                        "matchingColumns": [],
+                        "schema": [
+                            {
+                                "id": "server",
+                                "displayName": "server",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "string",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "server_ip",
+                                "displayName": "server_ip",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "string",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "model",
+                                "displayName": "model",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "string",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "capabilities",
+                                "displayName": "capabilities",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "string",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "size",
+                                "displayName": "size",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "string",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "family",
+                                "displayName": "family",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "string",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "cost",
+                                "displayName": "cost",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "string",
+                                "readOnly": false,
+                                "removed": true
+                            },
+                            {
+                                "id": "cost_input",
+                                "displayName": "cost_input",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "number",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "cost_output",
+                                "displayName": "cost_output",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "number",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "proxy",
+                                "displayName": "proxy",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "boolean",
+                                "readOnly": false,
+                                "removed": false
+                            },
+                            {
+                                "id": "proxy_url",
+                                "displayName": "proxy_url",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "type": "string",
+                                "readOnly": false,
+                                "removed": false
+                            }
+                        ],
+                        "attemptToConvertTypes": false,
+                        "convertFieldsToString": false
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.dataTable",
+                "typeVersion": 1.1,
+                "position": [
+                    656,
+                    80
+                ],
+                "id": "8e376417-75a4-4fc1-8e5d-4b77becee84d",
+                "name": "Upsert row(s)1"
+            },
+            {
+                "parameters": {
+                    "fieldToSplitOut": "data",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.splitOut",
+                "typeVersion": 1.1,
+                "position": [
+                    464,
+                    80
+                ],
+                "id": "105e8f12-967f-4641-af1e-f01a06d6a291",
+                "name": "Split Out1"
+            },
+            {
+                "parameters": {
+                    "url": "http://192.168.2.243:4000/v1/model/info",
+                    "sendHeaders": true,
+                    "headerParameters": {
+                        "parameters": [
+                            {
+                                "name": "={{ $json.config.litellm.header.title }}",
+                                "value": "={{ $json.config.litellm.header.value }}"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.httpRequest",
+                "typeVersion": 4.5,
+                "position": [
+                    240,
+                    80
+                ],
+                "id": "f41dcec9-a51f-4dbb-8f7a-4f5cc8e1d45c",
+                "name": "Get models from litellm"
+            },
+            {
+                "parameters": {
+                    "operation": "get",
+                    "dataTableId": {
+                        "__rl": true,
+                        "value": "fBCA3UQKnrboshr9",
+                        "mode": "list",
+                        "cachedResultName": "llm systems",
+                        "cachedResultUrl": "/projects/dEfW1GXlVF1TxZtT/datatables/fBCA3UQKnrboshr9"
+                    }
+                },
+                "type": "n8n-nodes-base.dataTable",
+                "typeVersion": 1.1,
+                "position": [
+                    224,
+                    -304
+                ],
+                "id": "a5d7081a-6323-4455-a923-c0f2f51d1635",
+                "name": "Get ollama servers"
+            },
+            {
+                "parameters": {
+                    "url": "={{ $json.ip }}/api/tags ",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.httpRequest",
+                "typeVersion": 4.4,
+                "position": [
+                    544,
+                    -304
+                ],
+                "id": "62973e1a-83f9-40ee-94b3-39714c2572f2",
+                "name": "Get models from ollama"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "1dc18580-508e-4069-be37-31df0c076aac",
+                                "name": "config.litellm.header.title",
+                                "value": "Authorization",
+                                "type": "string"
+                            },
+                            {
+                                "id": "7c756bba-c671-4c39-8f04-2bbbf266e5e5",
+                                "name": "config.litellm.header.value",
+                                "value": "Bearer sk-jjfOQ4J8t9um2r4QpOfOIw",
+                                "type": "string"
+                            },
+                            {
+                                "id": "7da19329-4f5f-4df7-b23f-9753b097b0b3",
+                                "name": "config.litellm.apiUrl",
+                                "value": "http://192.168.2.243:4000",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    -208,
+                    -304
+                ],
+                "id": "1c24e3d6-9fb3-4099-9f61-c25e3ecbbb78",
+                "name": "Start"
+            },
+            {
+                "parameters": {
+                    "method": "POST",
+                    "url": "={{ $('Start').item.json.config.litellm.apiUrl }}/model/new",
+                    "sendHeaders": true,
+                    "headerParameters": {
+                        "parameters": [
+                            {
+                                "name": "={{ $('Start').item.json.config.litellm.header.title }}",
+                                "value": "={{ $('Start').item.json.config.litellm.header.value }}"
+                            }
+                        ]
+                    },
+                    "sendBody": true,
+                    "specifyBody": "json",
+                    "jsonBody": "={{ $json.config.record }}",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.httpRequest",
+                "typeVersion": 4.5,
+                "position": [
+                    1792,
+                    880
+                ],
+                "id": "4b058d9a-fd7a-4d43-8739-5bd56abc2ea2",
+                "name": "Create model in litellm"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "d29c0127-b9a8-432a-b182-dca7a1594383",
+                                "name": "config",
+                                "value": "={{ $('litellm create model input').item.json.config }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "b51abf6d-63f6-48fe-8ce4-c2c1597515fe",
+                                "name": "config.record.model_name",
+                                "value": "={{ $('litellm create model input').item.json.config.model.name }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "70f1cdf2-4860-4c72-bcc1-9b822d901e0f",
+                                "name": "config.record.litellm_params.model",
+                                "value": "={{ $('litellm create model input').item.json.config.model.name }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "8ae1daa2-0399-4a14-aeef-c1f988383a77",
+                                "name": "config.record.litellm_params.drop_params",
+                                "value": true,
+                                "type": "boolean"
+                            },
+                            {
+                                "id": "6a271f29-a3bd-4fe1-be6d-460cbad6c3ef",
+                                "name": "config.record.litellm_params.custom_llm_provider",
+                                "value": "ollama_chat",
+                                "type": "string"
+                            },
+                            {
+                                "id": "f17ffd73-e92d-48fd-9e33-da03a22dc4ff",
+                                "name": "config.record.model_info.mode",
+                                "value": "chat",
+                                "type": "string"
+                            },
+                            {
+                                "id": "3446fdf1-7dcf-42dd-8f5b-70bbb0d6d96a",
+                                "name": "config.record.litellm_params.tags",
+                                "value": "={{ [\"server:\" + $('litellm create model input').item.json.config.model.server.name] }}",
+                                "type": "array"
+                            },
+                            {
+                                "id": "3fc415fe-b646-4fae-a1f1-87e7d556aeac",
+                                "name": "config.record.litellm_params.api_base",
+                                "value": "={{ $('litellm create model input').item.json.config.model.server_ip }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "dc8dd807-aa90-4941-bf90-679e219c3ee6",
+                                "name": "config.record.litellm_params.litellm_credential_name",
+                                "value": "={{ $json.credentials.credential_name }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "2839542c-d97e-4f44-bf01-4914f55e17a5",
+                                "name": "config.record.litellm_params.num_ctx",
+                                "value": "32072",
+                                "type": "number"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    1584,
+                    880
+                ],
+                "id": "44626667-5756-4baa-9237-7166890bf0f6",
+                "name": "model record"
+            },
+            {
+                "parameters": {
+                    "url": "={{ $('Start').item.json.config.litellm.apiUrl }}/credentials",
+                    "sendHeaders": true,
+                    "headerParameters": {
+                        "parameters": [
+                            {
+                                "name": "={{ $('Start').item.json.config.litellm.header.title }}",
+                                "value": "={{ $('Start').item.json.config.litellm.header.value }}"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.httpRequest",
+                "typeVersion": 4.5,
+                "position": [
+                    272,
+                    1056
+                ],
+                "id": "c04208c4-190b-4dea-91f0-88420cb76e97",
+                "name": "Get credentials"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "f7d71d40-ab31-4bfe-af39-4db564d88db5",
+                                "name": "config.model.name",
+                                "value": "={{ $json.model.name }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "d92bb6ab-a5d4-4744-9943-f65cacb3bb70",
+                                "name": "config.model.server_ip",
+                                "value": "={{ $json.server.ip }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "428fcf00-53d0-4df0-b6fe-605c0fb3939a",
+                                "name": "config.model.server.name",
+                                "value": "={{ $json.server.name }}",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "includeOtherFields": true,
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    1120,
+                    784
+                ],
+                "id": "d2a58034-db1b-4f9f-8dcc-a8c1a7ca91d0",
+                "name": "litellm create model input"
+            },
+            {
+                "parameters": {
+                    "content": "## Create missing models in litellm\n",
+                    "height": 80,
+                    "width": 2032
+                },
+                "type": "n8n-nodes-base.stickyNote",
+                "position": [
+                    0,
+                    544
+                ],
+                "typeVersion": 1,
+                "id": "cd705eba-4526-456d-a4db-f6c6a8cc5f87",
+                "name": "Sticky Note"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": []
+                    },
+                    "includeOtherFields": true,
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    16,
+                    800
+                ],
+                "id": "de07d543-c586-43fe-ba76-b2e528b8a9e6",
+                "name": "litellm create model input1"
+            },
+            {
+                "parameters": {
+                    "url": "http://192.168.2.243:4000/v1/model/info",
+                    "sendHeaders": true,
+                    "headerParameters": {
+                        "parameters": [
+                            {
+                                "name": "={{ $json.config.litellm.header.title }}",
+                                "value": "={{ $json.config.litellm.header.value }}"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.httpRequest",
+                "typeVersion": 4.5,
+                "position": [
+                    272,
+                    848
+                ],
+                "id": "a3e21521-bb0d-4a65-a250-95fae77b87bb",
+                "name": "Get models from litellm1"
+            },
+            {
+                "parameters": {
+                    "operation": "get",
+                    "dataTableId": {
+                        "__rl": true,
+                        "value": "8neLmDUANshIWzJ9",
+                        "mode": "list",
+                        "cachedResultName": "llm model inventory",
+                        "cachedResultUrl": "/projects/dEfW1GXlVF1TxZtT/datatables/8neLmDUANshIWzJ9"
+                    },
+                    "filters": {
+                        "conditions": [
+                            {
+                                "keyName": "proxy",
+                                "condition": "isFalse"
+                            }
+                        ]
+                    },
+                    "returnAll": true
+                },
+                "type": "n8n-nodes-base.dataTable",
+                "typeVersion": 1.1,
+                "position": [
+                    272,
+                    704
+                ],
+                "id": "f52531ff-b6cd-4bb3-8053-0e87cd880dba",
+                "name": "Get row(s)"
+            },
+            {
+                "parameters": {
+                    "fieldToSplitOut": "data",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.splitOut",
+                "typeVersion": 1.1,
+                "position": [
+                    496,
+                    864
+                ],
+                "id": "30dcb6c6-5c28-494e-9dbe-6254d3b559c8",
+                "name": "Split Out2"
+            },
+            {
+                "parameters": {
+                    "mode": "combine",
+                    "advanced": true,
+                    "mergeByFields": {
+                        "values": [
+                            {
+                                "field1": "server.ip",
+                                "field2": "server.ip"
+                            },
+                            {
+                                "field1": "model.name",
+                                "field2": "model.name"
+                            }
+                        ]
+                    },
+                    "joinMode": "keepNonMatches",
+                    "outputDataFrom": "input1",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.merge",
+                "typeVersion": 3.3,
+                "position": [
+                    880,
+                    784
+                ],
+                "id": "f28f0a83-65df-4a82-b4c0-76384097a6a1",
+                "name": "Merge"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "3e5a3621-c0c4-404a-a7d5-c347af439ed8",
+                                "name": "server.name",
+                                "value": "={{ $json.server }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "f944063c-a8e0-482e-bbe5-2f1c720d452d",
+                                "name": "server.ip",
+                                "value": "={{ $json.server_ip }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "6d2b72ae-f09d-448c-b887-4086b379134a",
+                                "name": "model.name",
+                                "value": "={{ $json.model }}",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    496,
+                    704
+                ],
+                "id": "ead8f3cc-a006-4d67-9d4c-79dbb94034b9",
+                "name": "DB Models"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "3e5a3621-c0c4-404a-a7d5-c347af439ed8",
+                                "name": "server.name",
+                                "value": "=",
+                                "type": "string"
+                            },
+                            {
+                                "id": "f944063c-a8e0-482e-bbe5-2f1c720d452d",
+                                "name": "server.ip",
+                                "value": "={{ $json.litellm_params.api_base }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "6d2b72ae-f09d-448c-b887-4086b379134a",
+                                "name": "model.name",
+                                "value": "={{ $json.model_name }}",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    672,
+                    864
+                ],
+                "id": "f3cfb446-4932-4ee5-a89a-ad5146e2209e",
+                "name": "LiteLLM models"
+            },
+            {
+                "parameters": {
+                    "url": "http://192.168.2.243:4000/v1/model/info",
+                    "sendHeaders": true,
+                    "headerParameters": {
+                        "parameters": [
+                            {
+                                "name": "={{ $json.config.litellm.header.title }}",
+                                "value": "={{ $json.config.litellm.header.value }}"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.httpRequest",
+                "typeVersion": 4.5,
+                "position": [
+                    32,
+                    1264
+                ],
+                "id": "75e7f176-0124-49a6-b59d-903d15ade500",
+                "name": "Get models from litellm2"
+            },
+            {
+                "parameters": {
+                    "fieldToSplitOut": "data",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.splitOut",
+                "typeVersion": 1.1,
+                "position": [
+                    272,
+                    1264
+                ],
+                "id": "d45529e4-e6f7-47f7-b405-3f5b88e9f77d",
+                "name": "Split Out3"
+            },
+            {
+                "parameters": {
+                    "conditions": {
+                        "options": {
+                            "caseSensitive": true,
+                            "leftValue": "",
+                            "typeValidation": "strict",
+                            "version": 4
+                        },
+                        "conditions": [
+                            {
+                                "id": "07081064-17ec-4279-a52d-997f40b3f456",
+                                "leftValue": "={{ $json.litellm_params?.custom_llm_provider || \"\"}}",
+                                "rightValue": "ollama_chat",
+                                "operator": {
+                                    "type": "string",
+                                    "operation": "contains"
+                                }
+                            }
+                        ],
+                        "combinator": "and"
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.filter",
+                "typeVersion": 2.4,
+                "position": [
+                    496,
+                    1264
+                ],
+                "id": "6463e225-a739-46fa-adb9-89d00f9112d8",
+                "name": "Filter"
+            },
+            {
+                "parameters": {
+                    "content": "## Delete models\n",
+                    "height": 80,
+                    "width": 928
+                },
+                "type": "n8n-nodes-base.stickyNote",
+                "position": [
+                    16,
+                    1168
+                ],
+                "typeVersion": 1,
+                "id": "80f0e904-6710-4aa6-a22d-dfdb093fb274",
+                "name": "Sticky Note1"
+            },
+            {
+                "parameters": {
+                    "content": "## Get models from litellm and put in db",
+                    "height": 80,
+                    "width": 832
+                },
+                "type": "n8n-nodes-base.stickyNote",
+                "position": [
+                    208,
+                    -32
+                ],
+                "typeVersion": 1,
+                "id": "f5d792b8-0cff-4d57-ad87-ed319e394eab",
+                "name": "Sticky Note2"
+            },
+            {
+                "parameters": {
+                    "content": "## Get models from ollama nodes and put in db",
+                    "height": 80,
+                    "width": 832
+                },
+                "type": "n8n-nodes-base.stickyNote",
+                "position": [
+                    192,
+                    -432
+                ],
+                "typeVersion": 1,
+                "id": "3c16b365-054c-4a41-b302-71d38e4b28a1",
+                "name": "Sticky Note3"
+            },
+            {
+                "parameters": {
+                    "method": "POST",
+                    "url": "={{ $('Start').item.json.config.litellm.apiUrl }}/model/delete",
+                    "sendHeaders": true,
+                    "headerParameters": {
+                        "parameters": [
+                            {
+                                "name": "={{ $('Start').item.json.config.litellm.header.title }}",
+                                "value": "={{ $('Start').item.json.config.litellm.header.value }}"
+                            }
+                        ]
+                    },
+                    "sendBody": true,
+                    "bodyParameters": {
+                        "parameters": [
+                            {
+                                "name": "id",
+                                "value": "={{ $json.model_info.id }}"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.httpRequest",
+                "typeVersion": 4.5,
+                "position": [
+                    736,
+                    1264
+                ],
+                "id": "1c1a8928-bfbb-46cd-a4eb-fcfaa4c4051f",
+                "name": "Delete models from litellm3"
+            },
+            {
+                "parameters": {
+                    "mode": "combine",
+                    "advanced": true,
+                    "mergeByFields": {
+                        "values": [
+                            {
+                                "field1": "server.ip",
+                                "field2": "credentials.credential_values.api_base"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.merge",
+                "typeVersion": 3.3,
+                "position": [
+                    1392,
+                    880
+                ],
+                "id": "7c01d0e0-e9e9-4c5c-ad9c-f27109819b62",
+                "name": "Merge1"
+            },
+            {
+                "parameters": {
+                    "fieldToSplitOut": "credentials",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.splitOut",
+                "typeVersion": 1.1,
+                "position": [
+                    512,
+                    1056
+                ],
+                "id": "809a0e6c-d0ef-42ed-bec4-eb90096a3cca",
+                "name": "Split Out4"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "55de5087-fecf-463e-aba7-cef2ef05d113",
+                                "name": "credentials",
+                                "value": "={{ $json }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    688,
+                    1040
+                ],
+                "id": "1a74c04e-aa01-4af7-ba4d-5cec61bf2381",
+                "name": "Edit Fields"
+            },
+            {
+                "parameters": {
+                    "rule": {
+                        "interval": [
+                            {
+                                "field": "hours"
+                            }
+                        ]
+                    }
+                },
+                "type": "n8n-nodes-base.scheduleTrigger",
+                "typeVersion": 1.4,
+                "position": [
+                    -416,
+                    -80
+                ],
+                "id": "04871e74-4210-4bed-838f-f29b31529e04",
+                "name": "Schedule Trigger"
+            }
+        ],
+        "connections": {
+            "When Executed by Another Workflow": {
+                "main": [
+                    [
+                        {
+                            "node": "Start",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Split Out": {
+                "main": [
+                    [
+                        {
+                            "node": "Upsert row(s)",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Split Out1": {
+                "main": [
+                    [
+                        {
+                            "node": "Upsert row(s)1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Get models from litellm": {
+                "main": [
+                    [
+                        {
+                            "node": "Split Out1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Get ollama servers": {
+                "main": [
+                    [
+                        {
+                            "node": "Get models from ollama",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Get models from ollama": {
+                "main": [
+                    [
+                        {
+                            "node": "Split Out",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Start": {
+                "main": [
+                    [
+                        {
+                            "node": "Get ollama servers",
+                            "type": "main",
+                            "index": 0
+                        },
+                        {
+                            "node": "Get models from litellm",
+                            "type": "main",
+                            "index": 0
+                        },
+                        {
+                            "node": "litellm create model input1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "model record": {
+                "main": [
+                    [
+                        {
+                            "node": "Create model in litellm",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Get credentials": {
+                "main": [
+                    [
+                        {
+                            "node": "Split Out4",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "litellm create model input": {
+                "main": [
+                    [
+                        {
+                            "node": "Merge1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "litellm create model input1": {
+                "main": [
+                    [
+                        {
+                            "node": "Get models from litellm1",
+                            "type": "main",
+                            "index": 0
+                        },
+                        {
+                            "node": "Get row(s)",
+                            "type": "main",
+                            "index": 0
+                        },
+                        {
+                            "node": "Get credentials",
+                            "type": "main",
+                            "index": 0
+                        },
+                        {
+                            "node": "Get models from litellm2",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Get row(s)": {
+                "main": [
+                    [
+                        {
+                            "node": "DB Models",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Get models from litellm1": {
+                "main": [
+                    [
+                        {
+                            "node": "Split Out2",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Split Out2": {
+                "main": [
+                    [
+                        {
+                            "node": "LiteLLM models",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "DB Models": {
+                "main": [
+                    [
+                        {
+                            "node": "Merge",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "LiteLLM models": {
+                "main": [
+                    [
+                        {
+                            "node": "Merge",
+                            "type": "main",
+                            "index": 1
+                        }
+                    ]
+                ]
+            },
+            "Merge": {
+                "main": [
+                    [
+                        {
+                            "node": "litellm create model input",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Get models from litellm2": {
+                "main": [
+                    [
+                        {
+                            "node": "Split Out3",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Split Out3": {
+                "main": [
+                    [
+                        {
+                            "node": "Filter",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Filter": {
+                "main": [
+                    []
+                ]
+            },
+            "Split Out4": {
+                "main": [
+                    [
+                        {
+                            "node": "Edit Fields",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Edit Fields": {
+                "main": [
+                    [
+                        {
+                            "node": "Merge1",
+                            "type": "main",
+                            "index": 1
+                        }
+                    ]
+                ]
+            },
+            "Merge1": {
+                "main": [
+                    [
+                        {
+                            "node": "model record",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Schedule Trigger": {
+                "main": [
+                    [
+                        {
+                            "node": "Start",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            }
+        },
+        "nodeGroups": [],
+        "authors": "Admin Account",
+        "name": "Version d6af2f67",
+        "description": "",
+        "autosaved": true,
+        "createdAt": "2026-12-18T16:52:34.966Z",
+        "updatedAt": "2026-12-18T16:52:37.874Z"
+    },
+    "error": "The resource you are requesting could not be found"
+}
