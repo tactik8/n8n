@@ -1,0 +1,1273 @@
+{
+    "id": "sBHd0G1wMrswVomf",
+    "name": "app book chapter summarization v1",
+    "active": true,
+    "activeVersionId": "2cf215ef-3f4d-43d9-adaf-43a10e201436",
+    "createdAt": "2026-12-21T17:57:06.838Z",
+    "updatedAt": "2026-12-21T19:28:10.798Z",
+    "isArchived": false,
+    "versionId": "2cf215ef-3f4d-43d9-adaf-43a10e201436",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "workflowInputs": {
+                    "values": [
+                        {
+                            "name": "text"
+                        },
+                        {
+                            "name": "metadata",
+                            "type": "object"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.3,
+            "position": [
+                -352,
+                -560
+            ],
+            "id": "5bb630d6-4a25-49c2-987e-97937a2b82fa",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "31784879-2a81-49a9-a163-1b6f1341d027",
+                            "name": "action.@type",
+                            "value": "Action",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f8fe532d-0561-48f1-9f0f-0f26e166327e",
+                            "name": "action.@id",
+                            "value": "=https://n8n.tactik8.com/workflow/{{ $workflow.id }}/execution/{{ $execution.id }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "e8d3982e-3c99-4ece-a41e-628a085689e4",
+                            "name": "action.name",
+                            "value": "={{ $workflow.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "91cedf8f-774c-4fb4-a349-9dc33ff24603",
+                            "name": "action.object",
+                            "value": "={{ $json.object }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "00c9e5ea-eb61-4af5-9e78-51da9cc92f4f",
+                            "name": "action.startTime",
+                            "value": "={{ $now }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "0c0692c5-5326-4175-b2a3-28753d95e30f",
+                            "name": "action.endTime",
+                            "value": "",
+                            "type": "string"
+                        },
+                        {
+                            "id": "899b1d28-272f-4cc6-b98a-9cb8da64cf17",
+                            "name": "action.actionStatus",
+                            "value": "ActiveActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "950385b8-08f8-40b0-9895-6189ad2c0ef3",
+                            "name": "action.instrument.@type",
+                            "value": "WebAPI",
+                            "type": "string"
+                        },
+                        {
+                            "id": "28776b11-af12-4ea1-827e-a5adfc747bab",
+                            "name": "action.instrument.@id",
+                            "value": "=https://n9n.tactik8.com/workflow/{{ $workflow.id }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f2ff0d43-23e3-4353-a3b4-4545f359d9de",
+                            "name": "action.instrument.name",
+                            "value": "={{ $workflow.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "6c1f0c83-6d61-46ae-be3a-3e8335390c12",
+                            "name": "action.hasPart",
+                            "value": "={{ [] }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "232e08d4-916b-46be-882a-5e651e84139d",
+                            "name": "config",
+                            "value": "={{ $json.config || {} }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                96,
+                -560
+            ],
+            "id": "c1221277-0b05-40ce-b846-eabf65c1a0ec",
+            "name": "Action"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "885de0ae-478b-47dd-83a7-763d827ca326",
+                            "name": "object",
+                            "value": "={{ $json }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                -128,
+                -560
+            ],
+            "id": "0a00d8c0-78cc-40ba-b58c-6e2fde38de8e",
+            "name": "Params"
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "=Analyze the following excerpt from a book and extract its core content. \n\nProvide a clear, concise summary covering:\n- Main arguments, ideas, or plot events\n- Key characters, concepts, or examples introduced\n- Important takeaways or conclusions\n\nIgnore formatting artifacts, headers, or page numbers. Write in clear bullet points without introductory filler.\n\nExcerpt:\n\"{{ $json.text }}\"\n",
+                "batching": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.chainLlm",
+            "typeVersion": 1.9,
+            "position": [
+                768,
+                -560
+            ],
+            "id": "423d6a26-7a68-4796-9d96-6e4c136c78aa",
+            "name": "Basic LLM Chain"
+        },
+        {
+            "parameters": {
+                "authentication": "openAiApi",
+                "model": {
+                    "__rl": true,
+                    "value": "qwen2.5:3b",
+                    "mode": "list",
+                    "cachedResultName": "qwen2.5:3b"
+                },
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatCustomEndpoint",
+            "typeVersion": 1,
+            "position": [
+                840,
+                -328
+            ],
+            "id": "254487d5-17f1-485a-80ff-3702c4a43e2d",
+            "name": "Custom Endpoint Chat Model1",
+            "credentials": {
+                "openAiApi": {
+                    "id": "lAyZ38O5IXUQrE7d",
+                    "name": "litellm"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "fieldsToAggregate": {
+                    "fieldToAggregate": [
+                        {
+                            "fieldToAggregate": "record.chapterNotes"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.aggregate",
+            "typeVersion": 1,
+            "position": [
+                1344,
+                -560
+            ],
+            "id": "4546cd17-14a4-420b-84e6-99fc182a9c3b",
+            "name": "Aggregate"
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "=You are summarizing a single chapter from a book using sequential notes extracted from its sections.\n\nChapter: \"{{ $json.metadata?.name || \"\" }}\"\n\nSynthesize the notes below into a clean, cohesive chapter summary using this exact Markdown format:\n\n### {{ $json.metadata?.name || \"\" }}\n**Summary:** Write 1 concise paragraph (4–6 sentences) capturing the main events, ideas, or arguments that take place in this chapter in chronological order.\n\n**Key Points:**\n- Bullet point 1 (most important takeaway, turning point, or concept)\n- Bullet point 2\n- Bullet point 3\n\nRules:\n- Eliminate duplicate points from overlapping notes.\n- Do not include conversational filler, intros, or outros.\n- Stick strictly to what happens in this chapter.\n\nChapter Notes:\n\"{{ $json.object.chapterNotes }}\"\n",
+                "batching": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.chainLlm",
+            "typeVersion": 1.9,
+            "position": [
+                1792,
+                -560
+            ],
+            "id": "cac908f1-709c-4377-9057-b4888d02d912",
+            "name": "Basic LLM Chain1"
+        },
+        {
+            "parameters": {
+                "authentication": "openAiApi",
+                "model": {
+                    "__rl": true,
+                    "value": "qwen2.5:3b",
+                    "mode": "list",
+                    "cachedResultName": "qwen2.5:3b"
+                },
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatCustomEndpoint",
+            "typeVersion": 1,
+            "position": [
+                1864,
+                -328
+            ],
+            "id": "f701d1d4-b21e-4628-bf99-0f6c547cd20a",
+            "name": "Custom Endpoint Chat Model2",
+            "credentials": {
+                "openAiApi": {
+                    "id": "lAyZ38O5IXUQrE7d",
+                    "name": "litellm"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "\nfunction chunkText(text, metadata){\n\n\n  let fullText = text ||  '';\n   \n  \n  const chunkSize = 4000; // 4,000 chars works well for both Map-Reduce and Vector Embeddings\n  const overlap = 400;\n  const items = [];\n  \n  let index = 0;\n  let chunkNumber = 0;\n  \n  while (index < fullText.length) {\n    const chunk = fullText.slice(index, index + chunkSize);\n    items.push(\n       {\n        text: chunk || \"\",\n        metadata: metadata || {},\n        chunkNumber: chunkNumber\n\n      \n    });\n    index += (chunkSize - overlap);\n    chunkNumber++;\n  }\n  \n  return items;\n\n  \n}\n\n\n\nfor (const item of $input.all()) {\n  item.json.config = item.json?.config || {}\n  item.json.config.chunks = chunkText(item.json.action.object.text, item.json.action.object.metadata)\n}\n\nreturn $input.all();"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                320,
+                -560
+            ],
+            "id": "20d07169-ee69-4d40-8dd7-f0c9d2871f09",
+            "name": "Code in JavaScript"
+        },
+        {
+            "parameters": {
+                "fieldToSplitOut": "config.chunks",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.splitOut",
+            "typeVersion": 1.1,
+            "position": [
+                544,
+                -560
+            ],
+            "id": "3e36aaa5-ff17-4db4-a275-e4c295406c80",
+            "name": "Split Out"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "24a03cc4-375a-4a94-8d77-2f8b2e27493d",
+                            "name": "object",
+                            "value": "={{ $('Params').item.json.object }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "0c1ea297-16d4-4823-9abe-106325c676ca",
+                            "name": "object.abstract",
+                            "value": "={{ $json.text }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                2144,
+                -560
+            ],
+            "id": "8c7e568c-ade9-4791-98a9-a491a7f31d26",
+            "name": "Edit Fields"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "b4a24a53-4524-43f5-a336-30a0ca856354",
+                            "name": "record",
+                            "value": "={{ $('Split Out').item.json }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "f78fa08a-c958-4653-9b9b-7749ee325604",
+                            "name": "record.chapterNotes",
+                            "value": "={{  $json.text }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1120,
+                -560
+            ],
+            "id": "75dd5b9b-ab01-4ffa-b395-369d5c0bbf7e",
+            "name": "Edit Fields1"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "a9da8b03-89b3-4a04-a862-6294d67eb15c",
+                            "name": "object",
+                            "value": "={{ $('Action').item.json.action.object }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "17da128e-4358-4779-9f8d-48df36102e06",
+                            "name": "object.chapterNotes",
+                            "value": "={{ $json.chapterNotes.join('\\n') }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1568,
+                -560
+            ],
+            "id": "36725361-5787-48a7-9b28-5abc053cea19",
+            "name": "Edit Fields2"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "7cf8f86d-be31-4001-887c-ecb2b91e5c6a",
+                            "name": "action",
+                            "value": "={{ $('Action').item.json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "b6cbd49b-94ac-4704-9676-9ef7687627fb",
+                            "name": "action.result",
+                            "value": "={{ $json.object }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {
+                    "ignoreConversionErrors": true
+                }
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                2368,
+                -560
+            ],
+            "id": "c6a4d1da-e2d1-4106-8eaf-70362c08cfce",
+            "name": "Format"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "a796e775-2bdb-4895-9049-8ca4b4866a16",
+                            "name": "action",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "d753e148-e9bb-4d54-8440-2dfd302da08e",
+                            "name": "action.endTime",
+                            "value": "={{ $now }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "04fe1c9d-0038-48a7-9fff-2fe800ec9fc9",
+                            "name": "action.actionStatus",
+                            "value": "CompletedActionStatus",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                2592,
+                -560
+            ],
+            "id": "25a0fd29-c865-4f25-a727-1219cc49d50f",
+            "name": "Action Close"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "2799b96a-ecdc-49c8-ab49-d5fe257365d6",
+                            "name": "output",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                2816,
+                -560
+            ],
+            "id": "6b535b8e-dca3-4a1b-aab2-eb92e1834df2",
+            "name": "Output"
+        }
+    ],
+    "connections": {
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Params",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action": {
+            "main": [
+                [
+                    {
+                        "node": "Code in JavaScript",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Params": {
+            "main": [
+                [
+                    {
+                        "node": "Action",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Custom Endpoint Chat Model1": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "Basic LLM Chain",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Basic LLM Chain": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Custom Endpoint Chat Model2": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "Basic LLM Chain1",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Aggregate": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields2",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Code in JavaScript": {
+            "main": [
+                [
+                    {
+                        "node": "Split Out",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Split Out": {
+            "main": [
+                [
+                    {
+                        "node": "Basic LLM Chain",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Basic LLM Chain1": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields1": {
+            "main": [
+                [
+                    {
+                        "node": "Aggregate",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields2": {
+            "main": [
+                [
+                    {
+                        "node": "Basic LLM Chain1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Format": {
+            "main": [
+                [
+                    {
+                        "node": "Action Close",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action Close": {
+            "main": [
+                [
+                    {
+                        "node": "Output",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields": {
+            "main": [
+                [
+                    {
+                        "node": "Format",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate",
+        "availableInMCP": true
+    },
+    "staticData": null,
+    "pinData": {
+        "When Executed by Another Workflow": [
+            {
+                "json": {
+                    "metadata": {
+                        "title": "Happy Endings Dungeon"
+                    },
+                    "text": "1\n\n\nIT’S HARD TO BE A HERO\n\n \n\nAlfie couldn’t get the blood out. It had stained the shoulders and front of his\ngray tunic almost black. It clung to his scalp no matter how many times he\ndunked his head in the bucket. His sandy blond hair had dark red roots from the\ndried filth. He sputtered water and tossed the bucket aside.\n\nThe big shepherd stared at Alfie and folded his arms across his chest. He was\nstanding next to the two bloodstained sacks containing what remained of his\nmissing sheep.\n\n“Almost done,” said Alfie, pulling off his tunic and wringing out the pink\nliquid.\n\n“Your money is here. Eight silvers is all you get.” The shepherd spit, turned,\nand walked back to his dusty farmhouse. The small cloth sack remained atop one\nof the fence posts.\n\nAlfie knew there was no point bickering with the farmer over the payment even\nthough it was only a fraction of what he had been offered. He had only managed\nto collect the shredded remains of the shepherd’s flock and had not tracked or\nkilled any of the culprits. He’d seen the tracks, sure, but it had been goblins\nand not wolves that had killed the sheep. Alfie was not fool enough to go\nventuring into a goblin cave alone.\n\nHe didn’t want to be murdered by a clan of goblins. He was also pretty sure the\nshepherd could murder him. The man was a lot bigger than Alfie and looked like\nhe knew how to use a pitchfork for more than stacking hay.\n\nThat left Alfie with eight lousy silvers, a ruined tunic, and a scalp that was\nalready starting to itch again as the blood dried under the summer sun. Alfie\nfinished wringing out his tunic and pulled it on over his head. Eight silvers.\nEnough for a hot meal and a few ales. Not a new sword of Anglish steel. Not even\na shield. Definitely not the entry fee he needed to join the Sellsword’s\nBrotherhood.\n\n“There’ll be more jobs,” muttered Alfie. “More chances to become a hero.”\n\nHe tossed the sack of silvers into the air and caught it. He began to whistle as\nhe set off down the path from the hills towards a place where he could spend his\ncoins. The south country of Orleans was hot and arid this time of year. Just\nwhat he needed to dry his tunic and hair.\n\nAlfie’s long arms swung as he walked. He had a slouching posture and he was tall\nand skinny, which made his gait look like a weary man about to collapse with\neach step. The sisters at the orphanage had tried to break him of his bad\nposture but they’d only taught him to tolerate beatings. He made his way down\nfrom the hills and along the cobbled coastal road from the cliffs that\noverlooked the blue Harrow Sea to the sunbaked port town of Charreaux.\n\nThe sight of the old town filled his heart with joy. It was a bustling fishing\nport and the last stop for many travelers departing Orleans for the continent.\nSleek passenger caravels were docked alongside countless fishing sloops. The\nmasts of heavy galleons loaded with fish and other trade goods swayed in the\nchurn of the sea, as tall as church steeples. Their bells promised adventure\nrather than solemn prayer.\n\nThere, visible from the last turn, was the Duke of Arles. That tavern that\nsmelled of Ismarthan pipe weed and plum brandy and rich oxtail stew. Where she\nwas waiting for Alfie.\n\nJulia, with her skirts swishing on those broad hips. That heart-shaped face and\nthose brown eyes with long lashes. And those breasts. Straining at her bodice.\nFreckled in the summer. Oh, to hold her in his arms. To peel open her bodice and\nbury his face in those perfumed pillows.\n\n“Soon,” he swore. “I’ll take her to supper. Get a fine room somewhere. Take her\naway from that life of being a wench in a tavern full of sailors. I’ll buy her\nnice things and show her what a man I can be.”\n\nAlfie’s attention was so focused on that faded red-and-white awning and that old\nsandy brick building ahead of him that he did not notice the mercenaries until\nhe was among them.\n\n“Look at this one,” growled one of the four men, pushing out of the shade where\nhe’d been lounging against a building. “Face of an angel, ‘e ‘as.”\n\n“Scarecrow, they call ‘im, but ‘e couldn’t scare away a pigeon.”\n\n“What’re you whistlin’ about, Scarecrow?” shouted the leader of the grizzled\nmercenaries as they lurched drunkenly into Alfie’s path. The man was muscular,\nwith dark hair on his arms and a thicket of curly, sweaty black hair on his\nhead. He pushed Alfie’s chest. “Had your first bloodin’, didja? Look at ‘im,\nboys.”\n\n“Aw, he must’ve stuck his head up a maiden’s cunt,” barked another, grabbing\nAlfie’s stained shirt in his fingers. “Caw, he stinks too. Like sheep.”\n\n“He fucked a virgin sheep,” laughed another.\n\n“Alright, alright, I’m just getting on my way, fellas,” said Alfie, a hint of\nfear intruding on his good mood.\n\nHe’d run into these men before. He’d made the mistake of telling them he was\ntrying to join the Sellsword’s Brotherhood. They’d been drummed out of some\nmercenary unit and had a low opinion of the Brotherhood. They were freelancers,\nlike Alfie. They’d pretended to be his friend, but in a threatening way that\nmeant shoving him and spilling his drink. Making him buy rounds and teasing him\nabout his lack of luck with women. He’d been roughed up a little that night.\n\nThey were even drunker today. Their eyes red and puffy and their words slurred\nwith foreign accents.\n\nAlfie started to push past the leader, but the man grabbed his shoulder and\nhauled him back. They surrounded him. They were bigger and much bulkier than\nAlfie in their rust-streaked mail and worn leathers.\n\n“Scarecrow, ain’t you the one with the big eyes for… what was ‘er name?”\n\n“Jooooolia,” laughed one of the mercenaries.\n\n“Julia! That’s right! Ohhh, she’s a sweet one, Scarecrow. Nice fat tits. A good\nass to sit on yer face. Oh, I’ve ‘ad ‘er before. How about you lads?”\n\nThe others agreed they’d all had a turn with Julia.\n\n“Just toss a coin or grab her arse just right and she’ll be down on her knees,\nready to suck you dry. Drain ten men in a row, I’d wager. Why just last—”\n\n“Don’t talk about her like that!”\n\nAlfie punched the mercenary in the mouth. It was a good hit that Alfie felt hard\nin his fingers. It rocked the big mercenary back on his heels and sent a trickle\nof blood down his chin from his lower lip. The mercenaries all stopped laughing.\n\nAnd grabbed Alfie.\n\n“Hold ‘im! I’m going to beat the guts out of ‘im!” shouted the leader, wiping\nthe blood from his lip.\n\nThey threw Alfie to the ground and the leader fell upon him with his knees and\nbegan punching. Alfie managed to get his arms up and shield his face from the\nworst of it but that only exposed his chest and abdomen to their punches. The\nothers crowded around, getting in kicks with the steel toes of their boots.\n\nThey’d beaten him, but they weren’t letting up. Passersby and sailors at the\nnearby docks stopped and began to stare.\n\n“You stupid skinny bastard! You worthless worm!” The leader kept heaving punches\ninto Alfie’s chest, stomach, and sides.\n\nJust as Alfie was sure he was about to pass out from the pain of the beating, a\nsharp whistle blew.\n\nA hulking man in a blue and gold tabard and full armored plate appeared as if\nsent from the heavens. He grabbed the mercenary leader by his chain shirt and\npulled him from atop Alfie, threw him several paces across the road, and sent\nhim skidding across the docks and into the water. The mercenaries turned on the\nnewcomer and started to reach for their weapons.\n\n“That,” said the man, his voice booming with authority, “will be the last\nmistake you make.”\n\nHe put his hand on the pommel of his sword. The mercenaries raised their hands\nin acquiescence and backed away from Alfie and the armored man.\n\n“W-who are you?” asked Alfie.\n\n“Gustav Schneider,” said the man, grabbing Alfie under his arms and lifting him\nto his feet. “Are you hurt badly, boy? Can you walk?”\n\n“Not a boy,” said Alfie with a wince.\n\n“Ah, you’ll be alright,” chuckled Schneider.\n\n“I’ve fought tougher,” said Alfie, which was true. He had lost fights to tougher\nmen than those mercenaries.\n\nAlfie got a second look at the armored man. Schneider had a wide, plain face\nwith a lantern jaw and a balding head of reddish-brown hair. His armor was free\nof rust, his sword was finely made, and his blue tabard was a rich, royal blue\nwith a large golden fleur-de-lys design on the front.\n\nAlfie was about to ask the man if he was a knight when he happened to notice a\nlitter carriage across the road being held up by four bearers in blue uniforms.\nThe curtain was parted on the litter and a young woman was peering out directly\nat Alfie.\n\n“Bring him here, Gustav,” said the woman, her voice soft and delicate. “I should\nlike to meet him.”\n\n“Yes, Your Highness,” said the armored man. He took hold of Alfie by the scruff\nof his neck and marched him across the street. He pushed Alfie towards the\ncarriage. “Bow your head, boy. That’s Princess Josephine.”\n\nAlfie tried to bow his head, but he couldn’t. It meant averting his gaze from\nthe most beautiful thing he had ever seen. Her. Princess Josephine Antoinette\nDamartin. He has seen her portrait before. But she was more finely made than any\npainting. More beautiful than the sunrise off the cliffs of Charreaux. Her big,\ninnocent blue eyes sparkled. Her face had never known pox or starvation. Her\nlips formed a pale pink bow that curved into a smile. Her long, strawberry blond\nhair was done up in curls and tied with ribbons of royal blue to match her\ndress.\n\nHe'd never really understood any difference between peasants and royalty except\ncoin until he saw her. Like an angel. Like a sunbeam.\n\n“Are you alright, young man?” she asked, though she seemed younger than Alfie.\n\n“Um, yes, I’m alright,” he said. “I’m used to gettin’ kicked around. Saved from\nthe worst of it by that man of yours.”\n\n“Gustav is my protector,” said the princess. She reached out a hand in\nfriendship to Aflie. He took it and kissed her fingers. Those blue eyes widened\nin shock. Gustav growled with anger and pulled Alfie back a step.\n\n“You’ve got blood on her hand,” said Gustav.\n\nThe princess took out a handkerchief and wiped her fingers clean.\n\n“Do not worry,” she said. “What is your name?”\n\n“Alfie, I mean Alfred Donadieu, miss. Your Highness.” He tried to bow but was\nheld back by Gustav’s hand on his tunic.\n\n“He’s an orphan, Your Highness. Given to God. They give them all that last\nname.”\n\n“Then God be with you, Alfred,” said the princess. “And try to avoid fights you\ncannot win. I will not always be there to save you.”\n\nShe winked at him and sat back in the litter, drawing the curtain and releasing\nAlfie from the hypnotic hold of her beauty. Gustav pushed Alfie a few steps back\nand the litter began to move again. It was heading for one of the carracks. A\nlong white ship with a thin blue stripe and a thin gold stripe as its livery.\nThe royal fleur-de-lys banner of House Damartin of Orleans flew from its gaff.\n\nThe street was quiet after the princess and her entourage had passed. Alfie\ncould hear the vegetable sellers and men from the fish market murmuring about\nwhat had just transpired. \n\nFor a few seconds, ordinary Aflie had been elevated to something special. He\nliked the feeling. He felt kissed by the radiance of the princess. He set off\nagain for his original destination, ignoring his bruised ribs and the glowering\nmercenaries as they pulled their leader from the harbor.\n\n"
+                }
+            }
+        ]
+    },
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "sBHd0G1wMrswVomf",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-21T17:57:06.838Z",
+            "updatedAt": "2026-12-21T17:57:06.838Z"
+        }
+    ],
+    "activeVersion": {
+        "versionId": "2cf215ef-3f4d-43d9-adaf-43a10e201436",
+        "workflowId": "sBHd0G1wMrswVomf",
+        "nodes": [
+            {
+                "parameters": {
+                    "workflowInputs": {
+                        "values": [
+                            {
+                                "name": "text"
+                            },
+                            {
+                                "name": "metadata",
+                                "type": "object"
+                            }
+                        ]
+                    }
+                },
+                "type": "n8n-nodes-base.executeWorkflowTrigger",
+                "typeVersion": 1.3,
+                "position": [
+                    -352,
+                    -560
+                ],
+                "id": "5bb630d6-4a25-49c2-987e-97937a2b82fa",
+                "name": "When Executed by Another Workflow"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "31784879-2a81-49a9-a163-1b6f1341d027",
+                                "name": "action.@type",
+                                "value": "Action",
+                                "type": "string"
+                            },
+                            {
+                                "id": "f8fe532d-0561-48f1-9f0f-0f26e166327e",
+                                "name": "action.@id",
+                                "value": "=https://n8n.tactik8.com/workflow/{{ $workflow.id }}/execution/{{ $execution.id }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "e8d3982e-3c99-4ece-a41e-628a085689e4",
+                                "name": "action.name",
+                                "value": "={{ $workflow.name }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "91cedf8f-774c-4fb4-a349-9dc33ff24603",
+                                "name": "action.object",
+                                "value": "={{ $json.object }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "00c9e5ea-eb61-4af5-9e78-51da9cc92f4f",
+                                "name": "action.startTime",
+                                "value": "={{ $now }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "0c0692c5-5326-4175-b2a3-28753d95e30f",
+                                "name": "action.endTime",
+                                "value": "",
+                                "type": "string"
+                            },
+                            {
+                                "id": "899b1d28-272f-4cc6-b98a-9cb8da64cf17",
+                                "name": "action.actionStatus",
+                                "value": "ActiveActionStatus",
+                                "type": "string"
+                            },
+                            {
+                                "id": "950385b8-08f8-40b0-9895-6189ad2c0ef3",
+                                "name": "action.instrument.@type",
+                                "value": "WebAPI",
+                                "type": "string"
+                            },
+                            {
+                                "id": "28776b11-af12-4ea1-827e-a5adfc747bab",
+                                "name": "action.instrument.@id",
+                                "value": "=https://n9n.tactik8.com/workflow/{{ $workflow.id }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "f2ff0d43-23e3-4353-a3b4-4545f359d9de",
+                                "name": "action.instrument.name",
+                                "value": "={{ $workflow.name }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "6c1f0c83-6d61-46ae-be3a-3e8335390c12",
+                                "name": "action.hasPart",
+                                "value": "={{ [] }}",
+                                "type": "array"
+                            },
+                            {
+                                "id": "232e08d4-916b-46be-882a-5e651e84139d",
+                                "name": "config",
+                                "value": "={{ $json.config || {} }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    96,
+                    -560
+                ],
+                "id": "c1221277-0b05-40ce-b846-eabf65c1a0ec",
+                "name": "Action"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "885de0ae-478b-47dd-83a7-763d827ca326",
+                                "name": "object",
+                                "value": "={{ $json }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    -128,
+                    -560
+                ],
+                "id": "0a00d8c0-78cc-40ba-b58c-6e2fde38de8e",
+                "name": "Params"
+            },
+            {
+                "parameters": {
+                    "promptType": "define",
+                    "text": "=Analyze the following excerpt from a book and extract its core content. \n\nProvide a clear, concise summary covering:\n- Main arguments, ideas, or plot events\n- Key characters, concepts, or examples introduced\n- Important takeaways or conclusions\n\nIgnore formatting artifacts, headers, or page numbers. Write in clear bullet points without introductory filler.\n\nExcerpt:\n\"{{ $json.text }}\"\n",
+                    "batching": {}
+                },
+                "type": "@n8n/n8n-nodes-langchain.chainLlm",
+                "typeVersion": 1.9,
+                "position": [
+                    768,
+                    -560
+                ],
+                "id": "423d6a26-7a68-4796-9d96-6e4c136c78aa",
+                "name": "Basic LLM Chain"
+            },
+            {
+                "parameters": {
+                    "authentication": "openAiApi",
+                    "model": {
+                        "__rl": true,
+                        "value": "qwen2.5:3b",
+                        "mode": "list",
+                        "cachedResultName": "qwen2.5:3b"
+                    },
+                    "options": {}
+                },
+                "type": "@n8n/n8n-nodes-langchain.lmChatCustomEndpoint",
+                "typeVersion": 1,
+                "position": [
+                    840,
+                    -328
+                ],
+                "id": "254487d5-17f1-485a-80ff-3702c4a43e2d",
+                "name": "Custom Endpoint Chat Model1",
+                "credentials": {
+                    "openAiApi": {
+                        "id": "lAyZ38O5IXUQrE7d",
+                        "name": "litellm"
+                    }
+                }
+            },
+            {
+                "parameters": {
+                    "fieldsToAggregate": {
+                        "fieldToAggregate": [
+                            {
+                                "fieldToAggregate": "record.chapterNotes"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.aggregate",
+                "typeVersion": 1,
+                "position": [
+                    1344,
+                    -560
+                ],
+                "id": "4546cd17-14a4-420b-84e6-99fc182a9c3b",
+                "name": "Aggregate"
+            },
+            {
+                "parameters": {
+                    "promptType": "define",
+                    "text": "=You are summarizing a single chapter from a book using sequential notes extracted from its sections.\n\nChapter: \"{{ $json.metadata?.name || \"\" }}\"\n\nSynthesize the notes below into a clean, cohesive chapter summary using this exact Markdown format:\n\n### {{ $json.metadata?.name || \"\" }}\n**Summary:** Write 1 concise paragraph (4–6 sentences) capturing the main events, ideas, or arguments that take place in this chapter in chronological order.\n\n**Key Points:**\n- Bullet point 1 (most important takeaway, turning point, or concept)\n- Bullet point 2\n- Bullet point 3\n\nRules:\n- Eliminate duplicate points from overlapping notes.\n- Do not include conversational filler, intros, or outros.\n- Stick strictly to what happens in this chapter.\n\nChapter Notes:\n\"{{ $json.object.chapterNotes }}\"\n",
+                    "batching": {}
+                },
+                "type": "@n8n/n8n-nodes-langchain.chainLlm",
+                "typeVersion": 1.9,
+                "position": [
+                    1792,
+                    -560
+                ],
+                "id": "cac908f1-709c-4377-9057-b4888d02d912",
+                "name": "Basic LLM Chain1"
+            },
+            {
+                "parameters": {
+                    "authentication": "openAiApi",
+                    "model": {
+                        "__rl": true,
+                        "value": "qwen2.5:3b",
+                        "mode": "list",
+                        "cachedResultName": "qwen2.5:3b"
+                    },
+                    "options": {}
+                },
+                "type": "@n8n/n8n-nodes-langchain.lmChatCustomEndpoint",
+                "typeVersion": 1,
+                "position": [
+                    1864,
+                    -328
+                ],
+                "id": "f701d1d4-b21e-4628-bf99-0f6c547cd20a",
+                "name": "Custom Endpoint Chat Model2",
+                "credentials": {
+                    "openAiApi": {
+                        "id": "lAyZ38O5IXUQrE7d",
+                        "name": "litellm"
+                    }
+                }
+            },
+            {
+                "parameters": {
+                    "jsCode": "\nfunction chunkText(text, metadata){\n\n\n  let fullText = text ||  '';\n   \n  \n  const chunkSize = 4000; // 4,000 chars works well for both Map-Reduce and Vector Embeddings\n  const overlap = 400;\n  const items = [];\n  \n  let index = 0;\n  let chunkNumber = 0;\n  \n  while (index < fullText.length) {\n    const chunk = fullText.slice(index, index + chunkSize);\n    items.push(\n       {\n        text: chunk || \"\",\n        metadata: metadata || {},\n        chunkNumber: chunkNumber\n\n      \n    });\n    index += (chunkSize - overlap);\n    chunkNumber++;\n  }\n  \n  return items;\n\n  \n}\n\n\n\nfor (const item of $input.all()) {\n  item.json.config = item.json?.config || {}\n  item.json.config.chunks = chunkText(item.json.action.object.text, item.json.action.object.metadata)\n}\n\nreturn $input.all();"
+                },
+                "type": "n8n-nodes-base.code",
+                "typeVersion": 2,
+                "position": [
+                    320,
+                    -560
+                ],
+                "id": "20d07169-ee69-4d40-8dd7-f0c9d2871f09",
+                "name": "Code in JavaScript"
+            },
+            {
+                "parameters": {
+                    "fieldToSplitOut": "config.chunks",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.splitOut",
+                "typeVersion": 1.1,
+                "position": [
+                    544,
+                    -560
+                ],
+                "id": "3e36aaa5-ff17-4db4-a275-e4c295406c80",
+                "name": "Split Out"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "24a03cc4-375a-4a94-8d77-2f8b2e27493d",
+                                "name": "object",
+                                "value": "={{ $('Params').item.json.object }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "0c1ea297-16d4-4823-9abe-106325c676ca",
+                                "name": "object.abstract",
+                                "value": "={{ $json.text }}",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    2144,
+                    -560
+                ],
+                "id": "8c7e568c-ade9-4791-98a9-a491a7f31d26",
+                "name": "Edit Fields"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "b4a24a53-4524-43f5-a336-30a0ca856354",
+                                "name": "record",
+                                "value": "={{ $('Split Out').item.json }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "f78fa08a-c958-4653-9b9b-7749ee325604",
+                                "name": "record.chapterNotes",
+                                "value": "={{  $json.text }}",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    1120,
+                    -560
+                ],
+                "id": "75dd5b9b-ab01-4ffa-b395-369d5c0bbf7e",
+                "name": "Edit Fields1"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "a9da8b03-89b3-4a04-a862-6294d67eb15c",
+                                "name": "object",
+                                "value": "={{ $('Action').item.json.action.object }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "17da128e-4358-4779-9f8d-48df36102e06",
+                                "name": "object.chapterNotes",
+                                "value": "={{ $json.chapterNotes.join('\\n') }}",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    1568,
+                    -560
+                ],
+                "id": "36725361-5787-48a7-9b28-5abc053cea19",
+                "name": "Edit Fields2"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "7cf8f86d-be31-4001-887c-ecb2b91e5c6a",
+                                "name": "action",
+                                "value": "={{ $('Action').item.json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "b6cbd49b-94ac-4704-9676-9ef7687627fb",
+                                "name": "action.result",
+                                "value": "={{ $json.object }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {
+                        "ignoreConversionErrors": true
+                    }
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    2368,
+                    -560
+                ],
+                "id": "c6a4d1da-e2d1-4106-8eaf-70362c08cfce",
+                "name": "Format"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "a796e775-2bdb-4895-9049-8ca4b4866a16",
+                                "name": "action",
+                                "value": "={{ $json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "d753e148-e9bb-4d54-8440-2dfd302da08e",
+                                "name": "action.endTime",
+                                "value": "={{ $now }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "04fe1c9d-0038-48a7-9fff-2fe800ec9fc9",
+                                "name": "action.actionStatus",
+                                "value": "CompletedActionStatus",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    2592,
+                    -560
+                ],
+                "id": "25a0fd29-c865-4f25-a727-1219cc49d50f",
+                "name": "Action Close"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "2799b96a-ecdc-49c8-ab49-d5fe257365d6",
+                                "name": "output",
+                                "value": "={{ $json.action }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    2816,
+                    -560
+                ],
+                "id": "6b535b8e-dca3-4a1b-aab2-eb92e1834df2",
+                "name": "Output"
+            }
+        ],
+        "connections": {
+            "When Executed by Another Workflow": {
+                "main": [
+                    [
+                        {
+                            "node": "Params",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Action": {
+                "main": [
+                    [
+                        {
+                            "node": "Code in JavaScript",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Params": {
+                "main": [
+                    [
+                        {
+                            "node": "Action",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Custom Endpoint Chat Model1": {
+                "ai_languageModel": [
+                    [
+                        {
+                            "node": "Basic LLM Chain",
+                            "type": "ai_languageModel",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Basic LLM Chain": {
+                "main": [
+                    [
+                        {
+                            "node": "Edit Fields1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Custom Endpoint Chat Model2": {
+                "ai_languageModel": [
+                    [
+                        {
+                            "node": "Basic LLM Chain1",
+                            "type": "ai_languageModel",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Aggregate": {
+                "main": [
+                    [
+                        {
+                            "node": "Edit Fields2",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Code in JavaScript": {
+                "main": [
+                    [
+                        {
+                            "node": "Split Out",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Split Out": {
+                "main": [
+                    [
+                        {
+                            "node": "Basic LLM Chain",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Basic LLM Chain1": {
+                "main": [
+                    [
+                        {
+                            "node": "Edit Fields",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Edit Fields1": {
+                "main": [
+                    [
+                        {
+                            "node": "Aggregate",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Edit Fields2": {
+                "main": [
+                    [
+                        {
+                            "node": "Basic LLM Chain1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Format": {
+                "main": [
+                    [
+                        {
+                            "node": "Action Close",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Action Close": {
+                "main": [
+                    [
+                        {
+                            "node": "Output",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Edit Fields": {
+                "main": [
+                    [
+                        {
+                            "node": "Format",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            }
+        },
+        "nodeGroups": [],
+        "authors": "Admin Account",
+        "name": "Version 2cf215ef",
+        "description": "",
+        "autosaved": true,
+        "createdAt": "2026-12-21T19:28:10.799Z",
+        "updatedAt": "2026-12-21T19:28:12.948Z"
+    },
+    "error": "The resource you are requesting could not be found"
+}
