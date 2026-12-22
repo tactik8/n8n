@@ -1,0 +1,1722 @@
+{
+    "id": "6EB9s6EV2amwavwO",
+    "name": "epub to text V1",
+    "active": true,
+    "activeVersionId": "971fb7ec-d2dd-417e-8eee-b6b4054d4f95",
+    "createdAt": "2026-12-21T15:13:41.373Z",
+    "updatedAt": "2026-12-21T19:30:23.087Z",
+    "isArchived": false,
+    "versionId": "971fb7ec-d2dd-417e-8eee-b6b4054d4f95",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "workflowInputs": {
+                    "values": [
+                        {
+                            "name": "url"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.3,
+            "position": [
+                -624,
+                -528
+            ],
+            "id": "2167151c-af82-494f-b22d-8976700357d7",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "operation": "text",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.extractFromFile",
+            "typeVersion": 1.2,
+            "position": [
+                944,
+                -432
+            ],
+            "id": "0b20d2e0-5894-48d4-a7b6-6f7197228105",
+            "name": "Extract from File"
+        },
+        {
+            "parameters": {
+                "operation": "extractHtmlContent",
+                "extractionValues": {
+                    "values": [
+                        {
+                            "key": "text",
+                            "cssSelector": "body"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.html",
+            "typeVersion": 1.3,
+            "position": [
+                1168,
+                -432
+            ],
+            "id": "c5c1217a-605a-406d-907e-b862ccc8a1ca",
+            "name": "HTML"
+        },
+        {
+            "parameters": {
+                "url": "={{ $json.action.object.url }}",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                48,
+                -528
+            ],
+            "id": "6c35f84a-984d-4a0d-b95b-88e95fd2ee75",
+            "name": "Get file"
+        },
+        {
+            "parameters": {
+                "mode": "runOnceForEachItem",
+                "jsCode": "const item = $input.item;\n\nif (item.binary && item.binary.data) {\n  item.binary.data.fileExtension = 'zip';\n  item.binary.data.mimeType = 'application/zip';\n  if (item.binary.data.fileName) {\n    item.binary.data.fileName = item.binary.data.fileName.replace(/\\.epub$/i, '.zip');\n  }\n}\n\nreturn item;"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                272,
+                -528
+            ],
+            "id": "8f5e0fa6-850f-4386-9fdc-ad212da38637",
+            "name": "Change extension to zip"
+        },
+        {
+            "parameters": {},
+            "type": "n8n-nodes-base.compression",
+            "typeVersion": 1.2,
+            "position": [
+                496,
+                -528
+            ],
+            "id": "0c58c54b-ca3d-4488-ba0b-36c209416615",
+            "name": "Decompress zip"
+        },
+        {
+            "parameters": {
+                "jsCode": "const items = [];\nconst binaryData = $input.first().binary;\n\nfor (const key of Object.keys(binaryData)) {\n  const file = binaryData[key];\n  \n  if (file.fileName.endsWith('.xhtml') || file.fileName.endsWith('.html')) {\n    items.push({\n      json: { fileName: file.fileName },\n      binary: { data: file }\n    });\n  }\n}\n// Sort by filename so chapters stay in reading order\nreturn items.sort((a, b) => a.json.fileName.localeCompare(b.json.fileName));\n"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                720,
+                -432
+            ],
+            "id": "7d4ecd29-f247-4f02-8cfc-9c5947dc240d",
+            "name": "Remove non text files"
+        },
+        {
+            "parameters": {
+                "aggregate": "aggregateAllItemData",
+                "destinationFieldName": "hasPart",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.aggregate",
+            "typeVersion": 1,
+            "position": [
+                1616,
+                -432
+            ],
+            "id": "1e05d197-e48f-4d87-b41e-26285846af7e",
+            "name": "Aggregate"
+        },
+        {
+            "parameters": {
+                "jsCode": "const binaryData = $input.first().binary;\n\nfor (const key of Object.keys(binaryData)) {\n  const file = binaryData[key];\n  if (file.fileName.endsWith('.opf')) {\n    return [{\n      json: { fileName: file.fileName },\n      binary: { data: file }\n    }];\n  }\n}\nreturn [];\n"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1168,
+                -624
+            ],
+            "id": "3eb45bbd-83b6-48a1-b650-f6d5afcdf662",
+            "name": "Code in JavaScript"
+        },
+        {
+            "parameters": {
+                "operation": "xml",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.extractFromFile",
+            "typeVersion": 1.2,
+            "position": [
+                1392,
+                -624
+            ],
+            "id": "7bc10758-a75a-4b1c-877a-961784afe27e",
+            "name": "Extract from File1"
+        },
+        {
+            "parameters": {
+                "jsCode": "const xml = $input.first().json.data;\n\nconst getTag = (tag) => {\n  const match = xml.match(new RegExp(`<dc:${tag}[^>]*>([\\\\s\\\\S]*?)<\\\\/dc:${tag}>`, 'i'));\n  return match ? match[1].replace(/<[^>]+>/g, '').trim() : null;\n};\n\nreturn [{\n  json: {\n    title: getTag('title'),\n    author: getTag('creator'),\n    publisher: getTag('publisher'),\n    language: getTag('language'),\n    publishedDate: getTag('date'),\n    description: getTag('description'),\n    isbn: getTag('identifier'),\n    genre: getTag('subject')\n  }\n}];\n"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1616,
+                -624
+            ],
+            "id": "2ca0d6ad-ac4b-48e3-91b6-b3f1ae50c9bd",
+            "name": "Code in JavaScript1"
+        },
+        {
+            "parameters": {
+                "content": "## Extract metadata",
+                "width": 672
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [
+                1168,
+                -816
+            ],
+            "typeVersion": 1,
+            "id": "9c677e92-db2d-4cfd-bcd1-ea16b1beddd9",
+            "name": "Sticky Note"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "6fbe07e6-c0e2-45ea-a4a0-97f732192856",
+                            "name": "config.object",
+                            "value": "={{ $('Config').item.json.config }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "f993985b-dee5-43c0-9af4-51b9b5e47f6f",
+                            "name": "config.object.metadata",
+                            "value": "={{ $json }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1840,
+                -624
+            ],
+            "id": "b9007bec-754d-4db0-829c-e4c6de96e8d9",
+            "name": "Edit Fields1"
+        },
+        {
+            "parameters": {
+                "content": "## Extract text",
+                "width": 672
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [
+                880,
+                -288
+            ],
+            "typeVersion": 1,
+            "id": "519c4fa3-05b6-416c-9919-99e122dd80e3",
+            "name": "Sticky Note1"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "154c987a-259d-4e9b-9801-95a5667ab457",
+                            "name": "config.object",
+                            "value": "={{ $('Action').item.json.action.object }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "57a0ff0b-600a-4ef3-82ef-f3423d1677a6",
+                            "name": "config.object.text",
+                            "value": "={{ $json.hasPart.map(x => x.text).join('\\n') }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "8f32b3a3-7cfe-4475-992a-c5ba62d2f0c0",
+                            "name": "config.object.hasPart",
+                            "value": "={{ $json.hasPart }}",
+                            "type": "array"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1840,
+                -432
+            ],
+            "id": "cf181839-234a-4e54-a1f3-932a9ac8069a",
+            "name": "Edit Fields2"
+        },
+        {
+            "parameters": {
+                "mode": "combine",
+                "fieldsToMatchString": "config.object.url",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.merge",
+            "typeVersion": 3.3,
+            "position": [
+                2064,
+                -528
+            ],
+            "id": "ee0598f5-98f7-4231-a2c1-a63cd33156a5",
+            "name": "Merge"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "31784879-2a81-49a9-a163-1b6f1341d027",
+                            "name": "action.@type",
+                            "value": "Action",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f8fe532d-0561-48f1-9f0f-0f26e166327e",
+                            "name": "action.@id",
+                            "value": "=https://n8n.tactik8.com/workflow/{{ $workflow.id }}/execution/{{ $execution.id }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "e8d3982e-3c99-4ece-a41e-628a085689e4",
+                            "name": "action.name",
+                            "value": "={{ $workflow.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "91cedf8f-774c-4fb4-a349-9dc33ff24603",
+                            "name": "action.object",
+                            "value": "={{ $json.config }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "00c9e5ea-eb61-4af5-9e78-51da9cc92f4f",
+                            "name": "action.startTime",
+                            "value": "={{ $now }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "0c0692c5-5326-4175-b2a3-28753d95e30f",
+                            "name": "action.endTime",
+                            "value": "",
+                            "type": "string"
+                        },
+                        {
+                            "id": "899b1d28-272f-4cc6-b98a-9cb8da64cf17",
+                            "name": "action.actionStatus",
+                            "value": "ActiveActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "950385b8-08f8-40b0-9895-6189ad2c0ef3",
+                            "name": "action.instrument.@type",
+                            "value": "WebAPI",
+                            "type": "string"
+                        },
+                        {
+                            "id": "28776b11-af12-4ea1-827e-a5adfc747bab",
+                            "name": "action.instrument.@id",
+                            "value": "=https://n9n.tactik8.com/workflow/{{ $workflow.id }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f2ff0d43-23e3-4353-a3b4-4545f359d9de",
+                            "name": "action.instrument.name",
+                            "value": "={{ $workflow.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "6c1f0c83-6d61-46ae-be3a-3e8335390c12",
+                            "name": "action.hasPart",
+                            "value": "={{ [] }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "232e08d4-916b-46be-882a-5e651e84139d",
+                            "name": "config",
+                            "value": "={{ $json.config }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                -176,
+                -528
+            ],
+            "id": "b72a90db-28f8-4140-9c3f-62050cd744fa",
+            "name": "Action"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "57a5b005-6c55-44d5-87dc-9e074e5f75cc",
+                            "name": "config",
+                            "value": "={{ $json }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "1031784b-c287-4228-8d4c-f690ff97b794",
+                            "name": "config.@type",
+                            "value": "Book",
+                            "type": "string"
+                        },
+                        {
+                            "id": "379c13bb-b738-4e20-b6ab-105eb25e5f1c",
+                            "name": "config.@id",
+                            "value": "={{ $json.url }}#book",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                -400,
+                -528
+            ],
+            "id": "8b0c8f41-5e27-4eb6-b490-33cb771a0983",
+            "name": "Config"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "7cf8f86d-be31-4001-887c-ecb2b91e5c6a",
+                            "name": "action",
+                            "value": "={{ $('Action').item.json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "b6cbd49b-94ac-4704-9676-9ef7687627fb",
+                            "name": "action.result",
+                            "value": "={{ $json }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {
+                    "ignoreConversionErrors": true
+                }
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                2512,
+                -528
+            ],
+            "id": "6ffd5864-04db-42ca-9447-aaf5d42575e3",
+            "name": "Format1"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "a796e775-2bdb-4895-9049-8ca4b4866a16",
+                            "name": "action",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "d753e148-e9bb-4d54-8440-2dfd302da08e",
+                            "name": "action.endTime",
+                            "value": "={{ $now }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "04fe1c9d-0038-48a7-9fff-2fe800ec9fc9",
+                            "name": "action.actionStatus",
+                            "value": "CompletedActionStatus",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                2736,
+                -528
+            ],
+            "id": "7eab1019-a91b-46c4-bc82-6128c480dfea",
+            "name": "Action Close1"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "2799b96a-ecdc-49c8-ab49-d5fe257365d6",
+                            "name": "output",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                2960,
+                -528
+            ],
+            "id": "844cca1a-c225-4764-96c3-1ffd2edebe64",
+            "name": "Output1"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "310f84e0-056f-4c4b-9f5b-96a74d883470",
+                            "name": "@type",
+                            "value": "={{ $json.config.object['@type'] }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "0f8f9ce1-88da-4d05-a857-596c5b9b1641",
+                            "name": "@id",
+                            "value": "={{ $json.config.object['@id'] }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "36db432a-f308-4921-a7f2-124330754671",
+                            "name": "url",
+                            "value": "={{ $json.config.object.url }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "60ad6368-a7db-495b-854d-d82934d5a42d",
+                            "name": "title",
+                            "value": "={{ $json.config.object.metadata.title }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "c9c25b27-76c1-4b13-9a74-404ded9240b2",
+                            "name": "author",
+                            "value": "={{ ($json.config.object.metadata.author || \"\").split(',').map(x => ( {\"@type\": \"Person\", \"name\": x} ) ) }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "310bb894-0a79-464a-a923-b7624382d40e",
+                            "name": "publisher",
+                            "value": "={{ ($json.config.object.metadata.publisher || \"\").split(',').map(x => ( {\"@type\": \"Organization\", \"name\": x} ) ) }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "a1aee643-8e59-48aa-9c8a-a7365196cf39",
+                            "name": "inLanguage",
+                            "value": "={{ $json.config.object.metadata.language }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "ba3c9771-6f41-4441-b1da-bb97daacca1f",
+                            "name": "datePublished",
+                            "value": "={{ $json.config.object.metadata.publishedDate }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "ec2a0712-fec9-4d73-9894-9efd6119ee58",
+                            "name": "isbn",
+                            "value": "={{ $json.config.object.metadata.isbn }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "378acd5f-8740-44b3-9c0c-769504ccdb6d",
+                            "name": "description",
+                            "value": "={{ $json.config.object.metadata.description }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "2e66988d-2652-4258-9397-00f4c39b56f0",
+                            "name": "text",
+                            "value": "={{ $json.config.object.text }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "87ba176d-edc6-4fe6-8a51-4859c3e93089",
+                            "name": "hasPart",
+                            "value": "={{ $json.config.object.hasPart }}",
+                            "type": "array"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                2288,
+                -528
+            ],
+            "id": "9278389c-a4f1-405e-985a-89dc1c9ba12f",
+            "name": "Edit Fields3"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "a1e5cc81-ec4c-420b-9444-b92fc8adc4ff",
+                            "name": "@type",
+                            "value": "Chapter",
+                            "type": "string"
+                        },
+                        {
+                            "id": "78980946-62fa-4cb2-9859-abdbb13fe4c7",
+                            "name": "name",
+                            "value": "={{ $('Remove non text files').item.json.fileName }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "0a31d37e-20b4-47d8-9529-2081a0166b77",
+                            "name": "text",
+                            "value": "={{ $json.text }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1392,
+                -432
+            ],
+            "id": "1dbeb16b-2140-4a95-87b6-8d37fca9050a",
+            "name": "Edit Fields"
+        }
+    ],
+    "connections": {
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Config",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Extract from File": {
+            "main": [
+                [
+                    {
+                        "node": "HTML",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "HTML": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get file": {
+            "main": [
+                [
+                    {
+                        "node": "Change extension to zip",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Change extension to zip": {
+            "main": [
+                [
+                    {
+                        "node": "Decompress zip",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Decompress zip": {
+            "main": [
+                [
+                    {
+                        "node": "Code in JavaScript",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Remove non text files",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Remove non text files": {
+            "main": [
+                [
+                    {
+                        "node": "Extract from File",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Aggregate": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields2",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Code in JavaScript": {
+            "main": [
+                [
+                    {
+                        "node": "Extract from File1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Extract from File1": {
+            "main": [
+                [
+                    {
+                        "node": "Code in JavaScript1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Code in JavaScript1": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields1": {
+            "main": [
+                [
+                    {
+                        "node": "Merge",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields2": {
+            "main": [
+                [
+                    {
+                        "node": "Merge",
+                        "type": "main",
+                        "index": 1
+                    }
+                ]
+            ]
+        },
+        "Action": {
+            "main": [
+                [
+                    {
+                        "node": "Get file",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Config": {
+            "main": [
+                [
+                    {
+                        "node": "Action",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Format1": {
+            "main": [
+                [
+                    {
+                        "node": "Action Close1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action Close1": {
+            "main": [
+                [
+                    {
+                        "node": "Output1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Merge": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields3",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields3": {
+            "main": [
+                [
+                    {
+                        "node": "Format1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields": {
+            "main": [
+                [
+                    {
+                        "node": "Aggregate",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate",
+        "availableInMCP": true
+    },
+    "staticData": null,
+    "pinData": {
+        "When Executed by Another Workflow": [
+            {
+                "json": {
+                    "url": "http://192.168.2.243:18480/books/shared/Amanda%20Clover/Happy%20Endings%20Dungeon/01.%20Happy%20Endings%20Dungeon%20%282023%29/01.%20Happy%20Endings%20Dungeon%20%282023%29.epub"
+                }
+            }
+        ]
+    },
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "6EB9s6EV2amwavwO",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-21T15:13:41.373Z",
+            "updatedAt": "2026-12-21T15:13:41.373Z"
+        }
+    ],
+    "activeVersion": {
+        "versionId": "971fb7ec-d2dd-417e-8eee-b6b4054d4f95",
+        "workflowId": "6EB9s6EV2amwavwO",
+        "nodes": [
+            {
+                "parameters": {
+                    "workflowInputs": {
+                        "values": [
+                            {
+                                "name": "url"
+                            }
+                        ]
+                    }
+                },
+                "type": "n8n-nodes-base.executeWorkflowTrigger",
+                "typeVersion": 1.3,
+                "position": [
+                    -624,
+                    -528
+                ],
+                "id": "2167151c-af82-494f-b22d-8976700357d7",
+                "name": "When Executed by Another Workflow"
+            },
+            {
+                "parameters": {
+                    "operation": "text",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.extractFromFile",
+                "typeVersion": 1.2,
+                "position": [
+                    944,
+                    -432
+                ],
+                "id": "0b20d2e0-5894-48d4-a7b6-6f7197228105",
+                "name": "Extract from File"
+            },
+            {
+                "parameters": {
+                    "operation": "extractHtmlContent",
+                    "extractionValues": {
+                        "values": [
+                            {
+                                "key": "text",
+                                "cssSelector": "body"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.html",
+                "typeVersion": 1.3,
+                "position": [
+                    1168,
+                    -432
+                ],
+                "id": "c5c1217a-605a-406d-907e-b862ccc8a1ca",
+                "name": "HTML"
+            },
+            {
+                "parameters": {
+                    "url": "={{ $json.action.object.url }}",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.httpRequest",
+                "typeVersion": 4.5,
+                "position": [
+                    48,
+                    -528
+                ],
+                "id": "6c35f84a-984d-4a0d-b95b-88e95fd2ee75",
+                "name": "Get file"
+            },
+            {
+                "parameters": {
+                    "mode": "runOnceForEachItem",
+                    "jsCode": "const item = $input.item;\n\nif (item.binary && item.binary.data) {\n  item.binary.data.fileExtension = 'zip';\n  item.binary.data.mimeType = 'application/zip';\n  if (item.binary.data.fileName) {\n    item.binary.data.fileName = item.binary.data.fileName.replace(/\\.epub$/i, '.zip');\n  }\n}\n\nreturn item;"
+                },
+                "type": "n8n-nodes-base.code",
+                "typeVersion": 2,
+                "position": [
+                    272,
+                    -528
+                ],
+                "id": "8f5e0fa6-850f-4386-9fdc-ad212da38637",
+                "name": "Change extension to zip"
+            },
+            {
+                "parameters": {},
+                "type": "n8n-nodes-base.compression",
+                "typeVersion": 1.2,
+                "position": [
+                    496,
+                    -528
+                ],
+                "id": "0c58c54b-ca3d-4488-ba0b-36c209416615",
+                "name": "Decompress zip"
+            },
+            {
+                "parameters": {
+                    "jsCode": "const items = [];\nconst binaryData = $input.first().binary;\n\nfor (const key of Object.keys(binaryData)) {\n  const file = binaryData[key];\n  \n  if (file.fileName.endsWith('.xhtml') || file.fileName.endsWith('.html')) {\n    items.push({\n      json: { fileName: file.fileName },\n      binary: { data: file }\n    });\n  }\n}\n// Sort by filename so chapters stay in reading order\nreturn items.sort((a, b) => a.json.fileName.localeCompare(b.json.fileName));\n"
+                },
+                "type": "n8n-nodes-base.code",
+                "typeVersion": 2,
+                "position": [
+                    720,
+                    -432
+                ],
+                "id": "7d4ecd29-f247-4f02-8cfc-9c5947dc240d",
+                "name": "Remove non text files"
+            },
+            {
+                "parameters": {
+                    "aggregate": "aggregateAllItemData",
+                    "destinationFieldName": "hasPart",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.aggregate",
+                "typeVersion": 1,
+                "position": [
+                    1616,
+                    -432
+                ],
+                "id": "1e05d197-e48f-4d87-b41e-26285846af7e",
+                "name": "Aggregate"
+            },
+            {
+                "parameters": {
+                    "jsCode": "const binaryData = $input.first().binary;\n\nfor (const key of Object.keys(binaryData)) {\n  const file = binaryData[key];\n  if (file.fileName.endsWith('.opf')) {\n    return [{\n      json: { fileName: file.fileName },\n      binary: { data: file }\n    }];\n  }\n}\nreturn [];\n"
+                },
+                "type": "n8n-nodes-base.code",
+                "typeVersion": 2,
+                "position": [
+                    1168,
+                    -624
+                ],
+                "id": "3eb45bbd-83b6-48a1-b650-f6d5afcdf662",
+                "name": "Code in JavaScript"
+            },
+            {
+                "parameters": {
+                    "operation": "xml",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.extractFromFile",
+                "typeVersion": 1.2,
+                "position": [
+                    1392,
+                    -624
+                ],
+                "id": "7bc10758-a75a-4b1c-877a-961784afe27e",
+                "name": "Extract from File1"
+            },
+            {
+                "parameters": {
+                    "jsCode": "const xml = $input.first().json.data;\n\nconst getTag = (tag) => {\n  const match = xml.match(new RegExp(`<dc:${tag}[^>]*>([\\\\s\\\\S]*?)<\\\\/dc:${tag}>`, 'i'));\n  return match ? match[1].replace(/<[^>]+>/g, '').trim() : null;\n};\n\nreturn [{\n  json: {\n    title: getTag('title'),\n    author: getTag('creator'),\n    publisher: getTag('publisher'),\n    language: getTag('language'),\n    publishedDate: getTag('date'),\n    description: getTag('description'),\n    isbn: getTag('identifier'),\n    genre: getTag('subject')\n  }\n}];\n"
+                },
+                "type": "n8n-nodes-base.code",
+                "typeVersion": 2,
+                "position": [
+                    1616,
+                    -624
+                ],
+                "id": "2ca0d6ad-ac4b-48e3-91b6-b3f1ae50c9bd",
+                "name": "Code in JavaScript1"
+            },
+            {
+                "parameters": {
+                    "content": "## Extract metadata",
+                    "width": 672
+                },
+                "type": "n8n-nodes-base.stickyNote",
+                "position": [
+                    1168,
+                    -816
+                ],
+                "typeVersion": 1,
+                "id": "9c677e92-db2d-4cfd-bcd1-ea16b1beddd9",
+                "name": "Sticky Note"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "6fbe07e6-c0e2-45ea-a4a0-97f732192856",
+                                "name": "config.object",
+                                "value": "={{ $('Config').item.json.config }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "f993985b-dee5-43c0-9af4-51b9b5e47f6f",
+                                "name": "config.object.metadata",
+                                "value": "={{ $json }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    1840,
+                    -624
+                ],
+                "id": "b9007bec-754d-4db0-829c-e4c6de96e8d9",
+                "name": "Edit Fields1"
+            },
+            {
+                "parameters": {
+                    "content": "## Extract text",
+                    "width": 672
+                },
+                "type": "n8n-nodes-base.stickyNote",
+                "position": [
+                    880,
+                    -288
+                ],
+                "typeVersion": 1,
+                "id": "519c4fa3-05b6-416c-9919-99e122dd80e3",
+                "name": "Sticky Note1"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "154c987a-259d-4e9b-9801-95a5667ab457",
+                                "name": "config.object",
+                                "value": "={{ $('Action').item.json.action.object }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "57a0ff0b-600a-4ef3-82ef-f3423d1677a6",
+                                "name": "config.object.text",
+                                "value": "={{ $json.hasPart.map(x => x.text).join('\\n') }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "8f32b3a3-7cfe-4475-992a-c5ba62d2f0c0",
+                                "name": "config.object.hasPart",
+                                "value": "={{ $json.hasPart }}",
+                                "type": "array"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    1840,
+                    -432
+                ],
+                "id": "cf181839-234a-4e54-a1f3-932a9ac8069a",
+                "name": "Edit Fields2"
+            },
+            {
+                "parameters": {
+                    "mode": "combine",
+                    "fieldsToMatchString": "config.object.url",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.merge",
+                "typeVersion": 3.3,
+                "position": [
+                    2064,
+                    -528
+                ],
+                "id": "ee0598f5-98f7-4231-a2c1-a63cd33156a5",
+                "name": "Merge"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "31784879-2a81-49a9-a163-1b6f1341d027",
+                                "name": "action.@type",
+                                "value": "Action",
+                                "type": "string"
+                            },
+                            {
+                                "id": "f8fe532d-0561-48f1-9f0f-0f26e166327e",
+                                "name": "action.@id",
+                                "value": "=https://n8n.tactik8.com/workflow/{{ $workflow.id }}/execution/{{ $execution.id }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "e8d3982e-3c99-4ece-a41e-628a085689e4",
+                                "name": "action.name",
+                                "value": "={{ $workflow.name }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "91cedf8f-774c-4fb4-a349-9dc33ff24603",
+                                "name": "action.object",
+                                "value": "={{ $json.config }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "00c9e5ea-eb61-4af5-9e78-51da9cc92f4f",
+                                "name": "action.startTime",
+                                "value": "={{ $now }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "0c0692c5-5326-4175-b2a3-28753d95e30f",
+                                "name": "action.endTime",
+                                "value": "",
+                                "type": "string"
+                            },
+                            {
+                                "id": "899b1d28-272f-4cc6-b98a-9cb8da64cf17",
+                                "name": "action.actionStatus",
+                                "value": "ActiveActionStatus",
+                                "type": "string"
+                            },
+                            {
+                                "id": "950385b8-08f8-40b0-9895-6189ad2c0ef3",
+                                "name": "action.instrument.@type",
+                                "value": "WebAPI",
+                                "type": "string"
+                            },
+                            {
+                                "id": "28776b11-af12-4ea1-827e-a5adfc747bab",
+                                "name": "action.instrument.@id",
+                                "value": "=https://n9n.tactik8.com/workflow/{{ $workflow.id }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "f2ff0d43-23e3-4353-a3b4-4545f359d9de",
+                                "name": "action.instrument.name",
+                                "value": "={{ $workflow.name }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "6c1f0c83-6d61-46ae-be3a-3e8335390c12",
+                                "name": "action.hasPart",
+                                "value": "={{ [] }}",
+                                "type": "array"
+                            },
+                            {
+                                "id": "232e08d4-916b-46be-882a-5e651e84139d",
+                                "name": "config",
+                                "value": "={{ $json.config }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    -176,
+                    -528
+                ],
+                "id": "b72a90db-28f8-4140-9c3f-62050cd744fa",
+                "name": "Action"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "57a5b005-6c55-44d5-87dc-9e074e5f75cc",
+                                "name": "config",
+                                "value": "={{ $json }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "1031784b-c287-4228-8d4c-f690ff97b794",
+                                "name": "config.@type",
+                                "value": "Book",
+                                "type": "string"
+                            },
+                            {
+                                "id": "379c13bb-b738-4e20-b6ab-105eb25e5f1c",
+                                "name": "config.@id",
+                                "value": "={{ $json.url }}#book",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    -400,
+                    -528
+                ],
+                "id": "8b0c8f41-5e27-4eb6-b490-33cb771a0983",
+                "name": "Config"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "7cf8f86d-be31-4001-887c-ecb2b91e5c6a",
+                                "name": "action",
+                                "value": "={{ $('Action').item.json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "b6cbd49b-94ac-4704-9676-9ef7687627fb",
+                                "name": "action.result",
+                                "value": "={{ $json }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {
+                        "ignoreConversionErrors": true
+                    }
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    2512,
+                    -528
+                ],
+                "id": "6ffd5864-04db-42ca-9447-aaf5d42575e3",
+                "name": "Format1"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "a796e775-2bdb-4895-9049-8ca4b4866a16",
+                                "name": "action",
+                                "value": "={{ $json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "d753e148-e9bb-4d54-8440-2dfd302da08e",
+                                "name": "action.endTime",
+                                "value": "={{ $now }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "04fe1c9d-0038-48a7-9fff-2fe800ec9fc9",
+                                "name": "action.actionStatus",
+                                "value": "CompletedActionStatus",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    2736,
+                    -528
+                ],
+                "id": "7eab1019-a91b-46c4-bc82-6128c480dfea",
+                "name": "Action Close1"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "2799b96a-ecdc-49c8-ab49-d5fe257365d6",
+                                "name": "output",
+                                "value": "={{ $json.action }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    2960,
+                    -528
+                ],
+                "id": "844cca1a-c225-4764-96c3-1ffd2edebe64",
+                "name": "Output1"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "310f84e0-056f-4c4b-9f5b-96a74d883470",
+                                "name": "@type",
+                                "value": "={{ $json.config.object['@type'] }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "0f8f9ce1-88da-4d05-a857-596c5b9b1641",
+                                "name": "@id",
+                                "value": "={{ $json.config.object['@id'] }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "36db432a-f308-4921-a7f2-124330754671",
+                                "name": "url",
+                                "value": "={{ $json.config.object.url }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "60ad6368-a7db-495b-854d-d82934d5a42d",
+                                "name": "title",
+                                "value": "={{ $json.config.object.metadata.title }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "c9c25b27-76c1-4b13-9a74-404ded9240b2",
+                                "name": "author",
+                                "value": "={{ ($json.config.object.metadata.author || \"\").split(',').map(x => ( {\"@type\": \"Person\", \"name\": x} ) ) }}",
+                                "type": "array"
+                            },
+                            {
+                                "id": "310bb894-0a79-464a-a923-b7624382d40e",
+                                "name": "publisher",
+                                "value": "={{ ($json.config.object.metadata.publisher || \"\").split(',').map(x => ( {\"@type\": \"Organization\", \"name\": x} ) ) }}",
+                                "type": "array"
+                            },
+                            {
+                                "id": "a1aee643-8e59-48aa-9c8a-a7365196cf39",
+                                "name": "inLanguage",
+                                "value": "={{ $json.config.object.metadata.language }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "ba3c9771-6f41-4441-b1da-bb97daacca1f",
+                                "name": "datePublished",
+                                "value": "={{ $json.config.object.metadata.publishedDate }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "ec2a0712-fec9-4d73-9894-9efd6119ee58",
+                                "name": "isbn",
+                                "value": "={{ $json.config.object.metadata.isbn }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "378acd5f-8740-44b3-9c0c-769504ccdb6d",
+                                "name": "description",
+                                "value": "={{ $json.config.object.metadata.description }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "2e66988d-2652-4258-9397-00f4c39b56f0",
+                                "name": "text",
+                                "value": "={{ $json.config.object.text }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "87ba176d-edc6-4fe6-8a51-4859c3e93089",
+                                "name": "hasPart",
+                                "value": "={{ $json.config.object.hasPart }}",
+                                "type": "array"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    2288,
+                    -528
+                ],
+                "id": "9278389c-a4f1-405e-985a-89dc1c9ba12f",
+                "name": "Edit Fields3"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "a1e5cc81-ec4c-420b-9444-b92fc8adc4ff",
+                                "name": "@type",
+                                "value": "Chapter",
+                                "type": "string"
+                            },
+                            {
+                                "id": "78980946-62fa-4cb2-9859-abdbb13fe4c7",
+                                "name": "name",
+                                "value": "={{ $('Remove non text files').item.json.fileName }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "0a31d37e-20b4-47d8-9529-2081a0166b77",
+                                "name": "text",
+                                "value": "={{ $json.text }}",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    1392,
+                    -432
+                ],
+                "id": "1dbeb16b-2140-4a95-87b6-8d37fca9050a",
+                "name": "Edit Fields"
+            }
+        ],
+        "connections": {
+            "When Executed by Another Workflow": {
+                "main": [
+                    [
+                        {
+                            "node": "Config",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Extract from File": {
+                "main": [
+                    [
+                        {
+                            "node": "HTML",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "HTML": {
+                "main": [
+                    [
+                        {
+                            "node": "Edit Fields",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Get file": {
+                "main": [
+                    [
+                        {
+                            "node": "Change extension to zip",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Change extension to zip": {
+                "main": [
+                    [
+                        {
+                            "node": "Decompress zip",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Decompress zip": {
+                "main": [
+                    [
+                        {
+                            "node": "Code in JavaScript",
+                            "type": "main",
+                            "index": 0
+                        },
+                        {
+                            "node": "Remove non text files",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Remove non text files": {
+                "main": [
+                    [
+                        {
+                            "node": "Extract from File",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Aggregate": {
+                "main": [
+                    [
+                        {
+                            "node": "Edit Fields2",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Code in JavaScript": {
+                "main": [
+                    [
+                        {
+                            "node": "Extract from File1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Extract from File1": {
+                "main": [
+                    [
+                        {
+                            "node": "Code in JavaScript1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Code in JavaScript1": {
+                "main": [
+                    [
+                        {
+                            "node": "Edit Fields1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Edit Fields1": {
+                "main": [
+                    [
+                        {
+                            "node": "Merge",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Edit Fields2": {
+                "main": [
+                    [
+                        {
+                            "node": "Merge",
+                            "type": "main",
+                            "index": 1
+                        }
+                    ]
+                ]
+            },
+            "Action": {
+                "main": [
+                    [
+                        {
+                            "node": "Get file",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Config": {
+                "main": [
+                    [
+                        {
+                            "node": "Action",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Format1": {
+                "main": [
+                    [
+                        {
+                            "node": "Action Close1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Action Close1": {
+                "main": [
+                    [
+                        {
+                            "node": "Output1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Merge": {
+                "main": [
+                    [
+                        {
+                            "node": "Edit Fields3",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Edit Fields3": {
+                "main": [
+                    [
+                        {
+                            "node": "Format1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Edit Fields": {
+                "main": [
+                    [
+                        {
+                            "node": "Aggregate",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            }
+        },
+        "nodeGroups": [],
+        "authors": "Admin Account",
+        "name": "Version 971fb7ec",
+        "description": "",
+        "autosaved": false,
+        "createdAt": "2026-12-21T19:30:23.088Z",
+        "updatedAt": "2026-12-21T19:30:24.863Z"
+    },
+    "error": "The resource you are requesting could not be found"
+}
