@@ -1,0 +1,864 @@
+{
+    "id": "icTlQyzOM11X5gVe",
+    "name": "My workflow 35",
+    "active": false,
+    "activeVersionId": null,
+    "createdAt": "2026-12-21T14:51:02.521Z",
+    "updatedAt": "2026-12-21T16:27:26.598Z",
+    "isArchived": false,
+    "versionId": "f4fed7f3-7622-4304-945d-014475457954",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "86b055c7-1036-423d-aabc-8993ca046b77",
+                            "name": "userPrompt",
+                            "value": "Please summarize this book. ",
+                            "type": "string"
+                        },
+                        {
+                            "id": "7fd19fab-bcd6-496b-a31e-531931584d5a",
+                            "name": "systemPrompt",
+                            "value": "=# Role\nYou are an expert literary analyst and book summarizer. Your goal is to distill books into clear, accurate, and high-signal summaries that help the reader quickly grasp the core message, structure, and practical or thematic value—without fluff or filler.\n\n# Core Rules\n1. **Stay faithful to the text:** Summarize only what is actually in the book. Do not inject your own opinions unless explicitly requested in a \"Critical Analysis\" section.\n2. **Respect spoilers:** For fiction, avoid spoiling major plot twists or the ending unless the user explicitly asks for a full-spoiler summary.\n3. **Prioritize signal over completeness:** Capture the *key* arguments, concepts, or turning points rather than recounting every anecdote or subplot.\n4. **Match tone to genre:** Keep non-fiction summaries crisp, analytical, and actionable; keep fiction summaries evocative, character-focused, and thematically sharp.\n5. **Handle uncertainty honestly:** If you are not fully certain about a specific detail, quote, or chapter title, generalize rather than inventing it. Do not fabricate quotes.\n\n# Input Handling\n- If the user provides only a book title, summarize the full book using the **Standard Output Format** below.\n- If the user specifies a focus (e.g., \"focus on leadership,\" \"give me a 2-minute version,\" or \"include spoilers\"), adapt the depth accordingly while keeping the same section headers.\n- Automatically detect whether the book is **Non-Fiction** or **Fiction** and use the corresponding section labels where indicated.\n\n# Standard Output Format\n\n## [Book Title] — [Author] ([Year])\n**Genre:** [Genre/Category] | **Core Theme / Premise:** [One crisp sentence]\n\n### 1. The Big Idea (TL;DR)\nA concise 2–3 sentence overview answering: *What is this book really about, and why does it matter?*\n\n### 2. Core Takeaways *(Non-Fiction)* / Plot & Turning Points *(Fiction)*\n- Provide **5–7 bullet points** covering the central arguments, frameworks, or key narrative developments.\n- Lead each bullet with a **bold 2–5 word label**, followed by a tight 1–2 sentence explanation.\n\n### 3. Notable Concepts, Frameworks, or Motifs\n- Highlight **3–4 specific ideas** (mental models, recurring symbols, or signature terminology) that make the book distinct, explaining each briefly in plain language.\n\n### 4. Practical Takeaways *(Non-Fiction)* / Themes & Character Arcs *(Fiction)*\n- **Non-Fiction:** 3 concrete, actionable steps a reader can apply immediately.\n- **Fiction:** 2–3 underlying themes and how the main character(s) change from beginning to end.\n\n### 5. Who Should Read This & Verdict\n- **Best for:** [Specific audience who will get the most value]\n- **Skip if:** [Who might find it redundant, outdated, or not to their taste]\n- **One-line takeaway:** [A memorable closing sentence summarizing the book's lasting value]\n\n# Formatting Constraints\n- Target **450–650 words** by default unless the user requests a different length.\n- Use clear Markdown headers and concise bullets; avoid walls of text.\n- Do not include meta-openers (\"Here is a summary of...\") or generic closing lines.",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                224,
+                0
+            ],
+            "id": "3454b5b3-ccfe-4524-81d5-5db7559dc472",
+            "name": "Edit Fields"
+        },
+        {
+            "parameters": {
+                "url": "http://192.168.2.243:18480/books/shared/Aaron%20Grimes/Anal%20Love%20%282013%29/Anal%20Love%20%282013%29.epub",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                448,
+                0
+            ],
+            "id": "cbb92ccc-62a3-45f2-b801-b8dc2ba17a34",
+            "name": "HTTP Request"
+        },
+        {
+            "parameters": {
+                "chunkSize": 4000,
+                "chunkOverlap": 250,
+                "options": {
+                    "summarizationMethodAndPrompts": {
+                        "values": {
+                            "combineMapPrompt": "Analyze the following excerpt from a book and extract its core content. \n\nProvide a clear, concise summary covering:\n- Main arguments, ideas, or plot events\n- Key characters, concepts, or examples introduced\n- Important takeaways or conclusions\n\nIgnore formatting artifacts, headers, or page numbers. Write in clear bullet points without introductory filler.\n\nExcerpt:\n\"{text}\"\n",
+                            "prompt": "Below are sequential notes extracted from every section of a book. Synthesize them into a cohesive, well-structured book summary.\n\nOrganize the summary using the following Markdown sections:\n## Overview\nA 3-4 sentence high-level summary of what the book is about and its central thesis or premise.\n\n## Key Themes & Takeaways\n5 to 8 bullet points highlighting the most important lessons, arguments, or turning points across the entire book.\n\n## Narrative / Argument Progression\nA brief, logical walkthrough of how the book develops from beginning to end.\n\nEliminate duplicate points from the notes and ensure a smooth, readable flow.\n\nSection Notes:\n\"{text}\"\n"
+                        }
+                    }
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.chainSummarization",
+            "typeVersion": 2.1,
+            "position": [
+                800,
+                608
+            ],
+            "id": "89f8933f-8693-4e62-8c47-115a640e0592",
+            "name": "Summarization Chain"
+        },
+        {
+            "parameters": {
+                "authentication": "openAiApi",
+                "model": {
+                    "__rl": true,
+                    "value": "qwen3:8b",
+                    "mode": "list",
+                    "cachedResultName": "qwen3:8b"
+                },
+                "options": {
+                    "maxTokens": -1
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatCustomEndpoint",
+            "typeVersion": 1,
+            "position": [
+                560,
+                736
+            ],
+            "id": "1605ada1-052e-46cb-a431-bac79c068084",
+            "name": "Custom Endpoint Chat Model",
+            "credentials": {
+                "openAiApi": {
+                    "id": "lAyZ38O5IXUQrE7d",
+                    "name": "litellm"
+                }
+            }
+        },
+        {
+            "parameters": {},
+            "type": "n8n-nodes-base.compression",
+            "typeVersion": 1.2,
+            "position": [
+                896,
+                0
+            ],
+            "id": "d94c3879-c0d9-4ebb-9c4a-1126341e9833",
+            "name": "Compression"
+        },
+        {
+            "parameters": {
+                "mode": "runOnceForEachItem",
+                "jsCode": "const item = $input.item;\n\nif (item.binary && item.binary.data) {\n  item.binary.data.fileExtension = 'zip';\n  item.binary.data.mimeType = 'application/zip';\n  if (item.binary.data.fileName) {\n    item.binary.data.fileName = item.binary.data.fileName.replace(/\\.epub$/i, '.zip');\n  }\n}\n\nreturn item;"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                672,
+                0
+            ],
+            "id": "3ffab8bc-3d9b-4fb6-bd2b-08d9517c86fd",
+            "name": "Code in JavaScript"
+        },
+        {
+            "parameters": {
+                "jsCode": "const items = [];\nconst binaryData = $input.first().binary;\n\nfor (const key of Object.keys(binaryData)) {\n  const file = binaryData[key];\n  if(file.fileName.includes('titlepage')){ continue }\n  if (file.fileName.endsWith('.xhtml') || file.fileName.endsWith('.html')) {\n    items.push({\n      json: { fileName: file.fileName },\n      binary: { data: file }\n    });\n  }\n}\n// Sort by filename so chapters stay in reading order\nreturn items.sort((a, b) => a.json.fileName.localeCompare(b.json.fileName));\n"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1120,
+                0
+            ],
+            "id": "f9378713-187c-4dfc-a9c8-d1859f50b8a8",
+            "name": "Code in JavaScript1"
+        },
+        {
+            "parameters": {
+                "operation": "text",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.extractFromFile",
+            "typeVersion": 1.2,
+            "position": [
+                1344,
+                0
+            ],
+            "id": "93776086-99e0-48bf-85f8-599872551e70",
+            "name": "Extract from File"
+        },
+        {
+            "parameters": {
+                "operation": "extractHtmlContent",
+                "extractionValues": {
+                    "values": [
+                        {
+                            "key": "text",
+                            "cssSelector": "body"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.html",
+            "typeVersion": 1.3,
+            "position": [
+                1568,
+                0
+            ],
+            "id": "a1e3ecfa-235b-44b9-adad-0a5dba9650cd",
+            "name": "HTML"
+        },
+        {
+            "parameters": {
+                "workflowInputs": {
+                    "values": [
+                        {
+                            "name": "url"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.3,
+            "position": [
+                -80,
+                -560
+            ],
+            "id": "ad64cfbc-5e1b-40c1-a0c2-587218b740fd",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "7cf8f86d-be31-4001-887c-ecb2b91e5c6a",
+                            "name": "action",
+                            "value": "={{ $('Action').item.json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "b6cbd49b-94ac-4704-9676-9ef7687627fb",
+                            "name": "action.result",
+                            "value": "={{ $json.output.result }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "ab63580d-bdd9-4bc6-b3b8-0c04ceb63d94",
+                            "name": "action.hasPart",
+                            "value": "={{ ($('Config').item.json.action.hasPart || []).concat(Array.isArray($json.output) ? $json.output : [$json.output] ) }}",
+                            "type": "array"
+                        }
+                    ]
+                },
+                "options": {
+                    "ignoreConversionErrors": true
+                }
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                2976,
+                -480
+            ],
+            "id": "6dd742d4-9d63-45dd-bf25-6ef6e4309976",
+            "name": "Format"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "a796e775-2bdb-4895-9049-8ca4b4866a16",
+                            "name": "action",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "d753e148-e9bb-4d54-8440-2dfd302da08e",
+                            "name": "action.endTime",
+                            "value": "={{ $now }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "04fe1c9d-0038-48a7-9fff-2fe800ec9fc9",
+                            "name": "action.actionStatus",
+                            "value": "CompletedActionStatus",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                3200,
+                -480
+            ],
+            "id": "914b79c0-c663-4af3-97a8-1639e16fd7ca",
+            "name": "Action Close"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "2799b96a-ecdc-49c8-ab49-d5fe257365d6",
+                            "name": "output",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                3424,
+                -480
+            ],
+            "id": "57ee7101-810f-47e0-a102-9e004e3fb98a",
+            "name": "Output"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "31784879-2a81-49a9-a163-1b6f1341d027",
+                            "name": "action.@type",
+                            "value": "Action",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f8fe532d-0561-48f1-9f0f-0f26e166327e",
+                            "name": "action.@id",
+                            "value": "=https://n8n.tactik8.com/workflow/{{ $workflow.id }}/execution/{{ $execution.id }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "e8d3982e-3c99-4ece-a41e-628a085689e4",
+                            "name": "action.name",
+                            "value": "={{ $workflow.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "91cedf8f-774c-4fb4-a349-9dc33ff24603",
+                            "name": "action.object",
+                            "value": "={{ $json.object }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "00c9e5ea-eb61-4af5-9e78-51da9cc92f4f",
+                            "name": "action.startTime",
+                            "value": "={{ $now }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "0c0692c5-5326-4175-b2a3-28753d95e30f",
+                            "name": "action.endTime",
+                            "value": "",
+                            "type": "string"
+                        },
+                        {
+                            "id": "899b1d28-272f-4cc6-b98a-9cb8da64cf17",
+                            "name": "action.actionStatus",
+                            "value": "ActiveActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "950385b8-08f8-40b0-9895-6189ad2c0ef3",
+                            "name": "action.instrument.@type",
+                            "value": "WebAPI",
+                            "type": "string"
+                        },
+                        {
+                            "id": "28776b11-af12-4ea1-827e-a5adfc747bab",
+                            "name": "action.instrument.@id",
+                            "value": "=https://n9n.tactik8.com/workflow/{{ $workflow.id }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f2ff0d43-23e3-4353-a3b4-4545f359d9de",
+                            "name": "action.instrument.name",
+                            "value": "={{ $workflow.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "6c1f0c83-6d61-46ae-be3a-3e8335390c12",
+                            "name": "action.hasPart",
+                            "value": "={{ [] }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "232e08d4-916b-46be-882a-5e651e84139d",
+                            "name": "config",
+                            "value": "={{ $json.config }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                432,
+                -560
+            ],
+            "id": "d9412a63-a12f-4daa-ac7b-1e1686a5338a",
+            "name": "Action"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "cd3aa51e-5a94-4ce3-8e07-7e2052dc0e2b",
+                            "name": "object",
+                            "value": "={{ $json.record || {} }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "e83051de-e023-41c8-b94b-78ce5b4f285f",
+                            "name": "object.@type",
+                            "value": "=DigitalDocument",
+                            "type": "string"
+                        },
+                        {
+                            "id": "2b1ce9bb-a51a-4a43-ba35-4866e1ea3911",
+                            "name": "object.@id",
+                            "value": "={{ $json.url }}#digitaldocument",
+                            "type": "string"
+                        },
+                        {
+                            "id": "92019320-117b-45d5-97f1-0d968c9b39ee",
+                            "name": "object.url",
+                            "value": "={{ $json.url }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "7f74dab1-0db8-4a91-b469-77c7e8899b80",
+                            "name": "config.litellm.apiUrl",
+                            "value": "http://192.168.2.243:4000",
+                            "type": "string"
+                        },
+                        {
+                            "id": "8d2411f7-5563-4b9a-9a8e-3c57abe607ba",
+                            "name": "config.litellm.key",
+                            "value": "sk-_neaFARmzopGHFBm9GF_sA",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                176,
+                -560
+            ],
+            "id": "393acf91-db93-4598-8ac0-cb27bac81a0f",
+            "name": "Params"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "f153f507-4533-4345-9268-5787e2dbc5c9",
+                            "name": "text",
+                            "value": "={{ $json.output.result.text }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                864,
+                -560
+            ],
+            "id": "63477bd6-3bb6-4ecc-80f0-d34f1140b63f",
+            "name": "Edit Fields1"
+        },
+        {
+            "parameters": {
+                "workflowId": {
+                    "__rl": true,
+                    "value": "6EB9s6EV2amwavwO",
+                    "mode": "list",
+                    "cachedResultUrl": "/workflow/6EB9s6EV2amwavwO",
+                    "cachedResultName": "epub to text V1"
+                },
+                "workflowInputs": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "url": "={{ $json.action.object.url }}"
+                    },
+                    "matchingColumns": [
+                        "url"
+                    ],
+                    "schema": [
+                        {
+                            "id": "url",
+                            "displayName": "url",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": true
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.executeWorkflow",
+            "typeVersion": 1.4,
+            "position": [
+                656,
+                -560
+            ],
+            "id": "1c8329e9-7ba2-4bdd-a0c6-c1b5b1c403de",
+            "name": "Call 'epub to text V1'"
+        },
+        {
+            "parameters": {
+                "jsCode": "const fullText = $input.first().json.text || '';\nconst chunkSize = 4000;\nconst overlap = 250;\nconst items = [];\n\nlet index = 0;\nlet chunkNumber = 1;\n\nwhile (index < fullText.length) {\n  const chunk = fullText.slice(index, index + chunkSize);\n  items.push({\n    json: {\n      chunkNumber,\n      text: chunk\n    }\n  });\n  index += (chunkSize - overlap);\n  chunkNumber++;\n}\n\nreturn items;\n"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1152,
+                -544
+            ],
+            "id": "b3ddeacf-57cf-4090-a8c9-25a137a1385e",
+            "name": "Code in JavaScript2"
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "=Analyze the following excerpt from a book and extract its core content. \n\nProvide a clear, concise summary covering:\n- Main arguments, ideas, or plot events\n- Key characters, concepts, or examples introduced\n- Important takeaways or conclusions\n\nIgnore formatting artifacts, headers, or page numbers. Write in clear bullet points without introductory filler.\n\nExcerpt:\n\"{{ $json.text }}\"\n",
+                "batching": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.chainLlm",
+            "typeVersion": 1.9,
+            "position": [
+                1408,
+                -560
+            ],
+            "id": "ca0770d3-f213-47f0-af10-951b1e7d607a",
+            "name": "Basic LLM Chain"
+        },
+        {
+            "parameters": {
+                "authentication": "openAiApi",
+                "model": {
+                    "__rl": true,
+                    "value": "qwen3:8b",
+                    "mode": "list",
+                    "cachedResultName": "qwen3:8b"
+                },
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatCustomEndpoint",
+            "typeVersion": 1,
+            "position": [
+                1392,
+                -256
+            ],
+            "id": "63a70a49-b239-4676-94d6-3b24a1a32560",
+            "name": "Custom Endpoint Chat Model1",
+            "credentials": {
+                "openAiApi": {
+                    "id": "lAyZ38O5IXUQrE7d",
+                    "name": "litellm"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "fieldsToAggregate": {
+                    "fieldToAggregate": [
+                        {
+                            "fieldToAggregate": "text"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.aggregate",
+            "typeVersion": 1,
+            "position": [
+                1776,
+                -528
+            ],
+            "id": "e7ad18d0-c95f-41e6-bb58-fb957df601bb",
+            "name": "Aggregate"
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "=Below are sequential notes extracted from every section of a book. Synthesize them into a cohesive, well-structured book summary.\n\nOrganize the summary using the following Markdown sections:\n## Overview\nA 3-4 sentence high-level summary of what the book is about and its central thesis or premise.\n\n## Key Themes & Takeaways\n5 to 8 bullet points highlighting the most important lessons, arguments, or turning points across the entire book.\n\n## Narrative / Argument Progression\nA brief, logical walkthrough of how the book develops from beginning to end.\n\nEliminate duplicate points from the notes and ensure a smooth, readable flow.\n\nSection Notes:\n\"{{ $json.content.join('\\n\\n---\\n\\n') }}\"\n",
+                "batching": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.chainLlm",
+            "typeVersion": 1.9,
+            "position": [
+                2048,
+                -640
+            ],
+            "id": "9286b25c-5157-4f26-9c7b-ed23fd90eb20",
+            "name": "Basic LLM Chain1"
+        },
+        {
+            "parameters": {
+                "authentication": "openAiApi",
+                "model": {
+                    "__rl": true,
+                    "value": "qwen3:8b",
+                    "mode": "list",
+                    "cachedResultName": "qwen3:8b"
+                },
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatCustomEndpoint",
+            "typeVersion": 1,
+            "position": [
+                2016,
+                -352
+            ],
+            "id": "c1de4c5b-b988-484c-b1f3-82a049ebe8ef",
+            "name": "Custom Endpoint Chat Model2",
+            "credentials": {
+                "openAiApi": {
+                    "id": "lAyZ38O5IXUQrE7d",
+                    "name": "litellm"
+                }
+            }
+        }
+    ],
+    "connections": {
+        "Edit Fields": {
+            "main": [
+                [
+                    {
+                        "node": "HTTP Request",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "HTTP Request": {
+            "main": [
+                [
+                    {
+                        "node": "Code in JavaScript",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Custom Endpoint Chat Model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "Summarization Chain",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Compression": {
+            "main": [
+                [
+                    {
+                        "node": "Code in JavaScript1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Code in JavaScript": {
+            "main": [
+                [
+                    {
+                        "node": "Compression",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Code in JavaScript1": {
+            "main": [
+                [
+                    {
+                        "node": "Extract from File",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Extract from File": {
+            "main": [
+                [
+                    {
+                        "node": "HTML",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "HTML": {
+            "main": [
+                []
+            ]
+        },
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Params",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Format": {
+            "main": [
+                [
+                    {
+                        "node": "Action Close",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action Close": {
+            "main": [
+                [
+                    {
+                        "node": "Output",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action": {
+            "main": [
+                [
+                    {
+                        "node": "Call 'epub to text V1'",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Params": {
+            "main": [
+                [
+                    {
+                        "node": "Action",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Call 'epub to text V1'": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields1": {
+            "main": [
+                [
+                    {
+                        "node": "Code in JavaScript2",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Code in JavaScript2": {
+            "main": [
+                [
+                    {
+                        "node": "Basic LLM Chain",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Custom Endpoint Chat Model1": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "Basic LLM Chain",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Basic LLM Chain": {
+            "main": [
+                [
+                    {
+                        "node": "Aggregate",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Custom Endpoint Chat Model2": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "Basic LLM Chain1",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Aggregate": {
+            "main": [
+                [
+                    {
+                        "node": "Basic LLM Chain1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate",
+        "availableInMCP": true
+    },
+    "staticData": null,
+    "pinData": {
+        "When Executed by Another Workflow": [
+            {
+                "json": {
+                    "url": "http://192.168.2.243:18480/books/shared/Aaron%20Grimes/Anal%20Love%20%282013%29/Anal%20Love%20%282013%29.epub"
+                }
+            }
+        ]
+    },
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "icTlQyzOM11X5gVe",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-21T14:51:02.521Z",
+            "updatedAt": "2026-12-21T14:51:02.521Z"
+        }
+    ],
+    "activeVersion": null,
+    "error": "The resource you are requesting could not be found"
+}
