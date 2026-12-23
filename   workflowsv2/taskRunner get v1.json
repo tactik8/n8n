@@ -1,0 +1,1010 @@
+{
+    "id": "ACqbDJS3lE1Cg6GZ",
+    "name": "taskRunner get v1",
+    "active": true,
+    "activeVersionId": "c11aa4b2-a189-4f10-b369-a5f3d087cac8",
+    "createdAt": "2026-12-22T12:35:43.741Z",
+    "updatedAt": "2026-12-22T16:23:37.320Z",
+    "isArchived": false,
+    "versionId": "c11aa4b2-a189-4f10-b369-a5f3d087cac8",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "workflowInputs": {
+                    "values": [
+                        {
+                            "name": "action",
+                            "type": "object"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.1,
+            "position": [
+                -448,
+                0
+            ],
+            "id": "0351e73e-9148-45ae-8ebd-617fe798285c",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "7cf8f86d-be31-4001-887c-ecb2b91e5c6a",
+                            "name": "records",
+                            "value": "={{ $json.output.result || []}}",
+                            "type": "array"
+                        }
+                    ]
+                },
+                "options": {
+                    "ignoreConversionErrors": true
+                }
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                672,
+                0
+            ],
+            "id": "9e2a68b3-68ab-40c3-94c3-74d193382233",
+            "name": "Format"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "31784879-2a81-49a9-a163-1b6f1341d027",
+                            "name": "action.@type",
+                            "value": "Action",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f8fe532d-0561-48f1-9f0f-0f26e166327e",
+                            "name": "action.@id",
+                            "value": "=https://n8n.tactik8.com/workflow/{{ $workflow.id }}/execution/{{ $execution.id }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "e8d3982e-3c99-4ece-a41e-628a085689e4",
+                            "name": "action.name",
+                            "value": "={{ $workflow.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "91cedf8f-774c-4fb4-a349-9dc33ff24603",
+                            "name": "action.object",
+                            "value": "={{ $json.object }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "00c9e5ea-eb61-4af5-9e78-51da9cc92f4f",
+                            "name": "action.startTime",
+                            "value": "={{ $now }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "0c0692c5-5326-4175-b2a3-28753d95e30f",
+                            "name": "action.endTime",
+                            "value": "",
+                            "type": "string"
+                        },
+                        {
+                            "id": "899b1d28-272f-4cc6-b98a-9cb8da64cf17",
+                            "name": "action.actionStatus",
+                            "value": "ActiveActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "950385b8-08f8-40b0-9895-6189ad2c0ef3",
+                            "name": "action.instrument.@type",
+                            "value": "WebAPI",
+                            "type": "string"
+                        },
+                        {
+                            "id": "28776b11-af12-4ea1-827e-a5adfc747bab",
+                            "name": "action.instrument.@id",
+                            "value": "=https://n9n.tactik8.com/workflow/{{ $workflow.id }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f2ff0d43-23e3-4353-a3b4-4545f359d9de",
+                            "name": "action.instrument.name",
+                            "value": "={{ $workflow.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "6c1f0c83-6d61-46ae-be3a-3e8335390c12",
+                            "name": "action.hasPart",
+                            "value": "={{ [] }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "232e08d4-916b-46be-882a-5e651e84139d",
+                            "name": "config",
+                            "value": "={{ $json.config }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                0,
+                0
+            ],
+            "id": "45df61ce-6813-44c2-ace4-42b0d73e0c08",
+            "name": "Action"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "cd3aa51e-5a94-4ce3-8e07-7e2052dc0e2b",
+                            "name": "object",
+                            "value": "={{ $json.action || {} }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "6ca8f241-e9ea-4b2e-a36a-1ea85dbfdf5e",
+                            "name": "config.databaseID",
+                            "value": "taskrunner",
+                            "type": "string"
+                        },
+                        {
+                            "id": "7a2ded9c-f155-44c1-ba37-a70e7f88e665",
+                            "name": "config.tenantID",
+                            "value": "taskrunner1",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                -224,
+                0
+            ],
+            "id": "09c4a2cd-2592-4d32-a52c-6a81c96ff662",
+            "name": "Params"
+        },
+        {
+            "parameters": {
+                "workflowId": {
+                    "__rl": true,
+                    "value": "vd1AcIs5rafMO0Zx",
+                    "mode": "list",
+                    "cachedResultUrl": "/workflow/vd1AcIs5rafMO0Zx",
+                    "cachedResultName": "api mongodb search v1"
+                },
+                "workflowInputs": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "tenantID": "={{ $json.config.tenantID }}",
+                        "filter": "={{ $json.config.filter }}"
+                    },
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "databaseID",
+                            "displayName": "databaseID",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        },
+                        {
+                            "id": "tenantID",
+                            "displayName": "tenantID",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        },
+                        {
+                            "id": "filter",
+                            "displayName": "filter",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "object",
+                            "removed": false
+                        },
+                        {
+                            "id": "limit",
+                            "displayName": "limit",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        },
+                        {
+                            "id": "offset",
+                            "displayName": "offset",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        },
+                        {
+                            "id": "orderBy",
+                            "displayName": "orderBy",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        },
+                        {
+                            "id": "orderDirection",
+                            "displayName": "orderDirection",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": true
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.executeWorkflow",
+            "typeVersion": 1.4,
+            "position": [
+                448,
+                0
+            ],
+            "id": "104c73d2-e508-4c9b-8a5c-c6ae5d6e57a3",
+            "name": "Call 'api mongodb search v1'"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "777d27ed-9b53-43c0-a224-b8a17af60b1d",
+                            "name": "action",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "eda8be1d-1c78-4fec-8e2f-79142fb0a064",
+                            "name": "config",
+                            "value": "={{ $json.config }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "2851b4ce-720c-497e-8234-304c08f99be1",
+                            "name": "config.filter.@type",
+                            "value": "Action",
+                            "type": "string"
+                        },
+                        {
+                            "id": "fe9d9cb3-f3a1-433d-ac7d-72b768ea8c33",
+                            "name": "config.filter.instrument.@id",
+                            "value": "={{ $json.action.object.instrument['@id'] }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "cd9d5e3d-b9ea-4ae0-b393-419f8a146ee9",
+                            "name": "config.filter.object.@id",
+                            "value": "={{ $json.action.object.object['@id'] }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                224,
+                0
+            ],
+            "id": "ed5c8dc0-b974-4364-84b3-e38a9c597e05",
+            "name": "Edit Fields"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "ac0728c4-8695-4748-a951-5f4ae3283e0c",
+                            "name": "actions.records",
+                            "value": "={{ $json.records }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "51ee04d6-929c-4bd7-b771-38c714778104",
+                            "name": "actions.latest",
+                            "value": "={{ $json.records.sort((a, b) => a.startTime.toDateTime() > b.startTime.toDateTime())?.[0] || {} }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "9e78ecd5-a64e-403a-93c6-53c4044bd1a5",
+                            "name": "actions.potential.numberOfItems",
+                            "value": "={{ $json.records.filter(x => x.actionStatus == \"PotentialActionStatus\").length }}",
+                            "type": "number"
+                        },
+                        {
+                            "id": "561fda8a-7af7-45f8-8992-828109cbfd44",
+                            "name": "actions.potential.latest",
+                            "value": "={{ $json.records.sort((a, b) => a.startTime.toDateTime() > b.startTime.toDateTime()).filter(x => x?.actionStatus == \"PotentialActionStatus\")?.[0]  }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "e4c5c0bb-9520-4140-aa3f-e765a7114ad4",
+                            "name": "actions.active.numberOfItems",
+                            "value": "={{ $json.records.filter(x => x.actionStatus == \"ActiveActionStatus\").length }}",
+                            "type": "number"
+                        },
+                        {
+                            "id": "b1fb3b41-6046-42c8-adde-d3b67aee697a",
+                            "name": "actions.active.latest",
+                            "value": "={{ $json.records.sort((a, b) => a.startTime.toDateTime() > b.startTime.toDateTime()).filter(x => x?.actionStatus == \"FailedActionStatus\")?.[0]  }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "33f31ef6-d843-4091-9f7e-1df116e26ef9",
+                            "name": "actions.completed.numberOfItems",
+                            "value": "={{ $json.records.filter(x => x.actionStatus == \"CompletedActionStatus\").length }}",
+                            "type": "number"
+                        },
+                        {
+                            "id": "bbc6acf3-2e1c-4dc6-8efe-7d68a44d5d4c",
+                            "name": "actions.completed.latest",
+                            "value": "={{ $json.records.sort((a, b) => a.startTime.toDateTime() > b.startTime.toDateTime()).filter(x => x?.actionStatus == \"CompletedActionStatus\")?.[0]  }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "95e18e3d-80bd-4cd8-ad51-f89e896a48fe",
+                            "name": "actions.failed.numberOfItems",
+                            "value": "={{ $json.records.filter(x => x.actionStatus == \"FailedActionStatus\").length }}",
+                            "type": "number"
+                        },
+                        {
+                            "id": "e6eb19ea-8175-4993-8da7-f4d014467bbc",
+                            "name": "actions.failed.latest",
+                            "value": "={{ $json.records.sort((a, b) => a.startTime.toDateTime() > b.startTime.toDateTime()).filter(x => x?.actionStatus == \"FailedActionStatus\")?.[0]  }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                896,
+                0
+            ],
+            "id": "7f02870b-4447-46c6-a228-8a3122ec6eb0",
+            "name": "Get last record"
+        }
+    ],
+    "connections": {
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Params",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Format": {
+            "main": [
+                [
+                    {
+                        "node": "Get last record",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Params": {
+            "main": [
+                [
+                    {
+                        "node": "Action",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Call 'api mongodb search v1'": {
+            "main": [
+                [
+                    {
+                        "node": "Format",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields": {
+            "main": [
+                [
+                    {
+                        "node": "Call 'api mongodb search v1'",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get last record": {
+            "main": [
+                []
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate",
+        "availableInMCP": true
+    },
+    "staticData": null,
+    "pinData": {
+        "When Executed by Another Workflow": [
+            {
+                "json": {
+                    "action": {
+                        "@context": "https://schema.org/",
+                        "@type": "Action",
+                        "@id": "https://www.test.com/action1#action",
+                        "name": "action_1",
+                        "actionStatus": "ActiveActionStatus",
+                        "startTime": "2025-01-01",
+                        "emdTime": "",
+                        "object": {
+                            "@type": "Thing",
+                            "@id": "https://www.test.com/thing1#thing",
+                            "name": "thing1",
+                            "url": "https://www.test.com/thing1"
+                        },
+                        "instrument": {
+                            "@type": "WebAPI",
+                            "@id": "https://www.test.com/webapi1#webapi",
+                            "name": "WebAPI1"
+                        },
+                        "result": ""
+                    }
+                }
+            }
+        ]
+    },
+    "meta": null,
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "ACqbDJS3lE1Cg6GZ",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-22T12:35:43.741Z",
+            "updatedAt": "2026-12-22T12:35:43.741Z"
+        }
+    ],
+    "activeVersion": {
+        "versionId": "c11aa4b2-a189-4f10-b369-a5f3d087cac8",
+        "workflowId": "ACqbDJS3lE1Cg6GZ",
+        "nodes": [
+            {
+                "parameters": {
+                    "workflowInputs": {
+                        "values": [
+                            {
+                                "name": "action",
+                                "type": "object"
+                            }
+                        ]
+                    }
+                },
+                "type": "n8n-nodes-base.executeWorkflowTrigger",
+                "typeVersion": 1.1,
+                "position": [
+                    -448,
+                    0
+                ],
+                "id": "0351e73e-9148-45ae-8ebd-617fe798285c",
+                "name": "When Executed by Another Workflow"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "7cf8f86d-be31-4001-887c-ecb2b91e5c6a",
+                                "name": "records",
+                                "value": "={{ $json.output.result || []}}",
+                                "type": "array"
+                            }
+                        ]
+                    },
+                    "options": {
+                        "ignoreConversionErrors": true
+                    }
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    672,
+                    0
+                ],
+                "id": "9e2a68b3-68ab-40c3-94c3-74d193382233",
+                "name": "Format"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "31784879-2a81-49a9-a163-1b6f1341d027",
+                                "name": "action.@type",
+                                "value": "Action",
+                                "type": "string"
+                            },
+                            {
+                                "id": "f8fe532d-0561-48f1-9f0f-0f26e166327e",
+                                "name": "action.@id",
+                                "value": "=https://n8n.tactik8.com/workflow/{{ $workflow.id }}/execution/{{ $execution.id }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "e8d3982e-3c99-4ece-a41e-628a085689e4",
+                                "name": "action.name",
+                                "value": "={{ $workflow.name }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "91cedf8f-774c-4fb4-a349-9dc33ff24603",
+                                "name": "action.object",
+                                "value": "={{ $json.object }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "00c9e5ea-eb61-4af5-9e78-51da9cc92f4f",
+                                "name": "action.startTime",
+                                "value": "={{ $now }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "0c0692c5-5326-4175-b2a3-28753d95e30f",
+                                "name": "action.endTime",
+                                "value": "",
+                                "type": "string"
+                            },
+                            {
+                                "id": "899b1d28-272f-4cc6-b98a-9cb8da64cf17",
+                                "name": "action.actionStatus",
+                                "value": "ActiveActionStatus",
+                                "type": "string"
+                            },
+                            {
+                                "id": "950385b8-08f8-40b0-9895-6189ad2c0ef3",
+                                "name": "action.instrument.@type",
+                                "value": "WebAPI",
+                                "type": "string"
+                            },
+                            {
+                                "id": "28776b11-af12-4ea1-827e-a5adfc747bab",
+                                "name": "action.instrument.@id",
+                                "value": "=https://n9n.tactik8.com/workflow/{{ $workflow.id }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "f2ff0d43-23e3-4353-a3b4-4545f359d9de",
+                                "name": "action.instrument.name",
+                                "value": "={{ $workflow.name }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "6c1f0c83-6d61-46ae-be3a-3e8335390c12",
+                                "name": "action.hasPart",
+                                "value": "={{ [] }}",
+                                "type": "array"
+                            },
+                            {
+                                "id": "232e08d4-916b-46be-882a-5e651e84139d",
+                                "name": "config",
+                                "value": "={{ $json.config }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    0,
+                    0
+                ],
+                "id": "45df61ce-6813-44c2-ace4-42b0d73e0c08",
+                "name": "Action"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "cd3aa51e-5a94-4ce3-8e07-7e2052dc0e2b",
+                                "name": "object",
+                                "value": "={{ $json.action || {} }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "6ca8f241-e9ea-4b2e-a36a-1ea85dbfdf5e",
+                                "name": "config.databaseID",
+                                "value": "taskrunner",
+                                "type": "string"
+                            },
+                            {
+                                "id": "7a2ded9c-f155-44c1-ba37-a70e7f88e665",
+                                "name": "config.tenantID",
+                                "value": "taskrunner1",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    -224,
+                    0
+                ],
+                "id": "09c4a2cd-2592-4d32-a52c-6a81c96ff662",
+                "name": "Params"
+            },
+            {
+                "parameters": {
+                    "workflowId": {
+                        "__rl": true,
+                        "value": "vd1AcIs5rafMO0Zx",
+                        "mode": "list",
+                        "cachedResultUrl": "/workflow/vd1AcIs5rafMO0Zx",
+                        "cachedResultName": "api mongodb search v1"
+                    },
+                    "workflowInputs": {
+                        "mappingMode": "defineBelow",
+                        "value": {
+                            "tenantID": "={{ $json.config.tenantID }}",
+                            "filter": "={{ $json.config.filter }}"
+                        },
+                        "matchingColumns": [],
+                        "schema": [
+                            {
+                                "id": "databaseID",
+                                "displayName": "databaseID",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "string",
+                                "removed": false
+                            },
+                            {
+                                "id": "tenantID",
+                                "displayName": "tenantID",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "string",
+                                "removed": false
+                            },
+                            {
+                                "id": "filter",
+                                "displayName": "filter",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "object",
+                                "removed": false
+                            },
+                            {
+                                "id": "limit",
+                                "displayName": "limit",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "string",
+                                "removed": false
+                            },
+                            {
+                                "id": "offset",
+                                "displayName": "offset",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "string",
+                                "removed": false
+                            },
+                            {
+                                "id": "orderBy",
+                                "displayName": "orderBy",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "string",
+                                "removed": false
+                            },
+                            {
+                                "id": "orderDirection",
+                                "displayName": "orderDirection",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "string",
+                                "removed": false
+                            }
+                        ],
+                        "attemptToConvertTypes": false,
+                        "convertFieldsToString": true
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.executeWorkflow",
+                "typeVersion": 1.4,
+                "position": [
+                    448,
+                    0
+                ],
+                "id": "104c73d2-e508-4c9b-8a5c-c6ae5d6e57a3",
+                "name": "Call 'api mongodb search v1'"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "777d27ed-9b53-43c0-a224-b8a17af60b1d",
+                                "name": "action",
+                                "value": "={{ $json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "eda8be1d-1c78-4fec-8e2f-79142fb0a064",
+                                "name": "config",
+                                "value": "={{ $json.config }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "2851b4ce-720c-497e-8234-304c08f99be1",
+                                "name": "config.filter.@type",
+                                "value": "Action",
+                                "type": "string"
+                            },
+                            {
+                                "id": "fe9d9cb3-f3a1-433d-ac7d-72b768ea8c33",
+                                "name": "config.filter.instrument.@id",
+                                "value": "={{ $json.action.object.instrument['@id'] }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "cd9d5e3d-b9ea-4ae0-b393-419f8a146ee9",
+                                "name": "config.filter.object.@id",
+                                "value": "={{ $json.action.object.object['@id'] }}",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    224,
+                    0
+                ],
+                "id": "ed5c8dc0-b974-4364-84b3-e38a9c597e05",
+                "name": "Edit Fields"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "ac0728c4-8695-4748-a951-5f4ae3283e0c",
+                                "name": "actions.records",
+                                "value": "={{ $json.records }}",
+                                "type": "array"
+                            },
+                            {
+                                "id": "51ee04d6-929c-4bd7-b771-38c714778104",
+                                "name": "actions.latest",
+                                "value": "={{ $json.records.sort((a, b) => a.startTime.toDateTime() > b.startTime.toDateTime())?.[0] || {} }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "9e78ecd5-a64e-403a-93c6-53c4044bd1a5",
+                                "name": "actions.potential.numberOfItems",
+                                "value": "={{ $json.records.filter(x => x.actionStatus == \"PotentialActionStatus\").length }}",
+                                "type": "number"
+                            },
+                            {
+                                "id": "561fda8a-7af7-45f8-8992-828109cbfd44",
+                                "name": "actions.potential.latest",
+                                "value": "={{ $json.records.sort((a, b) => a.startTime.toDateTime() > b.startTime.toDateTime()).filter(x => x?.actionStatus == \"PotentialActionStatus\")?.[0]  }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "e4c5c0bb-9520-4140-aa3f-e765a7114ad4",
+                                "name": "actions.active.numberOfItems",
+                                "value": "={{ $json.records.filter(x => x.actionStatus == \"ActiveActionStatus\").length }}",
+                                "type": "number"
+                            },
+                            {
+                                "id": "b1fb3b41-6046-42c8-adde-d3b67aee697a",
+                                "name": "actions.active.latest",
+                                "value": "={{ $json.records.sort((a, b) => a.startTime.toDateTime() > b.startTime.toDateTime()).filter(x => x?.actionStatus == \"FailedActionStatus\")?.[0]  }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "33f31ef6-d843-4091-9f7e-1df116e26ef9",
+                                "name": "actions.completed.numberOfItems",
+                                "value": "={{ $json.records.filter(x => x.actionStatus == \"CompletedActionStatus\").length }}",
+                                "type": "number"
+                            },
+                            {
+                                "id": "bbc6acf3-2e1c-4dc6-8efe-7d68a44d5d4c",
+                                "name": "actions.completed.latest",
+                                "value": "={{ $json.records.sort((a, b) => a.startTime.toDateTime() > b.startTime.toDateTime()).filter(x => x?.actionStatus == \"CompletedActionStatus\")?.[0]  }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "95e18e3d-80bd-4cd8-ad51-f89e896a48fe",
+                                "name": "actions.failed.numberOfItems",
+                                "value": "={{ $json.records.filter(x => x.actionStatus == \"FailedActionStatus\").length }}",
+                                "type": "number"
+                            },
+                            {
+                                "id": "e6eb19ea-8175-4993-8da7-f4d014467bbc",
+                                "name": "actions.failed.latest",
+                                "value": "={{ $json.records.sort((a, b) => a.startTime.toDateTime() > b.startTime.toDateTime()).filter(x => x?.actionStatus == \"FailedActionStatus\")?.[0]  }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    896,
+                    0
+                ],
+                "id": "7f02870b-4447-46c6-a228-8a3122ec6eb0",
+                "name": "Get last record"
+            }
+        ],
+        "connections": {
+            "When Executed by Another Workflow": {
+                "main": [
+                    [
+                        {
+                            "node": "Params",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Format": {
+                "main": [
+                    [
+                        {
+                            "node": "Get last record",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Action": {
+                "main": [
+                    [
+                        {
+                            "node": "Edit Fields",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Params": {
+                "main": [
+                    [
+                        {
+                            "node": "Action",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Call 'api mongodb search v1'": {
+                "main": [
+                    [
+                        {
+                            "node": "Format",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Edit Fields": {
+                "main": [
+                    [
+                        {
+                            "node": "Call 'api mongodb search v1'",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Get last record": {
+                "main": [
+                    []
+                ]
+            }
+        },
+        "nodeGroups": [],
+        "authors": "Admin Account",
+        "name": "Version c11aa4b2",
+        "description": "",
+        "autosaved": false,
+        "createdAt": "2026-12-22T16:23:37.323Z",
+        "updatedAt": "2026-12-22T16:23:40.835Z"
+    },
+    "error": "The resource you are requesting could not be found"
+}
