@@ -1,0 +1,810 @@
+{
+    "id": "qUNwbBad8de2fWrj",
+    "name": "taskRunner closeTask V1",
+    "active": true,
+    "activeVersionId": "8eee801b-20c6-40bd-b3d6-c5c2a5ecb117",
+    "createdAt": "2026-12-22T15:15:04.844Z",
+    "updatedAt": "2026-12-22T16:08:47.942Z",
+    "isArchived": false,
+    "versionId": "8eee801b-20c6-40bd-b3d6-c5c2a5ecb117",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "workflowInputs": {
+                    "values": [
+                        {
+                            "name": "action",
+                            "type": "object"
+                        },
+                        {
+                            "name": "config",
+                            "type": "object"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.1,
+            "position": [
+                -1040,
+                176
+            ],
+            "id": "79dfd96f-5d65-4f60-8701-5606739bda82",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "content": "## Checks if a task already exists in db. \n\nIf completed, returns compleyted action with result. \nIf doesn't exist, creates the task in db",
+                "height": 304,
+                "width": 528
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [
+                -496,
+                -560
+            ],
+            "typeVersion": 1,
+            "id": "916fada6-8199-47ec-b894-ea652d4f0c05",
+            "name": "Sticky Note"
+        },
+        {
+            "parameters": {
+                "workflowId": {
+                    "__rl": true,
+                    "value": "nCpxLzuzhQoD0KE0",
+                    "mode": "list",
+                    "cachedResultUrl": "/workflow/nCpxLzuzhQoD0KE0",
+                    "cachedResultName": "taskRunner cancelActiveTasks v1"
+                },
+                "workflowInputs": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "error": "=Action canceled by follow-up action: {{ $('Sub1 input').item.json.config.action['@id'] }}",
+                        "action": "={{ $('Sub1 input').item.json.config.action }}",
+                        "config": "={{ $json.config.config }}"
+                    },
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "action",
+                            "displayName": "action",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "object",
+                            "removed": false
+                        },
+                        {
+                            "id": "config",
+                            "displayName": "config",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "error",
+                            "displayName": "error",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "string",
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": true
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.executeWorkflow",
+            "typeVersion": 1.4,
+            "position": [
+                -304,
+                192
+            ],
+            "id": "99ddcab2-3a2b-4525-980c-b6d667d06210",
+            "name": "Call 'taskRunner cancelActiveTasks v1'"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "26d0b427-4b94-4dd7-8480-028ea1ca6a51",
+                            "name": "config",
+                            "value": "={{ $json }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                -656,
+                192
+            ],
+            "id": "ec618433-732c-4f8f-a04a-d65886dcdd65",
+            "name": "Sub1 input"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "265fbad4-e2fe-4593-8eb4-55fe999e71a1",
+                            "name": "config",
+                            "value": "={{ $('Sub1 input').item.json.config }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                16,
+                192
+            ],
+            "id": "4f273e72-5a08-4ba3-b409-b61a8b5fbfbb",
+            "name": "Sub1 Output"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "ccae1c65-b6aa-430b-b941-0aa03f59244d",
+                            "name": "config",
+                            "value": "={{ $json.config }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                384,
+                192
+            ],
+            "id": "14b81115-c799-4b4e-a999-3a33d58140f2",
+            "name": "Sub Input 2"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "2f6ec4d9-f9cb-4046-88ec-76060212d063",
+                            "name": "config",
+                            "value": "={{ $json.config }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "fe86c339-1d09-44d4-8484-e5d86b0c1ae1",
+                            "name": "config.action.actionStatus",
+                            "value": "CompletedActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "0695535e-44d7-431e-beb3-6945e29cdbda",
+                            "name": "config.action.endTime",
+                            "value": "={{ $json.config.action?.endTime || $now.toISO() }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                608,
+                192
+            ],
+            "id": "f6f9145d-d838-4bb7-be62-bf8932594e2d",
+            "name": "Close action"
+        },
+        {
+            "parameters": {
+                "workflowId": {
+                    "__rl": true,
+                    "value": "BIEA9eOeb46qsdYL",
+                    "mode": "list",
+                    "cachedResultUrl": "/workflow/BIEA9eOeb46qsdYL",
+                    "cachedResultName": "taskRunner post v1"
+                },
+                "workflowInputs": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "action": "={{ $json.config.action }}"
+                    },
+                    "matchingColumns": [
+                        "action"
+                    ],
+                    "schema": [
+                        {
+                            "id": "action",
+                            "displayName": "action",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "object",
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": true
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.executeWorkflow",
+            "typeVersion": 1.4,
+            "position": [
+                832,
+                192
+            ],
+            "id": "39e116f1-5f64-49b5-92d9-60615841c478",
+            "name": "Call 'taskRunner post v1'",
+            "alwaysOutputData": true
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "1885b25a-f857-42df-a395-b668318d0764",
+                            "name": "action",
+                            "value": "={{ $('Close action').item.json.config.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "4255f75a-da76-41dd-b8c4-4b61b3b1e40a",
+                            "name": "config",
+                            "value": "={{ $('When Executed by Another Workflow').item.json.config || {} }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1056,
+                192
+            ],
+            "id": "ee67a4da-b516-4322-8e0b-6183b21d2319",
+            "name": "Output"
+        }
+    ],
+    "connections": {
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Sub1 input",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Call 'taskRunner cancelActiveTasks v1'": {
+            "main": [
+                [
+                    {
+                        "node": "Sub1 Output",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Sub1 input": {
+            "main": [
+                [
+                    {
+                        "node": "Call 'taskRunner cancelActiveTasks v1'",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Sub1 Output": {
+            "main": [
+                [
+                    {
+                        "node": "Sub Input 2",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Sub Input 2": {
+            "main": [
+                [
+                    {
+                        "node": "Close action",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Close action": {
+            "main": [
+                [
+                    {
+                        "node": "Call 'taskRunner post v1'",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Call 'taskRunner post v1'": {
+            "main": [
+                [
+                    {
+                        "node": "Output",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [
+        {
+            "id": "0ce218d4-ed2e-4152-b50d-0190a31511c0",
+            "name": "Cancel active tasks",
+            "nodeIds": [
+                "99ddcab2-3a2b-4525-980c-b6d667d06210",
+                "ec618433-732c-4f8f-a04a-d65886dcdd65",
+                "4f273e72-5a08-4ba3-b409-b61a8b5fbfbb"
+            ]
+        }
+    ],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate",
+        "availableInMCP": true
+    },
+    "staticData": null,
+    "pinData": {
+        "When Executed by Another Workflow": [
+            {
+                "json": {
+                    "action": {
+                        "@context": "https://schema.org/",
+                        "@type": "Action",
+                        "@id": "https://www.test.com/action1#action",
+                        "name": "action_1",
+                        "actionStatus": "ActiveActionStatus",
+                        "startTime": "2025-01-01",
+                        "emdTime": "",
+                        "object": {
+                            "@type": "Thing",
+                            "@id": "https://www.test.com/thing1#thing",
+                            "name": "thing1",
+                            "url": "https://www.test.com/thing1"
+                        },
+                        "instrument": {
+                            "@type": "WebAPI",
+                            "@id": "https://www.test.com/webapi1#webapi",
+                            "name": "WebAPI1"
+                        },
+                        "result": ""
+                    },
+                    "cancelActiveRuns": null,
+                    "maxErrors": null
+                }
+            }
+        ]
+    },
+    "meta": null,
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "qUNwbBad8de2fWrj",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-22T15:15:04.844Z",
+            "updatedAt": "2026-12-22T15:15:04.844Z"
+        }
+    ],
+    "activeVersion": {
+        "versionId": "8eee801b-20c6-40bd-b3d6-c5c2a5ecb117",
+        "workflowId": "qUNwbBad8de2fWrj",
+        "nodes": [
+            {
+                "parameters": {
+                    "workflowInputs": {
+                        "values": [
+                            {
+                                "name": "action",
+                                "type": "object"
+                            },
+                            {
+                                "name": "config",
+                                "type": "object"
+                            }
+                        ]
+                    }
+                },
+                "type": "n8n-nodes-base.executeWorkflowTrigger",
+                "typeVersion": 1.1,
+                "position": [
+                    -1040,
+                    176
+                ],
+                "id": "79dfd96f-5d65-4f60-8701-5606739bda82",
+                "name": "When Executed by Another Workflow"
+            },
+            {
+                "parameters": {
+                    "content": "## Checks if a task already exists in db. \n\nIf completed, returns compleyted action with result. \nIf doesn't exist, creates the task in db",
+                    "height": 304,
+                    "width": 528
+                },
+                "type": "n8n-nodes-base.stickyNote",
+                "position": [
+                    -496,
+                    -560
+                ],
+                "typeVersion": 1,
+                "id": "916fada6-8199-47ec-b894-ea652d4f0c05",
+                "name": "Sticky Note"
+            },
+            {
+                "parameters": {
+                    "workflowId": {
+                        "__rl": true,
+                        "value": "nCpxLzuzhQoD0KE0",
+                        "mode": "list",
+                        "cachedResultUrl": "/workflow/nCpxLzuzhQoD0KE0",
+                        "cachedResultName": "taskRunner cancelActiveTasks v1"
+                    },
+                    "workflowInputs": {
+                        "mappingMode": "defineBelow",
+                        "value": {
+                            "error": "=Action canceled by follow-up action: {{ $('Sub1 input').item.json.config.action['@id'] }}",
+                            "action": "={{ $('Sub1 input').item.json.config.action }}",
+                            "config": "={{ $json.config.config }}"
+                        },
+                        "matchingColumns": [],
+                        "schema": [
+                            {
+                                "id": "action",
+                                "displayName": "action",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "object",
+                                "removed": false
+                            },
+                            {
+                                "id": "config",
+                                "displayName": "config",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "removed": false
+                            },
+                            {
+                                "id": "error",
+                                "displayName": "error",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "string",
+                                "removed": false
+                            }
+                        ],
+                        "attemptToConvertTypes": false,
+                        "convertFieldsToString": true
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.executeWorkflow",
+                "typeVersion": 1.4,
+                "position": [
+                    -304,
+                    192
+                ],
+                "id": "99ddcab2-3a2b-4525-980c-b6d667d06210",
+                "name": "Call 'taskRunner cancelActiveTasks v1'"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "26d0b427-4b94-4dd7-8480-028ea1ca6a51",
+                                "name": "config",
+                                "value": "={{ $json }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    -656,
+                    192
+                ],
+                "id": "ec618433-732c-4f8f-a04a-d65886dcdd65",
+                "name": "Sub1 input"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "265fbad4-e2fe-4593-8eb4-55fe999e71a1",
+                                "name": "config",
+                                "value": "={{ $('Sub1 input').item.json.config }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    16,
+                    192
+                ],
+                "id": "4f273e72-5a08-4ba3-b409-b61a8b5fbfbb",
+                "name": "Sub1 Output"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "ccae1c65-b6aa-430b-b941-0aa03f59244d",
+                                "name": "config",
+                                "value": "={{ $json.config }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    384,
+                    192
+                ],
+                "id": "14b81115-c799-4b4e-a999-3a33d58140f2",
+                "name": "Sub Input 2"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "2f6ec4d9-f9cb-4046-88ec-76060212d063",
+                                "name": "config",
+                                "value": "={{ $json.config }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "fe86c339-1d09-44d4-8484-e5d86b0c1ae1",
+                                "name": "config.action.actionStatus",
+                                "value": "CompletedActionStatus",
+                                "type": "string"
+                            },
+                            {
+                                "id": "0695535e-44d7-431e-beb3-6945e29cdbda",
+                                "name": "config.action.endTime",
+                                "value": "={{ $json.config.action?.endTime || $now.toISO() }}",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    608,
+                    192
+                ],
+                "id": "f6f9145d-d838-4bb7-be62-bf8932594e2d",
+                "name": "Close action"
+            },
+            {
+                "parameters": {
+                    "workflowId": {
+                        "__rl": true,
+                        "value": "BIEA9eOeb46qsdYL",
+                        "mode": "list",
+                        "cachedResultUrl": "/workflow/BIEA9eOeb46qsdYL",
+                        "cachedResultName": "taskRunner post v1"
+                    },
+                    "workflowInputs": {
+                        "mappingMode": "defineBelow",
+                        "value": {
+                            "action": "={{ $json.config.action }}"
+                        },
+                        "matchingColumns": [
+                            "action"
+                        ],
+                        "schema": [
+                            {
+                                "id": "action",
+                                "displayName": "action",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "object",
+                                "removed": false
+                            }
+                        ],
+                        "attemptToConvertTypes": false,
+                        "convertFieldsToString": true
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.executeWorkflow",
+                "typeVersion": 1.4,
+                "position": [
+                    832,
+                    192
+                ],
+                "id": "39e116f1-5f64-49b5-92d9-60615841c478",
+                "name": "Call 'taskRunner post v1'",
+                "alwaysOutputData": true
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "1885b25a-f857-42df-a395-b668318d0764",
+                                "name": "action",
+                                "value": "={{ $('Close action').item.json.config.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "4255f75a-da76-41dd-b8c4-4b61b3b1e40a",
+                                "name": "config",
+                                "value": "={{ $('When Executed by Another Workflow').item.json.config || {} }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    1056,
+                    192
+                ],
+                "id": "ee67a4da-b516-4322-8e0b-6183b21d2319",
+                "name": "Output"
+            }
+        ],
+        "connections": {
+            "When Executed by Another Workflow": {
+                "main": [
+                    [
+                        {
+                            "node": "Sub1 input",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Call 'taskRunner cancelActiveTasks v1'": {
+                "main": [
+                    [
+                        {
+                            "node": "Sub1 Output",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Sub1 input": {
+                "main": [
+                    [
+                        {
+                            "node": "Call 'taskRunner cancelActiveTasks v1'",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Sub1 Output": {
+                "main": [
+                    [
+                        {
+                            "node": "Sub Input 2",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Sub Input 2": {
+                "main": [
+                    [
+                        {
+                            "node": "Close action",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Close action": {
+                "main": [
+                    [
+                        {
+                            "node": "Call 'taskRunner post v1'",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Call 'taskRunner post v1'": {
+                "main": [
+                    [
+                        {
+                            "node": "Output",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            }
+        },
+        "nodeGroups": [
+            {
+                "id": "0ce218d4-ed2e-4152-b50d-0190a31511c0",
+                "name": "Cancel active tasks",
+                "nodeIds": [
+                    "99ddcab2-3a2b-4525-980c-b6d667d06210",
+                    "ec618433-732c-4f8f-a04a-d65886dcdd65",
+                    "4f273e72-5a08-4ba3-b409-b61a8b5fbfbb"
+                ]
+            }
+        ],
+        "authors": "Admin Account",
+        "name": "Version 8eee801b",
+        "description": "",
+        "autosaved": true,
+        "createdAt": "2026-12-22T16:08:47.943Z",
+        "updatedAt": "2026-12-22T16:08:57.751Z"
+    },
+    "error": "The resource you are requesting could not be found"
+}
