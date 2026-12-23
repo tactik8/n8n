@@ -1,0 +1,1025 @@
+{
+    "id": "nCpxLzuzhQoD0KE0",
+    "name": "taskRunner cancelActiveTasks v1",
+    "active": true,
+    "activeVersionId": "56a98640-dbf5-425a-96d8-15f6ae905d39",
+    "createdAt": "2026-12-22T13:22:03.027Z",
+    "updatedAt": "2026-12-22T16:03:56.830Z",
+    "isArchived": false,
+    "versionId": "56a98640-dbf5-425a-96d8-15f6ae905d39",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "workflowInputs": {
+                    "values": [
+                        {
+                            "name": "action",
+                            "type": "object"
+                        },
+                        {
+                            "name": "config",
+                            "type": "any"
+                        },
+                        {
+                            "name": "error"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.1,
+            "position": [
+                -624,
+                -96
+            ],
+            "id": "e11cd1e0-3a57-4e15-9d6b-78f39e9e7e93",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "workflowId": {
+                    "__rl": true,
+                    "value": "ACqbDJS3lE1Cg6GZ",
+                    "mode": "list",
+                    "cachedResultUrl": "/workflow/ACqbDJS3lE1Cg6GZ",
+                    "cachedResultName": "taskRunner get v1"
+                },
+                "workflowInputs": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "action": "={{ $json.action }}"
+                    },
+                    "matchingColumns": [
+                        "action"
+                    ],
+                    "schema": [
+                        {
+                            "id": "action",
+                            "displayName": "action",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "object",
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": true
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.executeWorkflow",
+            "typeVersion": 1.4,
+            "position": [
+                -144,
+                0
+            ],
+            "id": "9f73911f-8966-43c1-82f9-cd4f47831197",
+            "name": "Call 'taskRunner get v1'"
+        },
+        {
+            "parameters": {
+                "content": "## Checks if a task already exists in db. \n\nIf completed, returns compleyted action with result. \nIf doesn't exist, creates the task in db",
+                "height": 304,
+                "width": 528
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [
+                -432,
+                -608
+            ],
+            "typeVersion": 1,
+            "id": "bbe261db-aaa4-48d6-9d96-ba4fe2415172",
+            "name": "Sticky Note"
+        },
+        {
+            "parameters": {
+                "fieldToSplitOut": "actions.records",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.splitOut",
+            "typeVersion": 1.1,
+            "position": [
+                80,
+                0
+            ],
+            "id": "8e677b86-1157-429b-b958-0224c976fb71",
+            "name": "Split Out"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "bb8054e2-0fae-4887-b2bc-d7a58ca027fa",
+                            "name": "record",
+                            "value": "={{ $json }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "5e2d08ca-f6d6-406d-9e6a-a4fa6dc335c9",
+                            "name": "record.actionStatus",
+                            "value": "=FailedActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "46f95325-6a40-4ae7-b6c0-395500b3cbba",
+                            "name": "record.endTime",
+                            "value": "={{ $now.toISO() }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "fc702e8b-3d1e-47a6-800a-9a031682f155",
+                            "name": "record.error",
+                            "value": "={{ $('When Executed by Another Workflow').item.json.error }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                768,
+                128
+            ],
+            "id": "0660d4fb-21db-4c56-80d6-f5e15230d13e",
+            "name": "Edit Fields"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 4
+                    },
+                    "conditions": [
+                        {
+                            "id": "55e5d61e-fddb-4fc5-8c64-623be24ea1ef",
+                            "leftValue": "={{ $json.actionStatus }}",
+                            "rightValue": "CompletedActionStatus",
+                            "operator": {
+                                "type": "string",
+                                "operation": "notEquals"
+                            }
+                        },
+                        {
+                            "id": "7b38c2f4-36c4-4e0f-a03e-42b6c6c2859d",
+                            "leftValue": "={{ $json.actionStatus }}",
+                            "rightValue": "FailedActionStatus",
+                            "operator": {
+                                "type": "string",
+                                "operation": "notEquals"
+                            }
+                        },
+                        {
+                            "id": "f08beef4-c27a-4b9a-93ad-2a03b95afaea",
+                            "leftValue": "={{ $json['@id'] }}",
+                            "rightValue": "={{ $('When Executed by Another Workflow').item.json.action['@id'] }}",
+                            "operator": {
+                                "type": "string",
+                                "operation": "notEquals"
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.filter",
+            "typeVersion": 2.4,
+            "position": [
+                304,
+                0
+            ],
+            "id": "30cc8f9e-8eb9-4381-9e6b-1640486e2316",
+            "name": "Filter",
+            "alwaysOutputData": true
+        },
+        {
+            "parameters": {
+                "workflowId": {
+                    "__rl": true,
+                    "value": "BIEA9eOeb46qsdYL",
+                    "mode": "list",
+                    "cachedResultUrl": "/workflow/BIEA9eOeb46qsdYL",
+                    "cachedResultName": "taskRunner post v1"
+                },
+                "workflowInputs": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "action": "={{ $json.record }}"
+                    },
+                    "matchingColumns": [
+                        "action"
+                    ],
+                    "schema": [
+                        {
+                            "id": "action",
+                            "displayName": "action",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "object",
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": true
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.executeWorkflow",
+            "typeVersion": 1.4,
+            "position": [
+                976,
+                128
+            ],
+            "id": "16ad7dff-fc32-4bf7-a4de-2bc08f71516a",
+            "name": "Call 'taskRunner post v1'"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 4
+                    },
+                    "conditions": [
+                        {
+                            "id": "1fcb3561-39d3-46f2-8a3e-38e9b9842e13",
+                            "leftValue": "={{ $json.action.object['@id'] || \"\"}}",
+                            "rightValue": "",
+                            "operator": {
+                                "type": "string",
+                                "operation": "empty",
+                                "singleValue": true
+                            }
+                        },
+                        {
+                            "id": "2a6a6692-567f-4905-9cd5-11aa974d9261",
+                            "leftValue": "={{ $json.action.instrument['@id'] || \"\" }}",
+                            "rightValue": "",
+                            "operator": {
+                                "type": "string",
+                                "operation": "empty",
+                                "singleValue": true
+                            }
+                        }
+                    ],
+                    "combinator": "or"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.4,
+            "position": [
+                -368,
+                -96
+            ],
+            "id": "361d22ab-e007-4f7f-881f-97ce36acd85f",
+            "name": "If - Skip if empty"
+        },
+        {
+            "parameters": {
+                "fieldsToAggregate": {
+                    "fieldToAggregate": [
+                        {}
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.aggregate",
+            "typeVersion": 1,
+            "position": [
+                1248,
+                0
+            ],
+            "id": "53ac2031-c623-4047-898b-ecbf7c27cd03",
+            "name": "Aggregate"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 4
+                    },
+                    "conditions": [
+                        {
+                            "id": "4a480313-1f28-44c8-8002-a239ea120d9a",
+                            "leftValue": "={{ $json }}",
+                            "rightValue": "",
+                            "operator": {
+                                "type": "object",
+                                "operation": "empty",
+                                "singleValue": true
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.4,
+            "position": [
+                528,
+                0
+            ],
+            "id": "aa41ab01-e644-4022-b3d3-7a8afdc5037d",
+            "name": "If"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "62a2c277-dee2-4563-bd77-7dc63692b676",
+                            "name": "action",
+                            "value": "={{ $('When Executed by Another Workflow').item.json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "1f8262f7-6d22-4d84-8876-74fda26e97a1",
+                            "name": "config",
+                            "value": "={{ $('When Executed by Another Workflow').item.json.config || {} }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1472,
+                -208
+            ],
+            "id": "124d0dbe-4ddf-4d68-bc7f-1ef768ee4d90",
+            "name": "Edit Fields1"
+        }
+    ],
+    "connections": {
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "If - Skip if empty",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Call 'taskRunner get v1'": {
+            "main": [
+                [
+                    {
+                        "node": "Split Out",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Split Out": {
+            "main": [
+                [
+                    {
+                        "node": "Filter",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Filter": {
+            "main": [
+                [
+                    {
+                        "node": "If",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields": {
+            "main": [
+                [
+                    {
+                        "node": "Call 'taskRunner post v1'",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "If - Skip if empty": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Call 'taskRunner get v1'",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Call 'taskRunner post v1'": {
+            "main": [
+                [
+                    {
+                        "node": "Aggregate",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "If": {
+            "main": [
+                [
+                    {
+                        "node": "Aggregate",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Edit Fields",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Aggregate": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate",
+        "availableInMCP": true
+    },
+    "staticData": null,
+    "pinData": {
+        "When Executed by Another Workflow": [
+            {
+                "json": {
+                    "action": {
+                        "@context": "https://schema.org/",
+                        "@type": "Action",
+                        "@id": "https://www.test.com/action1#action",
+                        "name": "action_1",
+                        "actionStatus": "ActiveActionStatus",
+                        "startTime": "2025-01-01",
+                        "emdTime": "",
+                        "object": {
+                            "@type": "Thing",
+                            "@id": "https://www.test.com/thing1#thing",
+                            "name": "thing1",
+                            "url": "https://www.test.com/thing1"
+                        },
+                        "instrument": {
+                            "@type": "WebAPI",
+                            "@id": "https://www.test.com/webapi1#webapi",
+                            "name": "WebAPI1"
+                        },
+                        "result": ""
+                    },
+                    "error": "error message"
+                }
+            }
+        ]
+    },
+    "meta": null,
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "nCpxLzuzhQoD0KE0",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-22T13:22:03.027Z",
+            "updatedAt": "2026-12-22T13:22:03.027Z"
+        }
+    ],
+    "activeVersion": {
+        "versionId": "56a98640-dbf5-425a-96d8-15f6ae905d39",
+        "workflowId": "nCpxLzuzhQoD0KE0",
+        "nodes": [
+            {
+                "parameters": {
+                    "workflowInputs": {
+                        "values": [
+                            {
+                                "name": "action",
+                                "type": "object"
+                            },
+                            {
+                                "name": "config",
+                                "type": "any"
+                            },
+                            {
+                                "name": "error"
+                            }
+                        ]
+                    }
+                },
+                "type": "n8n-nodes-base.executeWorkflowTrigger",
+                "typeVersion": 1.1,
+                "position": [
+                    -624,
+                    -96
+                ],
+                "id": "e11cd1e0-3a57-4e15-9d6b-78f39e9e7e93",
+                "name": "When Executed by Another Workflow"
+            },
+            {
+                "parameters": {
+                    "workflowId": {
+                        "__rl": true,
+                        "value": "ACqbDJS3lE1Cg6GZ",
+                        "mode": "list",
+                        "cachedResultUrl": "/workflow/ACqbDJS3lE1Cg6GZ",
+                        "cachedResultName": "taskRunner get v1"
+                    },
+                    "workflowInputs": {
+                        "mappingMode": "defineBelow",
+                        "value": {
+                            "action": "={{ $json.action }}"
+                        },
+                        "matchingColumns": [
+                            "action"
+                        ],
+                        "schema": [
+                            {
+                                "id": "action",
+                                "displayName": "action",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "object",
+                                "removed": false
+                            }
+                        ],
+                        "attemptToConvertTypes": false,
+                        "convertFieldsToString": true
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.executeWorkflow",
+                "typeVersion": 1.4,
+                "position": [
+                    -144,
+                    0
+                ],
+                "id": "9f73911f-8966-43c1-82f9-cd4f47831197",
+                "name": "Call 'taskRunner get v1'"
+            },
+            {
+                "parameters": {
+                    "content": "## Checks if a task already exists in db. \n\nIf completed, returns compleyted action with result. \nIf doesn't exist, creates the task in db",
+                    "height": 304,
+                    "width": 528
+                },
+                "type": "n8n-nodes-base.stickyNote",
+                "position": [
+                    -432,
+                    -608
+                ],
+                "typeVersion": 1,
+                "id": "bbe261db-aaa4-48d6-9d96-ba4fe2415172",
+                "name": "Sticky Note"
+            },
+            {
+                "parameters": {
+                    "fieldToSplitOut": "actions.records",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.splitOut",
+                "typeVersion": 1.1,
+                "position": [
+                    80,
+                    0
+                ],
+                "id": "8e677b86-1157-429b-b958-0224c976fb71",
+                "name": "Split Out"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "bb8054e2-0fae-4887-b2bc-d7a58ca027fa",
+                                "name": "record",
+                                "value": "={{ $json }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "5e2d08ca-f6d6-406d-9e6a-a4fa6dc335c9",
+                                "name": "record.actionStatus",
+                                "value": "=FailedActionStatus",
+                                "type": "string"
+                            },
+                            {
+                                "id": "46f95325-6a40-4ae7-b6c0-395500b3cbba",
+                                "name": "record.endTime",
+                                "value": "={{ $now.toISO() }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "fc702e8b-3d1e-47a6-800a-9a031682f155",
+                                "name": "record.error",
+                                "value": "={{ $('When Executed by Another Workflow').item.json.error }}",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    768,
+                    128
+                ],
+                "id": "0660d4fb-21db-4c56-80d6-f5e15230d13e",
+                "name": "Edit Fields"
+            },
+            {
+                "parameters": {
+                    "conditions": {
+                        "options": {
+                            "caseSensitive": true,
+                            "leftValue": "",
+                            "typeValidation": "strict",
+                            "version": 4
+                        },
+                        "conditions": [
+                            {
+                                "id": "55e5d61e-fddb-4fc5-8c64-623be24ea1ef",
+                                "leftValue": "={{ $json.actionStatus }}",
+                                "rightValue": "CompletedActionStatus",
+                                "operator": {
+                                    "type": "string",
+                                    "operation": "notEquals"
+                                }
+                            },
+                            {
+                                "id": "7b38c2f4-36c4-4e0f-a03e-42b6c6c2859d",
+                                "leftValue": "={{ $json.actionStatus }}",
+                                "rightValue": "FailedActionStatus",
+                                "operator": {
+                                    "type": "string",
+                                    "operation": "notEquals"
+                                }
+                            },
+                            {
+                                "id": "f08beef4-c27a-4b9a-93ad-2a03b95afaea",
+                                "leftValue": "={{ $json['@id'] }}",
+                                "rightValue": "={{ $('When Executed by Another Workflow').item.json.action['@id'] }}",
+                                "operator": {
+                                    "type": "string",
+                                    "operation": "notEquals"
+                                }
+                            }
+                        ],
+                        "combinator": "and"
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.filter",
+                "typeVersion": 2.4,
+                "position": [
+                    304,
+                    0
+                ],
+                "id": "30cc8f9e-8eb9-4381-9e6b-1640486e2316",
+                "name": "Filter",
+                "alwaysOutputData": true
+            },
+            {
+                "parameters": {
+                    "workflowId": {
+                        "__rl": true,
+                        "value": "BIEA9eOeb46qsdYL",
+                        "mode": "list",
+                        "cachedResultUrl": "/workflow/BIEA9eOeb46qsdYL",
+                        "cachedResultName": "taskRunner post v1"
+                    },
+                    "workflowInputs": {
+                        "mappingMode": "defineBelow",
+                        "value": {
+                            "action": "={{ $json.record }}"
+                        },
+                        "matchingColumns": [
+                            "action"
+                        ],
+                        "schema": [
+                            {
+                                "id": "action",
+                                "displayName": "action",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "object",
+                                "removed": false
+                            }
+                        ],
+                        "attemptToConvertTypes": false,
+                        "convertFieldsToString": true
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.executeWorkflow",
+                "typeVersion": 1.4,
+                "position": [
+                    976,
+                    128
+                ],
+                "id": "16ad7dff-fc32-4bf7-a4de-2bc08f71516a",
+                "name": "Call 'taskRunner post v1'"
+            },
+            {
+                "parameters": {
+                    "conditions": {
+                        "options": {
+                            "caseSensitive": true,
+                            "leftValue": "",
+                            "typeValidation": "strict",
+                            "version": 4
+                        },
+                        "conditions": [
+                            {
+                                "id": "1fcb3561-39d3-46f2-8a3e-38e9b9842e13",
+                                "leftValue": "={{ $json.action.object['@id'] || \"\"}}",
+                                "rightValue": "",
+                                "operator": {
+                                    "type": "string",
+                                    "operation": "empty",
+                                    "singleValue": true
+                                }
+                            },
+                            {
+                                "id": "2a6a6692-567f-4905-9cd5-11aa974d9261",
+                                "leftValue": "={{ $json.action.instrument['@id'] || \"\" }}",
+                                "rightValue": "",
+                                "operator": {
+                                    "type": "string",
+                                    "operation": "empty",
+                                    "singleValue": true
+                                }
+                            }
+                        ],
+                        "combinator": "or"
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.if",
+                "typeVersion": 2.4,
+                "position": [
+                    -368,
+                    -96
+                ],
+                "id": "361d22ab-e007-4f7f-881f-97ce36acd85f",
+                "name": "If - Skip if empty"
+            },
+            {
+                "parameters": {
+                    "fieldsToAggregate": {
+                        "fieldToAggregate": [
+                            {}
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.aggregate",
+                "typeVersion": 1,
+                "position": [
+                    1248,
+                    0
+                ],
+                "id": "53ac2031-c623-4047-898b-ecbf7c27cd03",
+                "name": "Aggregate"
+            },
+            {
+                "parameters": {
+                    "conditions": {
+                        "options": {
+                            "caseSensitive": true,
+                            "leftValue": "",
+                            "typeValidation": "strict",
+                            "version": 4
+                        },
+                        "conditions": [
+                            {
+                                "id": "4a480313-1f28-44c8-8002-a239ea120d9a",
+                                "leftValue": "={{ $json }}",
+                                "rightValue": "",
+                                "operator": {
+                                    "type": "object",
+                                    "operation": "empty",
+                                    "singleValue": true
+                                }
+                            }
+                        ],
+                        "combinator": "and"
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.if",
+                "typeVersion": 2.4,
+                "position": [
+                    528,
+                    0
+                ],
+                "id": "aa41ab01-e644-4022-b3d3-7a8afdc5037d",
+                "name": "If"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "62a2c277-dee2-4563-bd77-7dc63692b676",
+                                "name": "action",
+                                "value": "={{ $('When Executed by Another Workflow').item.json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "1f8262f7-6d22-4d84-8876-74fda26e97a1",
+                                "name": "config",
+                                "value": "={{ $('When Executed by Another Workflow').item.json.config || {} }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    1472,
+                    -208
+                ],
+                "id": "124d0dbe-4ddf-4d68-bc7f-1ef768ee4d90",
+                "name": "Edit Fields1"
+            }
+        ],
+        "connections": {
+            "When Executed by Another Workflow": {
+                "main": [
+                    [
+                        {
+                            "node": "If - Skip if empty",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Call 'taskRunner get v1'": {
+                "main": [
+                    [
+                        {
+                            "node": "Split Out",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Split Out": {
+                "main": [
+                    [
+                        {
+                            "node": "Filter",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Filter": {
+                "main": [
+                    [
+                        {
+                            "node": "If",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Edit Fields": {
+                "main": [
+                    [
+                        {
+                            "node": "Call 'taskRunner post v1'",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "If - Skip if empty": {
+                "main": [
+                    [
+                        {
+                            "node": "Edit Fields1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ],
+                    [
+                        {
+                            "node": "Call 'taskRunner get v1'",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Call 'taskRunner post v1'": {
+                "main": [
+                    [
+                        {
+                            "node": "Aggregate",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "If": {
+                "main": [
+                    [
+                        {
+                            "node": "Aggregate",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ],
+                    [
+                        {
+                            "node": "Edit Fields",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Aggregate": {
+                "main": [
+                    [
+                        {
+                            "node": "Edit Fields1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            }
+        },
+        "nodeGroups": [],
+        "authors": "Admin Account",
+        "name": "Version 56a98640",
+        "description": "",
+        "autosaved": true,
+        "createdAt": "2026-12-22T16:03:56.831Z",
+        "updatedAt": "2026-12-22T16:04:16.643Z"
+    },
+    "error": "The resource you are requesting could not be found"
+}
