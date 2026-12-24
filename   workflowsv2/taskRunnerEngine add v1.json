@@ -1,0 +1,1795 @@
+{
+    "id": "gSFLZFNmRpABiyPU",
+    "name": "taskRunnerEngine add v1",
+    "active": true,
+    "activeVersionId": "2284fba0-74f5-4686-9d22-a325c5e6bf34",
+    "createdAt": "2026-12-23T16:05:10.213Z",
+    "updatedAt": "2026-12-23T16:58:12.247Z",
+    "isArchived": false,
+    "versionId": "bfe29d12-c452-4586-aeaf-c94dc51aa526",
+    "triggerCount": 0,
+    "nodes": [
+        {
+            "parameters": {
+                "workflowInputs": {
+                    "values": [
+                        {
+                            "name": "object",
+                            "type": "object"
+                        },
+                        {
+                            "name": "workflowID"
+                        },
+                        {
+                            "name": "callbackUrl"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1.3,
+            "position": [
+                -400,
+                -416
+            ],
+            "id": "a59543f3-a3ce-4c7b-b700-64ec57c4fdcf",
+            "name": "When Executed by Another Workflow"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "a796e775-2bdb-4895-9049-8ca4b4866a16",
+                            "name": "action",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "d753e148-e9bb-4d54-8440-2dfd302da08e",
+                            "name": "action.endTime",
+                            "value": "={{ $now }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "04fe1c9d-0038-48a7-9fff-2fe800ec9fc9",
+                            "name": "action.actionStatus",
+                            "value": "CompletedActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "0e2c2ea9-2294-4cac-a725-7fce94a67ffb",
+                            "name": "action.result",
+                            "value": "={{ $json.action.object }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                2528,
+                -416
+            ],
+            "id": "ba67487d-c8bf-41a8-9888-74baf342838d",
+            "name": "Action Close"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "2799b96a-ecdc-49c8-ab49-d5fe257365d6",
+                            "name": "output",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                2752,
+                -416
+            ],
+            "id": "8a17b63c-b930-43ff-aeac-0b362e74a404",
+            "name": "Output"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "31784879-2a81-49a9-a163-1b6f1341d027",
+                            "name": "action.@type",
+                            "value": "WorkflowAction",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f8fe532d-0561-48f1-9f0f-0f26e166327e",
+                            "name": "action.@id",
+                            "value": "=https://n8n.tactik8.com/workflow/{{ $workflow.id }}/execution/{{ $execution.id }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "e8d3982e-3c99-4ece-a41e-628a085689e4",
+                            "name": "action.name",
+                            "value": "={{ $workflow.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "00c9e5ea-eb61-4af5-9e78-51da9cc92f4f",
+                            "name": "action.startTime",
+                            "value": "={{ $now }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "0c0692c5-5326-4175-b2a3-28753d95e30f",
+                            "name": "action.endTime",
+                            "value": "",
+                            "type": "string"
+                        },
+                        {
+                            "id": "899b1d28-272f-4cc6-b98a-9cb8da64cf17",
+                            "name": "action.actionStatus",
+                            "value": "ActiveActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "950385b8-08f8-40b0-9895-6189ad2c0ef3",
+                            "name": "action.instrument.@type",
+                            "value": "WebAPI",
+                            "type": "string"
+                        },
+                        {
+                            "id": "28776b11-af12-4ea1-827e-a5adfc747bab",
+                            "name": "action.instrument.@id",
+                            "value": "=https://n9n.tactik8.com/workflow/{{ $workflow.id }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f2ff0d43-23e3-4353-a3b4-4545f359d9de",
+                            "name": "action.instrument.name",
+                            "value": "={{ $workflow.name }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "6c1f0c83-6d61-46ae-be3a-3e8335390c12",
+                            "name": "action.hasPart",
+                            "value": "={{ [] }}",
+                            "type": "array"
+                        },
+                        {
+                            "id": "232e08d4-916b-46be-882a-5e651e84139d",
+                            "name": "config",
+                            "value": "={{ $json }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "b1e78702-2096-4362-8d62-a6fb6aac3364",
+                            "name": "action.object",
+                            "value": "={{ $json.record }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                16,
+                -416
+            ],
+            "id": "5eda4bc8-9ee6-4805-9ce4-c06ce707b994",
+            "name": "Action"
+        },
+        {
+            "parameters": {
+                "rules": {
+                    "values": [
+                        {
+                            "conditions": {
+                                "options": {
+                                    "caseSensitive": true,
+                                    "leftValue": "",
+                                    "typeValidation": "strict",
+                                    "version": 4
+                                },
+                                "conditions": [
+                                    {
+                                        "id": "1d5fbe90-ebaa-4612-a502-e8104d852c78",
+                                        "leftValue": "={{ $json?.output?.actionStatus || $json?.action?.actionStatus }}",
+                                        "rightValue": "CompletedActionStatus",
+                                        "operator": {
+                                            "type": "string",
+                                            "operation": "equals",
+                                            "name": "filter.operator.equals"
+                                        }
+                                    }
+                                ],
+                                "combinator": "and"
+                            },
+                            "renameOutput": true,
+                            "outputKey": "Completed"
+                        },
+                        {
+                            "conditions": {
+                                "options": {
+                                    "caseSensitive": true,
+                                    "leftValue": "",
+                                    "typeValidation": "strict",
+                                    "version": 4
+                                },
+                                "conditions": [
+                                    {
+                                        "id": "8a8da6ee-7658-432a-b47c-e79769df5ff3",
+                                        "leftValue": "={{ $json?.output?.actionStatus || $json?.action?.actionStatus }}",
+                                        "rightValue": "CompletedActionStatus",
+                                        "operator": {
+                                            "type": "string",
+                                            "operation": "notEquals"
+                                        }
+                                    }
+                                ],
+                                "combinator": "and"
+                            },
+                            "renameOutput": true,
+                            "outputKey": "Not Completed"
+                        }
+                    ]
+                },
+                "options": {
+                    "fallbackOutput": "none"
+                }
+            },
+            "type": "n8n-nodes-base.switch",
+            "typeVersion": 3.5,
+            "position": [
+                1664,
+                -416
+            ],
+            "id": "8d37424e-6665-4f16-9e3d-7f3307477165",
+            "name": "Action Is Completed"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "f2ccb68c-fe35-46da-9ade-bdff4df6ab6f",
+                            "name": "action",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "55c97d43-195d-4453-b486-5c9a0f383259",
+                            "name": "config",
+                            "value": "={{ $json.config }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {
+                    "ignoreConversionErrors": true
+                }
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                2224,
+                -416
+            ],
+            "id": "e80cffd3-dae3-455d-b9dd-bd1996e50bcf",
+            "name": "Sub workflow output"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "2c320e6c-2a69-4bca-b6b4-2fde61e4cc21",
+                            "name": "action",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "9b1e9548-e415-4da2-8417-2f89d2211db5",
+                            "name": "config",
+                            "value": "={{ $json.config }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                1248,
+                -416
+            ],
+            "id": "c40dd9ca-36a7-454f-b13f-8170e4145cce",
+            "name": "Sub workflow input"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "f2ccb68c-fe35-46da-9ade-bdff4df6ab6f",
+                            "name": "action",
+                            "value": "={{ $('Sub workflow input').item.json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "077f3c65-f093-4fa5-9c07-a1d0bde90820",
+                            "name": "action.hasPart",
+                            "value": "={{ (Array.isArray($('Sub workflow input').item.json.action.hasPart) ? $('Sub workflow input').item.json.action.hasPart : [$('Sub workflow input').item.json.action.hasPart]).push($json.output) }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "55c97d43-195d-4453-b486-5c9a0f383259",
+                            "name": "config",
+                            "value": "={{ $('Sub workflow input').item.json.config }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "34c2840d-ec9b-4851-97bb-f613e69c518e",
+                            "name": "config.output",
+                            "value": "={{ $json.output.result }}",
+                            "type": "array"
+                        }
+                    ]
+                },
+                "options": {
+                    "ignoreConversionErrors": true
+                }
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                2016,
+                -416
+            ],
+            "id": "a19852d3-75d9-455a-84b4-9cf3076898bd",
+            "name": "Add sub action to action"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "a796e775-2bdb-4895-9049-8ca4b4866a16",
+                            "name": "output",
+                            "value": "={{ $('Sub workflow input').item.json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "6762a7c3-6e92-4c4f-b37c-f7e006f59ffa",
+                            "name": "output.endTime",
+                            "value": "={{ $now.toISO() }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "04fe1c9d-0038-48a7-9fff-2fe800ec9fc9",
+                            "name": "output.actionStatus",
+                            "value": "FailedActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "bf5d6516-dab8-4ba6-aaf5-f6409a6e58d8",
+                            "name": "output.error",
+                            "value": "={{ $json.output.error }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "47013353-b08b-43a8-83e8-be3f3fe4718e",
+                            "name": "output.hasPart",
+                            "value": "={{ (Array.isArray($('Sub workflow input').item.json.action.hasPart) ? $('Sub workflow input').item.json.action.hasPart : [$('Sub workflow input').item.json.action.hasPart]).push($json.output) }}",
+                            "type": "array"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                2016,
+                -240
+            ],
+            "id": "9d8669bd-5f37-41a8-9838-34775359e3f3",
+            "name": "Action Subaction to action and close failed action"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "21af5c19-71b4-4a34-b4bd-e5093ccd5581",
+                            "name": "action",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "9b1e9548-e415-4da2-8417-2f89d2211db5",
+                            "name": "config",
+                            "value": "={{ $json.config }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                336,
+                -416
+            ],
+            "id": "e6a0b6ad-3636-46fc-95c0-4e24f217100a",
+            "name": "Sub input"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "3eab1524-d328-4661-b6af-803b56fcc493",
+                            "name": "action",
+                            "value": "={{ $json.action }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "9b1e9548-e415-4da2-8417-2f89d2211db5",
+                            "name": "config",
+                            "value": "={{ $json.config }}",
+                            "type": "object"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                880,
+                -416
+            ],
+            "id": "66bbe6ff-ab2f-47b8-bada-0540179941b4",
+            "name": "Sub output"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 4
+                    },
+                    "conditions": [
+                        {
+                            "id": "e662fecd-9d8f-43b4-8c7f-4f802333f4b1",
+                            "leftValue": "={{ $json.action.object || {} }}",
+                            "rightValue": "",
+                            "operator": {
+                                "type": "object",
+                                "operation": "notEmpty",
+                                "singleValue": true
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.4,
+            "position": [
+                512,
+                -416
+            ],
+            "id": "b7489677-54d1-4cc4-87d7-3b429aed0fa1",
+            "name": "If"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "5648670a-bd25-4f1d-b162-0531110499c6",
+                            "name": "action",
+                            "value": "={{ $json.action }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "391d8051-980e-4d0a-a017-57707f563859",
+                            "name": "config",
+                            "value": "={{ $json.config }}",
+                            "type": "object"
+                        },
+                        {
+                            "id": "e1f1db9a-2cb0-4724-a642-39d6c7f6b376",
+                            "name": "action.actionStatus",
+                            "value": "FailedActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "a881560d-6c73-4d81-8891-67d97402aedf",
+                            "name": "action.error",
+                            "value": "No input value provided",
+                            "type": "string"
+                        },
+                        {
+                            "id": "2752c701-530c-472b-8d4f-93c7ae9fda7c",
+                            "name": "action.endTime",
+                            "value": "={{ $now.toISO() }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                704,
+                -240
+            ],
+            "id": "5b67073e-294d-43ba-91c8-74b2cde85979",
+            "name": "Set action failed"
+        },
+        {
+            "parameters": {},
+            "type": "n8n-nodes-base.noOp",
+            "typeVersion": 1,
+            "position": [
+                880,
+                -240
+            ],
+            "id": "ac09845f-e98e-4b56-b15e-fc9aeafbd280",
+            "name": "No Operation, do nothing"
+        },
+        {
+            "parameters": {
+                "workflowId": {
+                    "__rl": true,
+                    "value": "BIEA9eOeb46qsdYL",
+                    "mode": "list",
+                    "cachedResultUrl": "/workflow/BIEA9eOeb46qsdYL",
+                    "cachedResultName": "taskRunner post v1"
+                },
+                "workflowInputs": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "action": "={{ $json.action.object }}"
+                    },
+                    "matchingColumns": [
+                        "action"
+                    ],
+                    "schema": [
+                        {
+                            "id": "action",
+                            "displayName": "action",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "canBeUsedToMatch": true,
+                            "type": "object",
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": true
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.executeWorkflow",
+            "typeVersion": 1.4,
+            "position": [
+                1472,
+                -416
+            ],
+            "id": "0bf19c43-b852-415d-9f7b-e992c3799ec9",
+            "name": "Call 'taskRunner post v1'"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "41448d95-c91e-4f06-8217-49b1396b9f79",
+                            "name": "record.@type",
+                            "value": "TaskRunnerAction",
+                            "type": "string"
+                        },
+                        {
+                            "id": "c7a18669-8659-4b3a-8c02-5ba87c508d12",
+                            "name": "record.@id",
+                            "value": "=https://www.test.com/taskrunner/action/{{ $execution.id }}#action",
+                            "type": "string"
+                        },
+                        {
+                            "id": "41d64c0f-102d-4f74-a6ae-40a554e1810b",
+                            "name": "record.name",
+                            "value": "Task runner action",
+                            "type": "string"
+                        },
+                        {
+                            "id": "eeeeca01-d728-4258-a131-c72926ebfcc3",
+                            "name": "record.actionStatus",
+                            "value": "PotentialActionStatus",
+                            "type": "string"
+                        },
+                        {
+                            "id": "4139f62d-713c-4c7c-b597-4be9a1e20df9",
+                            "name": "record.potentialAction.@type",
+                            "value": "Action",
+                            "type": "string"
+                        },
+                        {
+                            "id": "157d556b-3eb9-42d9-93ba-de5db7b5ed4a",
+                            "name": "record.potentialAction.@id",
+                            "value": "=https://www.test.com/taskrunner/action/{{ $execution.id }}/potentialAction/callback#action",
+                            "type": "string"
+                        },
+                        {
+                            "id": "dff6b289-b898-4786-a3c1-768a3399ba1d",
+                            "name": "record.potentialAction.name",
+                            "value": "Callback status",
+                            "type": "string"
+                        },
+                        {
+                            "id": "11f8a6ef-07a1-463d-b8ed-a0dae8a70563",
+                            "name": "record.potentialAction.url",
+                            "value": "={{ $json.callbackUrl }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "a6a81726-2f2d-4364-aee6-760869793117",
+                            "name": "record.instrument.@type",
+                            "value": "WebAPI",
+                            "type": "string"
+                        },
+                        {
+                            "id": "3a6cbf08-1777-4782-b46c-bd5cfaf1b5c8",
+                            "name": "record.instrument.@id",
+                            "value": "=https://n8n.tactik8.com/workflow/{{$json.workflowID}}#webapi",
+                            "type": "string"
+                        },
+                        {
+                            "id": "9bdd0750-6800-4549-a005-b1a045ac66cf",
+                            "name": "record.instrument.name",
+                            "value": "={{ $json.workflowID }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "bc9faf41-b6a6-406a-8a0c-bd8dd5e2fa2b",
+                            "name": "record.object",
+                            "value": "={{ $json.object }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                -192,
+                -416
+            ],
+            "id": "36a2b4a1-3870-4729-b961-678d451cb427",
+            "name": "Build task runner action1"
+        },
+        {
+            "parameters": {
+                "path": "e2ed0ea9-4f66-484f-a927-975ab2d7768c",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2.3,
+            "position": [
+                -336,
+                -928
+            ],
+            "id": "4fda6c33-a5d8-48f3-865a-640a7ffbf146",
+            "name": "Webhook",
+            "webhookId": "e2ed0ea9-4f66-484f-a927-975ab2d7768c"
+        }
+    ],
+    "connections": {
+        "When Executed by Another Workflow": {
+            "main": [
+                [
+                    {
+                        "node": "Build task runner action1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action Close": {
+            "main": [
+                [
+                    {
+                        "node": "Output",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action": {
+            "main": [
+                [
+                    {
+                        "node": "Sub input",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action Is Completed": {
+            "main": [
+                [
+                    {
+                        "node": "Add sub action to action",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Action Subaction to action and close failed action",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Sub workflow input": {
+            "main": [
+                [
+                    {
+                        "node": "Call 'taskRunner post v1'",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Add sub action to action": {
+            "main": [
+                [
+                    {
+                        "node": "Sub workflow output",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Action Subaction to action and close failed action": {
+            "main": [
+                []
+            ]
+        },
+        "Sub input": {
+            "main": [
+                [
+                    {
+                        "node": "If",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "If": {
+            "main": [
+                [
+                    {
+                        "node": "Sub output",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Set action failed",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Set action failed": {
+            "main": [
+                [
+                    {
+                        "node": "No Operation, do nothing",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Sub output": {
+            "main": [
+                [
+                    {
+                        "node": "Sub workflow input",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Call 'taskRunner post v1'": {
+            "main": [
+                [
+                    {
+                        "node": "Action Is Completed",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Sub workflow output": {
+            "main": [
+                [
+                    {
+                        "node": "Action Close",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Build task runner action1": {
+            "main": [
+                [
+                    {
+                        "node": "Action",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "nodeGroups": [
+        {
+            "id": "5d9dbf4b-5fc3-4906-96c9-0c0626daec86",
+            "name": "Add task to database",
+            "nodeIds": [
+                "8d37424e-6665-4f16-9e3d-7f3307477165",
+                "e80cffd3-dae3-455d-b9dd-bd1996e50bcf",
+                "c40dd9ca-36a7-454f-b13f-8170e4145cce",
+                "a19852d3-75d9-455a-84b4-9cf3076898bd",
+                "9d8669bd-5f37-41a8-9838-34775359e3f3",
+                "0bf19c43-b852-415d-9f7b-e992c3799ec9"
+            ]
+        },
+        {
+            "id": "035722ba-44d0-4fda-876f-4ac7db5c37d1",
+            "name": "Validate input",
+            "nodeIds": [
+                "e6a0b6ad-3636-46fc-95c0-4e24f217100a",
+                "66bbe6ff-ab2f-47b8-bada-0540179941b4",
+                "b7489677-54d1-4cc4-87d7-3b429aed0fa1",
+                "5b67073e-294d-43ba-91c8-74b2cde85979",
+                "ac09845f-e98e-4b56-b15e-fc9aeafbd280"
+            ]
+        }
+    ],
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate",
+        "availableInMCP": true
+    },
+    "staticData": null,
+    "pinData": {},
+    "meta": null,
+    "tags": [],
+    "shared": [
+        {
+            "role": "workflow:owner",
+            "workflowId": "gSFLZFNmRpABiyPU",
+            "projectId": "dEfW1GXlVF1TxZtT",
+            "createdAt": "2026-12-23T16:05:10.213Z",
+            "updatedAt": "2026-12-23T16:05:10.213Z"
+        }
+    ],
+    "activeVersion": {
+        "versionId": "2284fba0-74f5-4686-9d22-a325c5e6bf34",
+        "workflowId": "gSFLZFNmRpABiyPU",
+        "nodes": [
+            {
+                "parameters": {
+                    "workflowInputs": {
+                        "values": [
+                            {
+                                "name": "object",
+                                "type": "object"
+                            },
+                            {
+                                "name": "workflowID"
+                            },
+                            {
+                                "name": "callbackUrl"
+                            }
+                        ]
+                    }
+                },
+                "type": "n8n-nodes-base.executeWorkflowTrigger",
+                "typeVersion": 1.3,
+                "position": [
+                    -400,
+                    -416
+                ],
+                "id": "a59543f3-a3ce-4c7b-b700-64ec57c4fdcf",
+                "name": "When Executed by Another Workflow"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "a796e775-2bdb-4895-9049-8ca4b4866a16",
+                                "name": "action",
+                                "value": "={{ $json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "d753e148-e9bb-4d54-8440-2dfd302da08e",
+                                "name": "action.endTime",
+                                "value": "={{ $now }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "04fe1c9d-0038-48a7-9fff-2fe800ec9fc9",
+                                "name": "action.actionStatus",
+                                "value": "CompletedActionStatus",
+                                "type": "string"
+                            },
+                            {
+                                "id": "0e2c2ea9-2294-4cac-a725-7fce94a67ffb",
+                                "name": "action.result",
+                                "value": "={{ $json.action.object }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    2528,
+                    -416
+                ],
+                "id": "ba67487d-c8bf-41a8-9888-74baf342838d",
+                "name": "Action Close"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "2799b96a-ecdc-49c8-ab49-d5fe257365d6",
+                                "name": "output",
+                                "value": "={{ $json.action }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    2752,
+                    -416
+                ],
+                "id": "8a17b63c-b930-43ff-aeac-0b362e74a404",
+                "name": "Output"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "31784879-2a81-49a9-a163-1b6f1341d027",
+                                "name": "action.@type",
+                                "value": "WorkflowAction",
+                                "type": "string"
+                            },
+                            {
+                                "id": "f8fe532d-0561-48f1-9f0f-0f26e166327e",
+                                "name": "action.@id",
+                                "value": "=https://n8n.tactik8.com/workflow/{{ $workflow.id }}/execution/{{ $execution.id }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "e8d3982e-3c99-4ece-a41e-628a085689e4",
+                                "name": "action.name",
+                                "value": "={{ $workflow.name }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "00c9e5ea-eb61-4af5-9e78-51da9cc92f4f",
+                                "name": "action.startTime",
+                                "value": "={{ $now }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "0c0692c5-5326-4175-b2a3-28753d95e30f",
+                                "name": "action.endTime",
+                                "value": "",
+                                "type": "string"
+                            },
+                            {
+                                "id": "899b1d28-272f-4cc6-b98a-9cb8da64cf17",
+                                "name": "action.actionStatus",
+                                "value": "ActiveActionStatus",
+                                "type": "string"
+                            },
+                            {
+                                "id": "950385b8-08f8-40b0-9895-6189ad2c0ef3",
+                                "name": "action.instrument.@type",
+                                "value": "WebAPI",
+                                "type": "string"
+                            },
+                            {
+                                "id": "28776b11-af12-4ea1-827e-a5adfc747bab",
+                                "name": "action.instrument.@id",
+                                "value": "=https://n9n.tactik8.com/workflow/{{ $workflow.id }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "f2ff0d43-23e3-4353-a3b4-4545f359d9de",
+                                "name": "action.instrument.name",
+                                "value": "={{ $workflow.name }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "6c1f0c83-6d61-46ae-be3a-3e8335390c12",
+                                "name": "action.hasPart",
+                                "value": "={{ [] }}",
+                                "type": "array"
+                            },
+                            {
+                                "id": "232e08d4-916b-46be-882a-5e651e84139d",
+                                "name": "config",
+                                "value": "={{ $json }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "b1e78702-2096-4362-8d62-a6fb6aac3364",
+                                "name": "action.object",
+                                "value": "={{ $json.record }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    16,
+                    -416
+                ],
+                "id": "5eda4bc8-9ee6-4805-9ce4-c06ce707b994",
+                "name": "Action"
+            },
+            {
+                "parameters": {
+                    "rules": {
+                        "values": [
+                            {
+                                "conditions": {
+                                    "options": {
+                                        "caseSensitive": true,
+                                        "leftValue": "",
+                                        "typeValidation": "strict",
+                                        "version": 4
+                                    },
+                                    "conditions": [
+                                        {
+                                            "id": "1d5fbe90-ebaa-4612-a502-e8104d852c78",
+                                            "leftValue": "={{ $json?.output?.actionStatus || $json?.action?.actionStatus }}",
+                                            "rightValue": "CompletedActionStatus",
+                                            "operator": {
+                                                "type": "string",
+                                                "operation": "equals",
+                                                "name": "filter.operator.equals"
+                                            }
+                                        }
+                                    ],
+                                    "combinator": "and"
+                                },
+                                "renameOutput": true,
+                                "outputKey": "Completed"
+                            },
+                            {
+                                "conditions": {
+                                    "options": {
+                                        "caseSensitive": true,
+                                        "leftValue": "",
+                                        "typeValidation": "strict",
+                                        "version": 4
+                                    },
+                                    "conditions": [
+                                        {
+                                            "id": "8a8da6ee-7658-432a-b47c-e79769df5ff3",
+                                            "leftValue": "={{ $json?.output?.actionStatus || $json?.action?.actionStatus }}",
+                                            "rightValue": "CompletedActionStatus",
+                                            "operator": {
+                                                "type": "string",
+                                                "operation": "notEquals"
+                                            }
+                                        }
+                                    ],
+                                    "combinator": "and"
+                                },
+                                "renameOutput": true,
+                                "outputKey": "Not Completed"
+                            }
+                        ]
+                    },
+                    "options": {
+                        "fallbackOutput": "none"
+                    }
+                },
+                "type": "n8n-nodes-base.switch",
+                "typeVersion": 3.5,
+                "position": [
+                    1664,
+                    -416
+                ],
+                "id": "8d37424e-6665-4f16-9e3d-7f3307477165",
+                "name": "Action Is Completed"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "f2ccb68c-fe35-46da-9ade-bdff4df6ab6f",
+                                "name": "action",
+                                "value": "={{ $json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "55c97d43-195d-4453-b486-5c9a0f383259",
+                                "name": "config",
+                                "value": "={{ $json.config }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {
+                        "ignoreConversionErrors": true
+                    }
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    2224,
+                    -416
+                ],
+                "id": "e80cffd3-dae3-455d-b9dd-bd1996e50bcf",
+                "name": "Sub workflow output"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "2c320e6c-2a69-4bca-b6b4-2fde61e4cc21",
+                                "name": "action",
+                                "value": "={{ $json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "9b1e9548-e415-4da2-8417-2f89d2211db5",
+                                "name": "config",
+                                "value": "={{ $json.config }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    1248,
+                    -416
+                ],
+                "id": "c40dd9ca-36a7-454f-b13f-8170e4145cce",
+                "name": "Sub workflow input"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "f2ccb68c-fe35-46da-9ade-bdff4df6ab6f",
+                                "name": "action",
+                                "value": "={{ $('Sub workflow input').item.json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "077f3c65-f093-4fa5-9c07-a1d0bde90820",
+                                "name": "action.hasPart",
+                                "value": "={{ (Array.isArray($('Sub workflow input').item.json.action.hasPart) ? $('Sub workflow input').item.json.action.hasPart : [$('Sub workflow input').item.json.action.hasPart]).push($json.output) }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "55c97d43-195d-4453-b486-5c9a0f383259",
+                                "name": "config",
+                                "value": "={{ $('Sub workflow input').item.json.config }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "34c2840d-ec9b-4851-97bb-f613e69c518e",
+                                "name": "config.output",
+                                "value": "={{ $json.output.result }}",
+                                "type": "array"
+                            }
+                        ]
+                    },
+                    "options": {
+                        "ignoreConversionErrors": true
+                    }
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    2016,
+                    -416
+                ],
+                "id": "a19852d3-75d9-455a-84b4-9cf3076898bd",
+                "name": "Add sub action to action"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "a796e775-2bdb-4895-9049-8ca4b4866a16",
+                                "name": "output",
+                                "value": "={{ $('Sub workflow input').item.json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "6762a7c3-6e92-4c4f-b37c-f7e006f59ffa",
+                                "name": "output.endTime",
+                                "value": "={{ $now.toISO() }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "04fe1c9d-0038-48a7-9fff-2fe800ec9fc9",
+                                "name": "output.actionStatus",
+                                "value": "FailedActionStatus",
+                                "type": "string"
+                            },
+                            {
+                                "id": "bf5d6516-dab8-4ba6-aaf5-f6409a6e58d8",
+                                "name": "output.error",
+                                "value": "={{ $json.output.error }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "47013353-b08b-43a8-83e8-be3f3fe4718e",
+                                "name": "output.hasPart",
+                                "value": "={{ (Array.isArray($('Sub workflow input').item.json.action.hasPart) ? $('Sub workflow input').item.json.action.hasPart : [$('Sub workflow input').item.json.action.hasPart]).push($json.output) }}",
+                                "type": "array"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.4,
+                "position": [
+                    2016,
+                    -240
+                ],
+                "id": "9d8669bd-5f37-41a8-9838-34775359e3f3",
+                "name": "Action Subaction to action and close failed action"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "21af5c19-71b4-4a34-b4bd-e5093ccd5581",
+                                "name": "action",
+                                "value": "={{ $json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "9b1e9548-e415-4da2-8417-2f89d2211db5",
+                                "name": "config",
+                                "value": "={{ $json.config }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    336,
+                    -416
+                ],
+                "id": "e6a0b6ad-3636-46fc-95c0-4e24f217100a",
+                "name": "Sub input"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "3eab1524-d328-4661-b6af-803b56fcc493",
+                                "name": "action",
+                                "value": "={{ $json.action }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "9b1e9548-e415-4da2-8417-2f89d2211db5",
+                                "name": "config",
+                                "value": "={{ $json.config }}",
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    880,
+                    -416
+                ],
+                "id": "66bbe6ff-ab2f-47b8-bada-0540179941b4",
+                "name": "Sub output"
+            },
+            {
+                "parameters": {
+                    "conditions": {
+                        "options": {
+                            "caseSensitive": true,
+                            "leftValue": "",
+                            "typeValidation": "strict",
+                            "version": 4
+                        },
+                        "conditions": [
+                            {
+                                "id": "e662fecd-9d8f-43b4-8c7f-4f802333f4b1",
+                                "leftValue": "={{ $json.action.object || {} }}",
+                                "rightValue": "",
+                                "operator": {
+                                    "type": "object",
+                                    "operation": "notEmpty",
+                                    "singleValue": true
+                                }
+                            }
+                        ],
+                        "combinator": "and"
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.if",
+                "typeVersion": 2.4,
+                "position": [
+                    512,
+                    -416
+                ],
+                "id": "b7489677-54d1-4cc4-87d7-3b429aed0fa1",
+                "name": "If"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "5648670a-bd25-4f1d-b162-0531110499c6",
+                                "name": "action",
+                                "value": "={{ $json.action }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "391d8051-980e-4d0a-a017-57707f563859",
+                                "name": "config",
+                                "value": "={{ $json.config }}",
+                                "type": "object"
+                            },
+                            {
+                                "id": "e1f1db9a-2cb0-4724-a642-39d6c7f6b376",
+                                "name": "action.actionStatus",
+                                "value": "FailedActionStatus",
+                                "type": "string"
+                            },
+                            {
+                                "id": "a881560d-6c73-4d81-8891-67d97402aedf",
+                                "name": "action.error",
+                                "value": "No input value provided",
+                                "type": "string"
+                            },
+                            {
+                                "id": "2752c701-530c-472b-8d4f-93c7ae9fda7c",
+                                "name": "action.endTime",
+                                "value": "={{ $now.toISO() }}",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    704,
+                    -240
+                ],
+                "id": "5b67073e-294d-43ba-91c8-74b2cde85979",
+                "name": "Set action failed"
+            },
+            {
+                "parameters": {},
+                "type": "n8n-nodes-base.noOp",
+                "typeVersion": 1,
+                "position": [
+                    880,
+                    -240
+                ],
+                "id": "ac09845f-e98e-4b56-b15e-fc9aeafbd280",
+                "name": "No Operation, do nothing"
+            },
+            {
+                "parameters": {
+                    "workflowId": {
+                        "__rl": true,
+                        "value": "BIEA9eOeb46qsdYL",
+                        "mode": "list",
+                        "cachedResultUrl": "/workflow/BIEA9eOeb46qsdYL",
+                        "cachedResultName": "taskRunner post v1"
+                    },
+                    "workflowInputs": {
+                        "mappingMode": "defineBelow",
+                        "value": {
+                            "action": "={{ $json.action.object }}"
+                        },
+                        "matchingColumns": [
+                            "action"
+                        ],
+                        "schema": [
+                            {
+                                "id": "action",
+                                "displayName": "action",
+                                "required": false,
+                                "defaultMatch": false,
+                                "display": true,
+                                "canBeUsedToMatch": true,
+                                "type": "object",
+                                "removed": false
+                            }
+                        ],
+                        "attemptToConvertTypes": false,
+                        "convertFieldsToString": true
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.executeWorkflow",
+                "typeVersion": 1.4,
+                "position": [
+                    1472,
+                    -416
+                ],
+                "id": "0bf19c43-b852-415d-9f7b-e992c3799ec9",
+                "name": "Call 'taskRunner post v1'"
+            },
+            {
+                "parameters": {
+                    "assignments": {
+                        "assignments": [
+                            {
+                                "id": "41448d95-c91e-4f06-8217-49b1396b9f79",
+                                "name": "record.@type",
+                                "value": "TaskRunnerAction",
+                                "type": "string"
+                            },
+                            {
+                                "id": "c7a18669-8659-4b3a-8c02-5ba87c508d12",
+                                "name": "record.@id",
+                                "value": "=https://www.test.com/taskrunner/action/{{ $execution.id }}#action",
+                                "type": "string"
+                            },
+                            {
+                                "id": "41d64c0f-102d-4f74-a6ae-40a554e1810b",
+                                "name": "record.name",
+                                "value": "Task runner action",
+                                "type": "string"
+                            },
+                            {
+                                "id": "eeeeca01-d728-4258-a131-c72926ebfcc3",
+                                "name": "record.actionStatus",
+                                "value": "PotentialActionStatus",
+                                "type": "string"
+                            },
+                            {
+                                "id": "4139f62d-713c-4c7c-b597-4be9a1e20df9",
+                                "name": "record.potentialAction.@type",
+                                "value": "Action",
+                                "type": "string"
+                            },
+                            {
+                                "id": "157d556b-3eb9-42d9-93ba-de5db7b5ed4a",
+                                "name": "record.potentialAction.@id",
+                                "value": "=https://www.test.com/taskrunner/action/{{ $execution.id }}/potentialAction/callback#action",
+                                "type": "string"
+                            },
+                            {
+                                "id": "dff6b289-b898-4786-a3c1-768a3399ba1d",
+                                "name": "record.potentialAction.name",
+                                "value": "Callback status",
+                                "type": "string"
+                            },
+                            {
+                                "id": "11f8a6ef-07a1-463d-b8ed-a0dae8a70563",
+                                "name": "record.potentialAction.url",
+                                "value": "={{ $json.callbackUrl }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "a6a81726-2f2d-4364-aee6-760869793117",
+                                "name": "record.instrument.@type",
+                                "value": "WebAPI",
+                                "type": "string"
+                            },
+                            {
+                                "id": "3a6cbf08-1777-4782-b46c-bd5cfaf1b5c8",
+                                "name": "record.instrument.@id",
+                                "value": "=https://n8n.tactik8.com/workflow/{{$json.workflowID}}#webapi",
+                                "type": "string"
+                            },
+                            {
+                                "id": "9bdd0750-6800-4549-a005-b1a045ac66cf",
+                                "name": "record.instrument.name",
+                                "value": "={{ $json.workflowID }}",
+                                "type": "string"
+                            },
+                            {
+                                "id": "bc9faf41-b6a6-406a-8a0c-bd8dd5e2fa2b",
+                                "name": "record.object",
+                                "value": "={{ $json.object }}",
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.set",
+                "typeVersion": 3.5,
+                "position": [
+                    -192,
+                    -416
+                ],
+                "id": "36a2b4a1-3870-4729-b961-678d451cb427",
+                "name": "Build task runner action1"
+            }
+        ],
+        "connections": {
+            "When Executed by Another Workflow": {
+                "main": [
+                    [
+                        {
+                            "node": "Build task runner action1",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Action Close": {
+                "main": [
+                    [
+                        {
+                            "node": "Output",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Action": {
+                "main": [
+                    [
+                        {
+                            "node": "Sub input",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Action Is Completed": {
+                "main": [
+                    [
+                        {
+                            "node": "Add sub action to action",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ],
+                    [
+                        {
+                            "node": "Action Subaction to action and close failed action",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Sub workflow input": {
+                "main": [
+                    [
+                        {
+                            "node": "Call 'taskRunner post v1'",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Add sub action to action": {
+                "main": [
+                    [
+                        {
+                            "node": "Sub workflow output",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Action Subaction to action and close failed action": {
+                "main": [
+                    []
+                ]
+            },
+            "Sub input": {
+                "main": [
+                    [
+                        {
+                            "node": "If",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "If": {
+                "main": [
+                    [
+                        {
+                            "node": "Sub output",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ],
+                    [
+                        {
+                            "node": "Set action failed",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Set action failed": {
+                "main": [
+                    [
+                        {
+                            "node": "No Operation, do nothing",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Sub output": {
+                "main": [
+                    [
+                        {
+                            "node": "Sub workflow input",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Call 'taskRunner post v1'": {
+                "main": [
+                    [
+                        {
+                            "node": "Action Is Completed",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Sub workflow output": {
+                "main": [
+                    [
+                        {
+                            "node": "Action Close",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            },
+            "Build task runner action1": {
+                "main": [
+                    [
+                        {
+                            "node": "Action",
+                            "type": "main",
+                            "index": 0
+                        }
+                    ]
+                ]
+            }
+        },
+        "nodeGroups": [
+            {
+                "id": "5d9dbf4b-5fc3-4906-96c9-0c0626daec86",
+                "name": "Add task to database",
+                "nodeIds": [
+                    "8d37424e-6665-4f16-9e3d-7f3307477165",
+                    "e80cffd3-dae3-455d-b9dd-bd1996e50bcf",
+                    "c40dd9ca-36a7-454f-b13f-8170e4145cce",
+                    "a19852d3-75d9-455a-84b4-9cf3076898bd",
+                    "9d8669bd-5f37-41a8-9838-34775359e3f3",
+                    "0bf19c43-b852-415d-9f7b-e992c3799ec9"
+                ]
+            },
+            {
+                "id": "035722ba-44d0-4fda-876f-4ac7db5c37d1",
+                "name": "Validate input",
+                "nodeIds": [
+                    "e6a0b6ad-3636-46fc-95c0-4e24f217100a",
+                    "66bbe6ff-ab2f-47b8-bada-0540179941b4",
+                    "b7489677-54d1-4cc4-87d7-3b429aed0fa1",
+                    "5b67073e-294d-43ba-91c8-74b2cde85979",
+                    "ac09845f-e98e-4b56-b15e-fc9aeafbd280"
+                ]
+            }
+        ],
+        "authors": "Admin Account",
+        "name": "Version 2284fba0",
+        "description": "",
+        "autosaved": true,
+        "createdAt": "2026-12-23T16:56:57.061Z",
+        "updatedAt": "2026-12-23T16:57:02.573Z"
+    },
+    "error": "The resource you are requesting could not be found"
+}
